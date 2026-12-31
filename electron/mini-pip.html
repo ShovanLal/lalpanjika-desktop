@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lalpanjika Mini</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+  <style>
+    html, body {
+      width: 236px;
+      height: 300px;
+      overflow: hidden;
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      user-select: none;
+    }
+    .mini-shell {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      background: var(--panel);
+      overflow: hidden;
+    }
+    .mini-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 9px;
+      background: var(--panel-elev);
+      border-bottom: 1px solid var(--border);
+      font-size: 10.5px;
+      font-weight: 700;
+      -webkit-app-region: drag;
+    }
+    .mini-hdr button { -webkit-app-region: no-drag; }
+    .mini-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 8px;
+      cursor: pointer;
+    }
+    #mini-svg { width: 162px; height: 162px; display: block; }
+  </style>
+</head>
+<body>
+  <div class="mini-shell">
+    <div class="mini-hdr">
+      <span style="display:flex;align-items:center;gap:5px;"><span class="dot-live"></span>Lalpanjika</span>
+      <div style="display:flex;gap:3px;">
+        <button id="m-open" class="btn btn-sm" style="padding:2px 6px;" title="বড় করুন">↗</button>
+        <button id="m-close" class="btn btn-sm" style="padding:2px 6px;" title="বন্ধ করুন">✕</button>
+      </div>
+    </div>
+    <div id="mini-body" class="mini-body" title="সম্পূর্ণ পঞ্জিকা খুলতে ডাবল-ক্লিক করুন">
+      <svg id="mini-svg" viewBox="0 0 220 220"></svg>
+      <div id="m-time" class="mono" style="font-size:19px;font-weight:700;">--:--:--</div>
+      <div id="m-status" style="font-size:10px;font-weight:700;padding:2px 9px;border-radius:99px;">--</div>
+      <div id="m-cd" class="mono" style="font-size:10.5px;color:var(--text-muted);">--</div>
+      <div id="m-tithi" style="font-size:10px;color:#FBBF24;font-weight:600;text-align:center;">--</div>
+    </div>
+  </div>
+
+  <script src="../js/data-locations.js"></script>
+  <script src="../js/data-printed.js"></script>
+  <script src="../js/data-extended.js"></script>
+  <script src="../js/solar.js"></script>
+  <script src="../js/engine.js"></script>
+  <script src="../js/dial.js"></script>
+  <script>
+    (function () {
+      const E = window.PanjikaEngine;
+      const D = window.PanjikaDial;
+      const state = window.APP_STATE;
+
+      let lastConfigSig = '';
+      function render() {
+        let sig = '';
+        try {
+          const saved = JSON.parse(localStorage.getItem(E.STORAGE_KEY) || '{}');
+          if (saved.theme) state.theme = saved.theme;
+          if (saved.lang) state.lang = saved.lang;
+          if (saved.location) state.location = saved.location;
+          if (saved.customLocation) state.customLocation = saved.customLocation;
+          if (typeof saved.adjustYogas === 'boolean') state.adjustYogas = saved.adjustYogas;
+          if (Array.isArray(saved.customWindows)) state.customWindows = saved.customWindows;
+          sig = `${state.location}|${state.adjustYogas}|${JSON.stringify(state.customLocation)}|${state.customWindows.length}`;
+        } catch {}
+        document.documentElement.setAttribute('data-theme', state.theme || 'dark');
+        if (sig !== lastConfigSig) {
+          lastConfigSig = sig;
+          E.refreshData();
+        }
+        const ms = E.getLiveRefMs();
+        const cur = E.getResolvedSegments().find(s => ms >= s.start && ms < s.end) || null;
+        const acc = cur ? (cur.status === 'neutral' ? '#64748b' : E.COLORS[cur.status]) : '#64748b';
+        D.renderWatchDial(document.getElementById('mini-svg'), ms, true);
+        document.getElementById('m-time').textContent = E.fmt12(ms, true);
+        const stEl = document.getElementById('m-status');
+        stEl.textContent = E.segTitle(cur);
+        stEl.style.background = `${acc}22`;
+        stEl.style.color = acc;
+        document.getElementById('m-cd').textContent = cur ? `${state.lang === 'bn' ? 'বাকি' : 'Left'} ${E.fmtCountdown(cur.end - ms)}` : '--';
+        const ti = E.getTithiInfo(ms);
+        document.getElementById('m-tithi').textContent = ti ? `${ti.currentName} → ${E.fmt12(ti.endMs)}` : '';
+      }
+
+      document.getElementById('m-open').onclick = () => window.electronAPI && window.electronAPI.openMain();
+      document.getElementById('m-close').onclick = () => window.electronAPI && window.electronAPI.closeMini();
+      document.getElementById('mini-body').ondblclick = () => window.electronAPI && window.electronAPI.openMain();
+
+      render();
+      setInterval(render, 1000);
+    })();
+  </script>
+</body>
+</html>

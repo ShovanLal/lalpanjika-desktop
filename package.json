@@ -1,0 +1,93 @@
+{
+  "name": "lalpanjika-desktop",
+  "productName": "Lalpanjika",
+  "version": "1.0.0",
+  "description": "লালপঞ্জিকা (Lalpanjika) — Offline Bengali Panjika Chronograph with System Tray Clock Flyout, Reminders, and PiP",
+  "author": "Shovan Lal Sarker",
+  "homepage": "https://github.com/ShovanLal/lalpanjika-desktop",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ShovanLal/lalpanjika-desktop.git"
+  },
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:dir": "electron-builder --win --dir",
+    "build:win": "electron-builder --win nsis",
+    "build:portable": "electron-builder --win portable",
+    "release:check": "electron-builder --win nsis --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  },
+  "devDependencies": {
+    "electron": "^35.2.1",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.lalpanjika.desktop",
+    "productName": "Lalpanjika",
+    "copyright": "Copyright © 2027 Lalpanjika",
+    "asar": true,
+    "compression": "maximum",
+    "electronLanguages": [
+      "en-US"
+    ],
+    "files": [
+      "index.html",
+      "css/**/*",
+      "js/**/*",
+      "electron/main.js",
+      "electron/preload.js",
+      "electron/tray-popover.html",
+      "electron/mini-pip.html",
+      "lalpanjika.ico",
+      "lalpanjika-icon.svg",
+      "lalpanjika-logo.svg",
+      "lalpanjika-logo-light.svg",
+      "package.json",
+      "!data/**/*",
+      "!panjika_chronograph_*.html",
+      "!*.md",
+      "!electron/*.md",
+      "!dist/**/*"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "icon": "lalpanjika.ico",
+      "artifactName": "${productName}-Setup-${version}.${ext}",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Lalpanjika",
+      "installerIcon": "lalpanjika.ico",
+      "uninstallerIcon": "lalpanjika.ico",
+      "installerHeaderIcon": "lalpanjika.ico",
+      "deleteAppDataOnUninstall": false
+    },
+    "portable": {
+      "artifactName": "${productName}-Portable-${version}.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "ShovanLal",
+        "repo": "lalpanjika-desktop"
+      }
+    ]
+  }
+}

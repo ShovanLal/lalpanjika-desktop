@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>লালপঞ্জিকা — ট্রে ঘড়ি</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+  <style>
+    html, body {
+      width: 316px;
+      height: 432px;
+      overflow: hidden;
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      user-select: none;
+    }
+    .pop-shell {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      background: var(--panel);
+      padding: 12px 14px 12px;
+      gap: 8px;
+    }
+    .pop-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .pop-brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .pop-actions {
+      display: flex;
+      gap: 4px;
+    }
+    .pop-clock-btn {
+      background: transparent;
+      border: none;
+      padding: 4px;
+      border-radius: 14px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      width: 100%;
+      color: var(--text);
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .pop-clock-btn:hover {
+      background: rgba(16, 185, 129, 0.08);
+      transform: scale(1.015);
+    }
+    #pop-svg {
+      width: 196px;
+      height: 196px;
+      display: block;
+    }
+    .pop-time {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.05;
+    }
+    .pop-status {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 99px;
+      border: 1px solid transparent;
+    }
+    .pop-info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .pop-mini-card {
+      background: var(--panel-elev);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 8px;
+      font-size: 10.5px;
+    }
+    .pop-mini-lbl {
+      font-size: 9px;
+      color: var(--text-dim);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .pop-mini-val {
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+    .pop-open-btn {
+      width: 100%;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="pop-shell">
+    <div class="pop-top">
+      <div class="pop-brand">
+        <img src="../lalpanjika-icon.svg" alt="" width="20" height="20" />
+        <span id="pop-title">লালপঞ্জিকা</span>
+        <span id="pop-loc" class="brand-badge" style="font-size:9px;padding:1px 6px;">ঢাকা</span>
+      </div>
+      <div class="pop-actions">
+        <button id="pop-pip" class="btn btn-sm" style="padding:3px 7px;" title="ফ্লোটিং মিনি ঘড়ি">PiP</button>
+        <button id="pop-quit" class="btn btn-sm btn-danger" style="padding:3px 7px;" title="সম্পূর্ণ বন্ধ করুন">✕</button>
+      </div>
+    </div>
+
+    <!-- CLICKABLE CLOCK: FIRST THING SHOWN, CLICK OPENS FULL SOFTWARE -->
+    <button id="pop-clock-open" class="pop-clock-btn" title="সম্পূর্ণ লালপঞ্জিকা খুলতে ক্লিক করুন">
+      <svg id="pop-svg" viewBox="0 0 220 220"></svg>
+      <div id="pop-time" class="pop-time mono">--:--:--</div>
+      <div id="pop-status" class="pop-status">--</div>
+      <div id="pop-cd" class="mono" style="font-size:11px;color:var(--text-muted);">--</div>
+    </button>
+
+    <div class="pop-info-grid">
+      <div class="pop-mini-card">
+        <div id="lbl-tithi" class="pop-mini-lbl">তিথি</div>
+        <div id="val-tithi" class="pop-mini-val" style="color:#FBBF24;">--</div>
+      </div>
+      <div class="pop-mini-card">
+        <div id="lbl-bm" class="pop-mini-lbl">ব্রহ্ম মুহূর্ত</div>
+        <div id="val-bm" class="pop-mini-val mono" style="color:var(--brahma);">--</div>
+      </div>
+    </div>
+
+    <button id="pop-open-full" class="btn btn-primary pop-open-btn">সম্পূর্ণ পঞ্জিকা খুলুন →</button>
+  </div>
+
+  <!-- Shared offline Panjika modules (single source of truth!) -->
+  <script src="../js/data-locations.js"></script>
+  <script src="../js/data-printed.js"></script>
+  <script src="../js/data-extended.js"></script>
+  <script src="../js/solar.js"></script>
+  <script src="../js/engine.js"></script>
+  <script src="../js/dial.js"></script>
+  <script>
+    (function () {
+      const E = window.PanjikaEngine;
+      const D = window.PanjikaDial;
+      const state = window.APP_STATE;
+
+      let lastConfigSig = '';
+      function syncThemeFromStorage() {
+        let sig = '';
+        try {
+          const raw = localStorage.getItem(E.STORAGE_KEY) || '{}';
+          const saved = JSON.parse(raw);
+          if (saved.theme) state.theme = saved.theme;
+          if (saved.lang) state.lang = saved.lang;
+          if (saved.location) state.location = saved.location;
+          if (saved.customLocation) state.customLocation = saved.customLocation;
+          if (typeof saved.adjustYogas === 'boolean') state.adjustYogas = saved.adjustYogas;
+          if (Array.isArray(saved.customWindows)) state.customWindows = saved.customWindows;
+          sig = `${state.location}|${state.adjustYogas}|${JSON.stringify(state.customLocation)}|${state.customWindows.length}`;
+        } catch {}
+        document.documentElement.setAttribute('data-theme', state.theme || 'dark');
+        if (sig !== lastConfigSig) {
+          lastConfigSig = sig;
+          E.refreshData();
+        }
+      }
+
+      function render() {
+        syncThemeFromStorage();
+        const bn = state.lang === 'bn';
+        const ms = E.getLiveRefMs();
+        const segs = E.getResolvedSegments();
+        const cur = segs.find(s => ms >= s.start && ms < s.end) || null;
+        const acc = cur ? (cur.status === 'neutral' ? '#64748b' : E.COLORS[cur.status]) : '#64748b';
+        const loc = E.getLocationMeta();
+
+        document.getElementById('pop-title').textContent = bn ? 'লালপঞ্জিকা' : 'Lalpanjika';
+        document.getElementById('pop-loc').textContent = bn ? loc.nameBn : loc.nameEn;
+        document.getElementById('lbl-tithi').textContent = bn ? 'বর্তমান তিথি' : 'Tithi';
+        document.getElementById('lbl-bm').textContent = bn ? 'ব্রহ্ম মুহূর্ত' : 'Brahma Muhurta';
+        document.getElementById('pop-open-full').textContent = bn ? 'সম্পূর্ণ পঞ্জিকা খুলুন →' : 'Open Full App →';
+
+        D.renderWatchDial(document.getElementById('pop-svg'), ms, true);
+        document.getElementById('pop-time').textContent = E.fmt12(ms, true);
+        const stEl = document.getElementById('pop-status');
+        stEl.textContent = E.segTitle(cur);
+        stEl.style.background = `${acc}22`;
+        stEl.style.color = acc;
+        stEl.style.borderColor = `${acc}55`;
+        document.getElementById('pop-cd').textContent = cur ? `${bn ? 'বাকি' : 'Left'} ${E.fmtCountdown(cur.end - ms)}` : '--';
+
+        const ti = E.getTithiInfo(ms);
+        document.getElementById('val-tithi').textContent = ti ? `${ti.currentName} (${E.fmt12(ti.endMs)})` : '--';
+
+        const bm = E.getBrahmaStatus(ms);
+        document.getElementById('val-bm').textContent = `${E.fmt12(bm.startMs)}`;
+      }
+
+      const openFull = () => {
+        if (window.electronAPI) window.electronAPI.openMain();
+      };
+      document.getElementById('pop-clock-open').onclick = openFull;
+      document.getElementById('pop-open-full').onclick = openFull;
+      document.getElementById('pop-pip').onclick = () => {
+        if (window.electronAPI) window.electronAPI.openMini();
+      };
+      document.getElementById('pop-quit').onclick = () => {
+        if (window.electronAPI) window.electronAPI.quitApp();
+      };
+
+      render();
+      setInterval(render, 1000);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>লালপঞ্জিকা (Lalpanjika) • Full Year 2027</title>
+  <link rel="icon" type="image/svg+xml" href="lalpanjika-icon.svg" />
+  <link rel="icon" type="image/x-icon" href="lalpanjika.ico" />
+  <link rel="apple-touch-icon" href="lalpanjika-icon.svg" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="toasts"></div>
+  <canvas id="pip-canvas" width="600" height="740" class="hidden"></canvas>
+  <video id="pip-video" muted playsinline autoplay class="hidden"></video>
+
+  <div class="container">
+    <!-- HEADER -->
+    <header class="panel header">
+      <div class="brand">
+        <div class="brand-icon">
+          <img src="lalpanjika-icon.svg" alt="লালপঞ্জিকা লোগো" width="42" height="42" class="brand-logo-img" />
+        </div>
+        <div>
+          <div class="brand-title">
+            <span class="serif" data-i18n="appTitle">লালপঞ্জিকা (২০২৭ পূর্ণবর্ষ)</span>
+            <span class="brand-badge">BST +06:00 · <span id="hdr-loc-badge">ঢাকা</span></span>
+          </div>
+          <div class="brand-sub" data-i18n="appSub">সূর্যোদয় থেকে সূর্যোদয় • মুদ্রিত পঞ্জিকা (pp. 479–485) + ponjika.com ও bangladatetoday.com (ডিসে ২০২৬ – ডিসে ২০২৭)</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button id="btn-live" class="btn active"><span class="dot-live"></span><span data-i18n="live">লাইভ</span></button>
+        <div class="dropdown-wrap" id="pip-wrap">
+          <button id="btn-pip-main" class="btn" style="border-top-right-radius:0;border-bottom-right-radius:0;border-right:none;">
+            <span id="pip-dot" class="dot-live hidden"></span><span id="pip-label">PiP</span>
+          </button>
+          <button id="btn-pip-caret" class="btn" style="border-top-left-radius:0;border-bottom-left-radius:0;padding:7px 8px;" aria-label="PiP Menu">▾</button>
+          <div id="pip-menu" class="dropdown-menu hidden">
+            <button class="dd-item pip-opt" data-pip="auto"><span><strong>Auto PiP</strong> (Smart)</span><span class="pip-chk">✓</span></button>
+            <button id="pip-opt-desktop" class="dd-item pip-opt hidden" data-pip="desktop"><span>Floating Mini (Windows)</span><span class="pip-chk hidden">✓</span></button>
+            <button class="dd-item pip-opt" data-pip="doc"><span>Document PiP</span><span class="pip-chk hidden">✓</span></button>
+            <button class="dd-item pip-opt" data-pip="video"><span>Video PiP (Canvas)</span><span class="pip-chk hidden">✓</span></button>
+            <button class="dd-item pip-opt" data-pip="inpage"><span>In-Page Mini Clock</span><span class="pip-chk hidden">✓</span></button>
+            <div class="dd-div"></div>
+            <button id="btn-pip-exit" class="dd-item hidden" style="color:#fb7185;font-weight:700;">Exit Active PiP</button>
+          </div>
+        </div>
+        <button id="btn-chime" class="btn"><span id="chime-icon">🔕</span><span data-i18n="chime">শব্দ</span></button>
+        <button id="btn-reminders" class="btn btn-icon" title="রিমাইন্ডার ও নোটিফিকেশন" aria-label="Reminders" style="position:relative;">
+          <span>⏰</span><span id="rem-dot" class="dot-badge hidden"></span>
+        </button>
+        <button id="btn-share" class="btn btn-icon" title="শেয়ার ও ক্যালেন্ডার (.ics)" aria-label="Share and Calendar">↗</button>
+        <button id="btn-editor" class="btn">✎ <span data-i18n="editor">এডিটর</span></button>
+        <button id="btn-settings" class="btn btn-icon" title="সেটিংস / লোকেশন" aria-label="Settings">⚙</button>
+        <button id="btn-lang" class="btn mono">EN</button>
+        <button id="btn-theme" class="btn"><span id="theme-icon">☀️</span><span id="theme-lbl" data-i18n="lightTheme">পেপার</span></button>
+      </div>
+    </header>
+
+    <!-- PREVIEW BANNER -->
+    <div id="preview-banner" class="banner hidden">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="banner-pill" id="banner-pill">প্রিভিউ মোড</span>
+        <span id="banner-text" class="mono" style="font-weight:600;"></span>
+      </div>
+      <button id="btn-snap-live" class="btn btn-primary btn-sm" data-i18n="returnLive">লাইভে ফিরুন</button>
+    </div>
+
+    <!-- MAIN GRID -->
+    <div class="main-grid">
+      <!-- LEFT: WATCH DIAL + TITHI/LUNAR + BRAHMA MUHURTA -->
+      <section class="panel dial-panel">
+        <div class="dial-controls">
+          <div class="dial-mode-row">
+            <div class="seg-group" role="tablist" aria-label="Dial View">
+              <button id="btn-mode-12h" class="seg-btn active" data-mode="12h" role="tab">12H Watch</button>
+              <button id="btn-mode-24h" class="seg-btn" data-mode="24h" role="tab">24H Solar</button>
+              <button id="btn-mode-tithi" class="seg-btn" data-mode="tithi" role="tab">☽ <span data-i18n="tabTithi">চন্দ্র / তিথি</span></button>
+              <button id="btn-mode-brahma" class="seg-btn" data-mode="brahma" role="tab">✦ <span data-i18n="tabBrahma">ব্রহ্ম মুহূর্ত</span></button>
+            </div>
+          </div>
+
+          <div class="sub-controls-row">
+            <!-- 12H sub-controls -->
+            <div id="ampm-wrap" style="display:flex;align-items:center;gap:6px;">
+              <div class="seg-group">
+                <button id="btn-am" class="seg-btn mono">AM</button>
+                <button id="btn-pm" class="seg-btn mono">PM</button>
+              </div>
+              <button id="btn-opp" class="btn btn-sm active" data-i18n="oppRing">বিপরীত রিং</button>
+            </div>
+
+            <!-- 24H / Tithi / Brahma contextual sub-info -->
+            <div id="sub-context-info" class="hidden" style="display:flex;align-items:center;justify-content:space-between;width:100%;font-size:11px;color:var(--text-muted);gap:6px;">
+              <span id="sub-context-left"></span>
+              <button id="btn-sub-settings" class="btn btn-sm hidden" style="padding:3px 8px;font-size:10.5px;">⚙ <span data-i18n="changeLoc">লোকেশন</span></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 1 & 2: EXISTING ANALOG WATCH SVG (12H / 24H) -->
+        <div id="view-watch" class="watch-wrap">
+          <svg id="watch-svg" viewBox="0 0 420 420">
+            <defs>
+              <pattern id="patKalratri" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+                <rect width="8" height="8" fill="#BE123C"/>
+                <line x1="0" y1="0" x2="0" y2="8" stroke="#881337" stroke-width="3.2"/>
+              </pattern>
+              <pattern id="patClashKalratri" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="9" height="9" fill="#BE123C"/>
+                <line x1="0" y1="0" x2="0" y2="9" stroke="#10B981" stroke-width="2.4" stroke-dasharray="3,2"/>
+              </pattern>
+              <pattern id="patClashKalbela" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="9" height="9" fill="#EF4444"/>
+                <line x1="0" y1="0" x2="0" y2="9" stroke="#10B981" stroke-width="2.4" stroke-dasharray="3,2"/>
+              </pattern>
+              <pattern id="patClashBarbela" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="9" height="9" fill="#F97316"/>
+                <line x1="0" y1="0" x2="0" y2="9" stroke="#10B981" stroke-width="2.4" stroke-dasharray="3,2"/>
+              </pattern>
+              <pattern id="patClashKulik" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="9" height="9" fill="#F59E0B"/>
+                <line x1="0" y1="0" x2="0" y2="9" stroke="#10B981" stroke-width="2.4" stroke-dasharray="3,2"/>
+              </pattern>
+            </defs>
+            <circle cx="210" cy="210" r="199" fill="var(--dial-face)" stroke="var(--border-strong)" stroke-width="1.5"/>
+            <circle cx="210" cy="210" r="168" fill="none" stroke="var(--dial-track)" stroke-width="24"/>
+            <circle id="opp-bg" cx="210" cy="210" r="142" fill="none" stroke="var(--dial-track)" stroke-width="9"/>
+            <g id="layer-main-arcs"></g>
+            <g id="layer-opp-arcs"></g>
+            <g id="layer-ticks"></g>
+            <g id="layer-sun-markers"></g>
+            <circle cx="210" cy="210" r="118" fill="var(--panel)" stroke="var(--border)" stroke-width="1"/>
+            <circle id="center-ring" cx="210" cy="210" r="112" fill="none" stroke="var(--border)" stroke-width="2" opacity="0.8"/>
+            <text id="dial-date" x="210" y="156" text-anchor="middle" font-size="11" fill="var(--text-muted)" class="mono">--</text>
+            <text id="dial-time" x="210" y="254" text-anchor="middle" font-size="22" font-weight="700" fill="var(--text)" class="mono">--:--:--</text>
+            <text id="dial-status" x="210" y="274" text-anchor="middle" font-size="10.5" font-weight="700">--</text>
+            <text id="dial-cd" x="210" y="291" text-anchor="middle" font-size="10" fill="var(--text-muted)" class="mono">--</text>
+            <g id="layer-hands"></g>
+          </svg>
+        </div>
+
+        <!-- VIEW 3: LUNAR PHASE / AMAVASYA / PURNIMA / TITHI CHRONOGRAPH -->
+        <div id="view-tithi" class="watch-wrap hidden">
+          <svg id="tithi-svg" viewBox="0 0 420 420"></svg>
+        </div>
+
+        <!-- VIEW 4: BRAHMA MUHURTA VISUAL DAWN DIAL -->
+        <div id="view-brahma" class="watch-wrap hidden">
+          <svg id="brahma-svg" viewBox="0 0 420 420"></svg>
+        </div>
+
+        <!-- FOOTER FOR WATCH MODE -->
+        <div id="footer-watch" class="view-footer">
+          <div class="legend">
+            <span class="leg-item"><i class="swatch" style="background:#10B981"></i><span data-i18n="legAmrita">অমৃতযোগ</span></span>
+            <span class="leg-item"><i class="swatch" style="background:#14B8A6"></i><span data-i18n="legMahendra">মাহেন্দ্রযোগ</span></span>
+            <span class="leg-item"><i class="swatch" style="background:#F59E0B"></i><span data-i18n="legKulik">কুলিক</span></span>
+            <span class="leg-item"><i class="swatch" style="background:#F97316"></i><span data-i18n="legBarbela">বারবেলা</span></span>
+            <span class="leg-item"><i class="swatch" style="background:#EF4444"></i><span data-i18n="legKalbela">কালবেলা</span></span>
+            <span class="leg-item"><i class="swatch swatch-kalratri"></i><span data-i18n="legKalratri">কালরাত্রি</span></span>
+            <span class="leg-item"><i class="swatch swatch-clash"></i><span data-i18n="legClash">সংঘর্ষ / কাটছাঁট</span></span>
+          </div>
+        </div>
+
+        <!-- FOOTER FOR TITHI / LUNAR MODE -->
+        <div id="footer-tithi" class="view-footer hidden">
+          <div class="lunar-strip" id="lunar-cards-strip"></div>
+          <div id="ekadashi-card-wrap" style="margin-top:8px;"></div>
+          <div id="tithi-next-strip" style="margin-top:8px;padding:8px 11px;border-radius:10px;background:var(--panel-elev);border:1px solid var(--border);font-size:11.5px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"></div>
+          <div id="upcoming-fest-wrap" style="margin-top:8px;"></div>
+        </div>
+
+        <!-- FOOTER FOR BRAHMA MUHURTA MODE -->
+        <div id="footer-brahma" class="view-footer hidden">
+          <div class="bm-stats" id="bm-stats-grid"></div>
+          <div class="bm-table" id="bm-schedule-table"></div>
+        </div>
+      </section>
+
+      <!-- RIGHT: HERO STATUS + COMPACT TITHI CARD + DAY BREAKDOWN -->
+      <div class="right-col">
+        <section class="panel hero-card">
+          <div class="hero-top">
+            <div>
+              <div id="hero-pill" class="status-pill">--</div>
+              <div id="hero-clock" class="hero-clock mono">--:--:--</div>
+              <div id="hero-range" class="hero-range mono">--</div>
+            </div>
+            <div class="countdown-box">
+              <div class="cd-label" data-i18n="endsIn">শেষ হতে বাকি</div>
+              <div id="hero-cd" class="cd-val mono">--:--:--</div>
+            </div>
+          </div>
+
+          <div id="hero-clash-note" class="clash-note">--</div>
+
+          <div class="day-badge-row" id="hero-day-badges"></div>
+
+          <!-- NEW COMPACT SIDE CARD FOR TITHI, NEXT TITHI, AMAVASYA & PURNIMA -->
+          <div class="hero-tithi-box" id="hero-tithi-box"></div>
+
+          <div class="next-card">
+            <div>
+              <div class="next-label" data-i18n="nextGood">পরবর্তী নির্ভেজাল অমৃতযোগ</div>
+              <div id="next-time" class="next-time mono">--</div>
+              <div id="next-wait" class="next-wait">--</div>
+            </div>
+            <button id="btn-jump-next" class="btn btn-sm" data-i18n="jump">যান →</button>
+          </div>
+        </section>
+
+        <!-- QUICK DAY SELECTOR + BREAKDOWN -->
+        <section class="panel chips-panel">
+          <div class="chips-hdr">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:12px;font-weight:700;" data-i18n="selectDay">পঞ্জিকা দিন নির্বাচন করুন</span>
+              <select id="month-select" class="month-select" aria-label="Select Month"></select>
+              <input id="date-jump-input" type="date" class="month-select" min="2026-12-28" max="2028-01-01" aria-label="Jump to date" title="তারিখে যান" />
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:10px;color:var(--text-dim);">
+              <span><i class="chip-dot ama" style="margin-right:3px;vertical-align:middle;"></i><span data-i18n="dotAma">অমাবস্যা</span></span>
+              <span><i class="chip-dot pur" style="margin-right:3px;vertical-align:middle;"></i><span data-i18n="dotPur">পূর্ণিমা</span></span>
+              <span><i class="chip-dot eka" style="margin-right:3px;vertical-align:middle;"></i><span data-i18n="dotEka">একাদশী</span></span>
+            </div>
+          </div>
+          <div class="chips-scroller-wrap">
+            <button id="btn-chips-prev" class="btn btn-sm" style="padding:6px 8px;" aria-label="Scroll left">‹</button>
+            <div class="day-chips" id="day-chips"></div>
+            <button id="btn-chips-next" class="btn btn-sm" style="padding:6px 8px;" aria-label="Scroll right">›</button>
+          </div>
+
+          <div class="breakdown-grid">
+            <div class="bd-card">
+              <div class="bd-title">
+                <span style="color:#10B981;" data-i18n="cleanCol">● নির্ভেজাল শুভ সময়</span>
+                <span id="clean-count" class="mono" style="font-size:10px;color:var(--text-dim);"></span>
+              </div>
+              <div id="bd-clean-list" class="bd-list"></div>
+            </div>
+            <div class="bd-card">
+              <div class="bd-title">
+                <span style="color:#EF4444;" data-i18n="avoidCol">● বর্জনীয় (অশুভ) সময়</span>
+                <span id="avoid-count" class="mono" style="font-size:10px;color:var(--text-dim);"></span>
+              </div>
+              <div id="bd-avoid-list" class="bd-list"></div>
+            </div>
+          </div>
+
+          <div class="notes-grid" id="bd-notes"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- CONTINUOUS TIMELINE SCRUBBER -->
+    <section class="panel tl-panel">
+      <div class="tl-head">
+        <div>
+          <h2 style="font-size:14px;font-weight:700;" data-i18n="tlTitle">ধারাবাহিক টাইমলাইন স্ক্রাবার (−২৪ঘঃ | এখন | +২৪ঘঃ)</h2>
+          <p style="font-size:11px;color:var(--text-dim);" data-i18n="tlSub">বর্তমান সময়ের আগের ২৪ ঘণ্টা ও পরের ২৪ ঘণ্টা • ড্র্যাগ বা ক্লিক করে প্রিভিউ দেখুন</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span id="tl-span-lbl" class="mono" style="font-size:11px;color:var(--text-muted);">--</span>
+          <button id="btn-tl-live" class="btn btn-sm btn-primary hidden" data-i18n="returnLive">লাইভে ফিরুন</button>
+        </div>
+      </div>
+
+      <div class="tl-scroll-wrap">
+        <div class="tl-inner">
+          <div id="tl-top-labels"></div>
+          <div style="position:relative;">
+            <div id="tl-track">
+              <div id="tl-segs"></div>
+              <div id="tl-divs"></div>
+              <div id="tl-playhead"></div>
+            </div>
+            <div id="tl-live-pin" data-label="এখন"></div>
+          </div>
+          <div id="tl-bot-labels"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- TOOLTIP -->
+  <div id="tooltip">
+    <div id="tt-title"></div>
+    <div id="tt-time"></div>
+    <div id="tt-desc"></div>
+  </div>
+
+  <!-- IN-PAGE DRAGGABLE MINI CLOCK -->
+  <div id="inpage-pip" class="hidden">
+    <div id="inpage-hdr">
+      <span style="display:flex;align-items:center;gap:6px;"><span class="dot-live"></span>Panjika Mini</span>
+      <div style="display:flex;gap:4px;">
+        <button id="ip-view" class="btn btn-sm" style="padding:2px 6px;">Pill</button>
+        <button id="ip-close" class="btn btn-sm" style="padding:2px 6px;">✕</button>
+      </div>
+    </div>
+    <div id="inpage-body">
+      <svg id="ip-svg" viewBox="0 0 220 220" style="width:176px;height:176px;"></svg>
+      <div id="ip-time" class="mono" style="font-size:20px;font-weight:700;">--:--:--</div>
+      <div id="ip-status" style="font-size:10px;font-weight:700;padding:2px 9px;border-radius:99px;">--</div>
+      <div id="ip-cd" class="mono" style="font-size:11px;color:var(--text-muted);">--</div>
+      <div id="ip-tithi" style="font-size:10px;color:#FBBF24;font-weight:600;text-align:center;">--</div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL (Location selector: Dhaka, Chattogram, Brahmanbaria, Tangail) -->
+  <div id="settings-modal" class="modal-backdrop hidden">
+    <div class="panel modal">
+      <div class="modal-hdr">
+        <div>
+          <h3 style="font-size:15px;font-weight:700;" data-i18n="setTitle">সেটিংস ও লোকেশন</h3>
+          <p style="font-size:11px;color:var(--text-dim);" data-i18n="setSub">আপনার অঞ্চল অনুযায়ী সূর্যোদয়, সূর্যাস্ত ও ব্রহ্ম মুহূর্ত নির্ধারিত হবে</p>
+        </div>
+        <button id="btn-set-close" class="btn btn-sm">✕</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+            <div style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.04em;" data-i18n="locHeading">বাংলাদেশের অঞ্চল নির্বাচন করুন</div>
+            <button id="btn-detect-gps" class="btn btn-sm">◎ <span id="gps-btn-lbl">অটো GPS ডিটেক্ট</span></button>
+          </div>
+          <div id="settings-gps-card" class="hidden" style="margin-bottom:8px;"></div>
+          <div class="loc-grid" id="settings-loc-grid"></div>
+        </div>
+
+        <div class="setting-preview" id="settings-solar-preview"></div>
+
+        <label class="setting-toggle">
+          <div>
+            <div style="font-weight:700;" data-i18n="adjustYogasLbl">যোগ/বেলার সময় লোকেশন অনুযায়ী সামঞ্জস্য</div>
+            <div style="font-size:10.5px;color:var(--text-dim);" data-i18n="adjustYogasSub">ঢাকার তুলনায় সূর্যোদয়-পার্থক্য অনুযায়ী অমৃতযোগ, কালবেলা ও বারবেলা সমন্বয় করে</div>
+          </div>
+          <input id="chk-adjust-yogas" type="checkbox" style="width:17px;height:17px;accent-color:var(--amrita);" />
+        </label>
+
+        <div style="font-size:11px;color:var(--text-dim);background:var(--panel-elev);border:1px solid var(--border);border-radius:10px;padding:10px 12px;line-height:1.5;">
+          <strong style="color:var(--text);" data-i18n="srcInfoTitle">তথ্য সূত্র:</strong>
+          <span data-i18n="srcInfoBody">২৯ ডিসে – ৫ জানু: মুদ্রিত পঞ্জিকা (পৃ. ৪৭৯–৪৮৫)। ১ জানু – ৩১ ডিসে ২০২৭: ponjika.com (সূর্যসিদ্ধান্ত) ও bangladatetoday.com (দৃক্ পঞ্চাঙ্গ ও ব্রহ্ম মুহূর্ত)।</span>
+        </div>
+
+        <div id="desktop-info-box" class="hidden" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:var(--panel-elev);border:1px solid var(--border);border-radius:10px;font-size:11.5px;flex-wrap:wrap;">
+          <div>
+            <strong style="color:var(--text);">Lalpanjika Desktop</strong>
+            <span id="desktop-ver-lbl" class="mono" style="color:var(--text-muted);margin-left:6px;">v1.0.0</span>
+          </div>
+          <button id="btn-check-updates" class="btn btn-sm">আপডেট চেক করুন</button>
+        </div>
+      </div>
+      <div class="modal-ftr">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button id="btn-set-export" class="btn btn-sm">Export JSON</button>
+          <button id="btn-set-import" class="btn btn-sm">Import JSON</button>
+          <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+        </div>
+        <button id="btn-set-done" class="btn btn-primary btn-sm" data-i18n="done">সম্পন্ন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MANUAL EDITOR MODAL -->
+  <div id="editor-modal" class="modal-backdrop hidden">
+    <div class="panel modal">
+      <div class="modal-hdr">
+        <div>
+          <h3 style="font-size:15px;font-weight:700;" data-i18n="edTitle">ম্যানুয়াল ডেটা এডিটর</h3>
+          <p style="font-size:11px;color:var(--text-dim);" data-i18n="edSub">কাস্টম সময় localStorage-এ সংরক্ষিত হবে</p>
+        </div>
+        <button id="btn-ed-close" class="btn btn-sm">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field"><label data-i18n="edDate">তারিখ</label><select id="ed-date"></select></div>
+          <div class="field">
+            <label data-i18n="edType">ধরন</label>
+            <select id="ed-type">
+              <option value="amritayoga">Amritayoga (অমৃতযোগ)</option>
+              <option value="mahendrayoga">Mahendrayoga (মাহেন্দ্রযোগ)</option>
+              <option value="kalratri">Kalratri (কালরাত্রি)</option>
+              <option value="kalbela">Kalbela (কালবেলা)</option>
+              <option value="barbela">Barbela (বারবেলা)</option>
+              <option value="kulikbela">Kulikbela (কুলিকবেলা)</option>
+              <option value="kulikratri">Kulikratri (কুলিকরাত্রি)</option>
+            </select>
+          </div>
+          <div class="field"><label data-i18n="edStart">শুরু (BST +06:00)</label><input id="ed-start" type="datetime-local" step="1" /></div>
+          <div class="field"><label data-i18n="edEnd">শেষ (BST +06:00)</label><input id="ed-end" type="datetime-local" step="1" /></div>
+        </div>
+        <button id="btn-ed-add" class="btn btn-primary" style="width:100%;">+ Add Custom Window</button>
+        <div>
+          <div style="font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:6px;" data-i18n="edCustomList">আপনার যোগ করা সময়সমূহ</div>
+          <div id="ed-list" style="display:flex;flex-direction:column;gap:6px;font-size:12px;"></div>
+        </div>
+      </div>
+      <div class="modal-ftr">
+        <div style="display:flex;gap:6px;">
+          <button id="btn-ed-export" class="btn btn-sm">Export JSON</button>
+          <button id="btn-ed-reset" class="btn btn-sm btn-danger">Reset to Default Data</button>
+        </div>
+        <button id="btn-ed-done" class="btn btn-sm" data-i18n="done">সম্পন্ন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- REMINDERS & NOTIFICATIONS MODAL -->
+  <div id="reminders-modal" class="modal-backdrop hidden">
+    <div class="panel modal">
+      <div class="modal-hdr">
+        <div>
+          <h3 id="rem-title" style="font-size:15px;font-weight:700;">রিমাইন্ডার ও নোটিফিকেশন</h3>
+          <p id="rem-sub" style="font-size:11px;color:var(--text-dim);">শুভ সময়, ব্রহ্ম মুহূর্ত, একাদশী ও চন্দ্রকলার আগে অ্যালার্ট পাবেন</p>
+        </div>
+        <button id="btn-rem-close" class="btn btn-sm">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="rem-perm-banner" class="rem-perm-box">
+          <span id="rem-perm-text">নোটিফিকেশন অনুমতি যাচাই হচ্ছে...</span>
+          <button id="btn-rem-enable" class="btn btn-primary btn-sm">চালু করুন</button>
+        </div>
+        <div id="rem-rules-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+      <div class="modal-ftr">
+        <button id="btn-rem-test" class="btn btn-sm">🔔 টেস্ট নোটিফিকেশন</button>
+        <button id="btn-rem-done" class="btn btn-primary btn-sm" data-i18n="done">সম্পন্ন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHARE & CALENDAR SYNC (.ICS) MODAL -->
+  <div id="share-modal" class="modal-backdrop hidden">
+    <div class="panel modal">
+      <div class="modal-hdr">
+        <div>
+          <h3 id="shr-title" style="font-size:15px;font-weight:700;">শেয়ার ও ক্যালেন্ডার সিঙ্ক (.ics)</h3>
+          <p id="shr-sub" style="font-size:11px;color:var(--text-dim);">আজকের পঞ্জিকা শেয়ার করুন অথবা Google / ফোন ক্যালেন্ডারে যোগ করুন</p>
+        </div>
+        <button id="btn-shr-close" class="btn btn-sm">✕</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <div id="shr-preview-lbl" style="font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:6px;text-transform:uppercase;">নির্বাচিত দিনের সারাংশ</div>
+          <textarea id="share-preview-text" class="share-textarea mono" readonly></textarea>
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+            <button id="btn-share-copy" class="btn btn-primary btn-sm">📋 টেক্সট কপি করুন</button>
+            <button id="btn-share-png" class="btn btn-sm">🖼 PNG কার্ড ডাউনলোড</button>
+          </div>
+        </div>
+        <div class="dd-div"></div>
+        <div>
+          <div id="ics-heading" style="font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:8px;text-transform:uppercase;">ক্যালেন্ডার এক্সপোর্ট (.ics) — Google / Apple / Outlook</div>
+          <div class="ics-grid">
+            <button class="btn btn-sm ics-btn" data-ics="today"><span>📅 আজকের শুভ/অশুভ ও ব্রহ্ম মুহূর্ত</span><span>.ics</span></button>
+            <button class="btn btn-sm ics-btn" data-ics="ekadashi"><span>✦ ২০২৭-এর সব একাদশী (২৭টি)</span><span>.ics</span></button>
+            <button class="btn btn-sm ics-btn" data-ics="moon"><span>●○ অমাবস্যা ও পূর্ণিমা ২০২৭</span><span>.ics</span></button>
+            <button class="btn btn-sm ics-btn" data-ics="full"><span>★ সম্পূর্ণ পঞ্জিকা প্যাক ২০২৭</span><span>.ics</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-ftr">
+        <span style="font-size:10.5px;color:var(--text-dim);">সম্পূর্ণ অফলাইন — কোনো সার্ভার প্রয়োজন নেই</span>
+        <button id="btn-shr-done" class="btn btn-sm" data-i18n="done">সম্পন্ন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODULAR DATA & APP SCRIPTS (file:// safe, zero build step!) -->
+  <script src="js/data-locations.js"></script>
+  <script src="js/data-printed.js"></script>
+  <script src="js/data-extended.js"></script>
+  <script src="js/solar.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/features.js"></script>
+  <script src="js/dial.js"></script>
+  <script src="js/pip.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

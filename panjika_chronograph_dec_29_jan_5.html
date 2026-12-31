@@ -1,0 +1,1865 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panjika Chronograph (Dec 29 – Jan 5) • পঞ্জিকা ক্রনোগ্রাফ</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --panel: #131720;
+      --panel-elev: #191f2b;
+      --border: #232b3b;
+      --border-strong: #374359;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --text-dim: #6b7280;
+      --neutral: #334155;
+      --dial-face: #0f131c;
+      --dial-track: #1d2535;
+      --amrita: #10B981;
+      --mahendra: #14B8A6;
+      --kulik: #F59E0B;
+      --barbela: #F97316;
+      --kalbela: #EF4444;
+      --kalratri: #BE123C;
+      --shadow: 0 18px 42px -16px rgba(0, 0, 0, 0.78);
+      --radius: 16px;
+      --font-serif: "Cormorant Garamond", "Noto Serif Bengali", Georgia, serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Noto Sans Bengali", sans-serif;
+    }
+
+    html[data-theme="light"] {
+      --bg: #ffffff;
+      --panel: #fbfbfa;
+      --panel-elev: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --neutral: #CBD5E1;
+      --dial-face: #f8fafc;
+      --dial-track: #e2e8f0;
+      --shadow: 0 14px 32px -16px rgba(15, 23, 42, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .serif { font-family: var(--font-serif); }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--panel-elev);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .btn:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+    .btn.active { border-color: var(--amrita); box-shadow: 0 0 0 1px var(--amrita) inset; }
+    .btn-primary { background: var(--amrita); border-color: var(--amrita); color: #fff; }
+    .btn-primary:hover { filter: brightness(1.07); }
+    .btn-danger { color: #fb7185; border-color: rgba(190, 18, 60, 0.45); background: rgba(190, 18, 60, 0.12); }
+    .btn-sm { padding: 5px 9px; font-size: 11px; border-radius: 8px; }
+
+    /* Header */
+    .header {
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.38);
+      color: var(--amrita);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-title { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; letter-spacing: 0.01em; }
+    .brand-badge {
+      font-size: 10px; font-family: var(--font-mono);
+      padding: 2px 8px; border-radius: 99px;
+      background: var(--panel-elev); border: 1px solid var(--border);
+      color: var(--text-muted); font-weight: 600;
+    }
+    .brand-sub { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.86); }
+    }
+    .dot-live {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--amrita); display: inline-block;
+      animation: pulseDot 1.6s ease-in-out infinite;
+    }
+
+    /* Preview Banner */
+    .banner {
+      padding: 10px 14px; border-radius: 12px;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.1);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; font-size: 12px;
+    }
+    .banner-pill {
+      background: rgba(245, 158, 11, 0.25); color: #f59e0b;
+      padding: 2px 8px; border-radius: 99px; font-weight: 700; font-size: 11px;
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+    @media (min-width: 960px) {
+      .main-grid { grid-template-columns: minmax(390px, 500px) 1fr; }
+    }
+
+    /* Dial Panel */
+    .dial-panel { padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+    .dial-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .seg-group {
+      display: inline-flex; padding: 3px; border-radius: 10px;
+      background: var(--panel-elev); border: 1px solid var(--border);
+    }
+    .seg-btn {
+      background: transparent; border: none; color: var(--text-muted);
+      padding: 5px 10px; border-radius: 7px; font-size: 11px; font-weight: 700;
+      cursor: pointer; font-family: inherit; transition: all 0.15s;
+    }
+    .seg-btn.active { background: var(--panel); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.22); }
+    .watch-wrap { width: 100%; max-width: 430px; margin: 0 auto; aspect-ratio: 1 / 1; position: relative; }
+    #watch-svg { width: 100%; height: 100%; display: block; user-select: none; }
+
+    /* Compact Legend directly under Dial */
+    .legend {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+      gap: 7px 13px; padding: 10px 8px 4px; border-top: 1px solid var(--border);
+      font-size: 11px; color: var(--text-muted);
+    }
+    .leg-item { display: inline-flex; align-items: center; gap: 5px; }
+    .swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
+    .swatch-kalratri {
+      background: repeating-linear-gradient(-45deg, #BE123C, #BE123C 4px, #881337 4px, #881337 7px);
+      box-shadow: 0 0 6px rgba(190, 18, 60, 0.5);
+    }
+    .swatch-clash {
+      background: repeating-linear-gradient(-45deg, #EF4444, #EF4444 4px, #10B981 4px, #10B981 7px);
+    }
+
+    /* Right Column */
+    .right-col { display: flex; flex-direction: column; gap: 16px; }
+    .hero-card { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+    .hero-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 4px 12px; border-radius: 99px; font-size: 12px; font-weight: 700;
+      border: 1px solid transparent;
+    }
+    .hero-clock { font-size: 36px; font-weight: 700; letter-spacing: -0.02em; margin-top: 6px; line-height: 1.08; }
+    .hero-range { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+    .countdown-box {
+      background: var(--panel-elev); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 14px; text-align: right; min-width: 148px;
+    }
+    .cd-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); }
+    .cd-val { font-size: 22px; font-weight: 700; margin-top: 2px; }
+    .clash-note {
+      padding: 9px 13px; border-radius: 10px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border);
+    }
+    .day-badge-row {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+      font-size: 11px; color: var(--text-muted);
+    }
+    .meta-pill {
+      background: var(--panel-elev); border: 1px solid var(--border);
+      padding: 3px 9px; border-radius: 99px; font-weight: 600; color: var(--text);
+    }
+    .next-card {
+      padding: 12px 14px; border-radius: 12px;
+      background: var(--panel-elev); border: 1px solid var(--border);
+      border-left: 4px solid var(--amrita);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .next-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--amrita); }
+    .next-time { font-size: 13.5px; font-weight: 700; margin-top: 2px; }
+    .next-wait { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+
+    /* Day Selector Chips */
+    .chips-panel { padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; }
+    .day-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .day-chip {
+      background: var(--panel-elev); border: 1px solid var(--border);
+      color: var(--text-muted); padding: 6px 10px; border-radius: 10px;
+      font-size: 11.5px; font-weight: 600; cursor: pointer; font-family: inherit;
+      transition: all 0.15s; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .day-chip:hover { border-color: var(--border-strong); color: var(--text); }
+    .day-chip.active { background: var(--amrita); border-color: var(--amrita); color: #fff; }
+    .day-chip.bonus { border-style: dashed; }
+    .star-dot { color: #f59e0b; font-size: 12px; }
+    .day-chip.active .star-dot { color: #fef08a; }
+
+    /* Daily Breakdown Two Columns + Notes */
+    .breakdown-grid {
+      display: grid; grid-template-columns: 1fr; gap: 12px;
+    }
+    @media (min-width: 720px) {
+      .breakdown-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .bd-card {
+      background: var(--panel-elev); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .bd-title { font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; }
+    .bd-list { display: flex; flex-direction: column; gap: 6px; max-height: 250px; overflow-y: auto; padding-right: 3px; }
+    .bd-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 10px; border-radius: 9px; background: var(--panel); border: 1px solid var(--border);
+      font-size: 11.5px; cursor: pointer; transition: border-color 0.15s;
+    }
+    .bd-row:hover { border-color: var(--amrita); }
+    .bd-row.current { border-color: var(--amrita); box-shadow: 0 0 0 1px var(--amrita) inset; }
+    .bd-sub { font-size: 10px; color: var(--text-dim); margin-top: 2px; }
+    .notes-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 11.5px;
+    }
+    .note-box { background: var(--panel-elev); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+    .note-lbl { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-dim); font-weight: 700; }
+    .note-val { margin-top: 2px; color: var(--text); font-weight: 500; }
+
+    /* Timeline */
+    .tl-panel { padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+    .tl-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .tl-scroll-wrap { position: relative; padding: 20px 0 20px; overflow-x: auto; }
+    .tl-inner { position: relative; min-width: 720px; }
+    #tl-track {
+      position: relative; height: 52px; border-radius: 12px; overflow: hidden;
+      background: var(--dial-track); border: 1px solid var(--border);
+      cursor: ew-resize; user-select: none; touch-action: none;
+    }
+    .tl-seg { position: absolute; top: 0; bottom: 0; }
+    .tl-seg:hover { filter: brightness(1.18); }
+    #tl-live-pin {
+      position: absolute; top: -4px; bottom: -4px; width: 2.5px;
+      background: var(--amrita); z-index: 22; pointer-events: none;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.85);
+      transform: translateX(-50%);
+    }
+    #tl-live-pin::before {
+      content: attr(data-label);
+      position: absolute; top: -18px; left: 50%; transform: translateX(-50%);
+      background: var(--amrita); color: #fff;
+      font-family: var(--font-mono); font-size: 9px; font-weight: 700;
+      padding: 1px 6px; border-radius: 99px; white-space: nowrap;
+      line-height: 1.3; letter-spacing: 0.03em;
+      box-shadow: 0 2px 6px rgba(16, 185, 129, 0.45);
+    }
+    #tl-playhead {
+      position: absolute; top: -3px; bottom: -3px; width: 3px;
+      background: #fff; box-shadow: 0 0 0 1.5px rgba(0,0,0,0.55), 0 0 10px rgba(255,255,255,0.85);
+      z-index: 25; pointer-events: none;
+    }
+    html[data-theme="light"] #tl-playhead {
+      background: #0f172a; box-shadow: 0 0 0 1.5px rgba(255,255,255,0.9), 0 0 8px rgba(0,0,0,0.28);
+    }
+    #tl-top-labels, #tl-bot-labels {
+      position: relative; height: 18px; font-size: 10px; color: var(--text-dim); font-family: var(--font-mono);
+    }
+    #tl-bot-labels { height: 30px; }
+    .tl-lbl { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+
+    /* Tooltip */
+    #tooltip {
+      position: fixed; z-index: 10000; pointer-events: none; opacity: 0;
+      transform: translate(-50%, -108%); transition: opacity 0.1s ease;
+      background: var(--panel); border: 1px solid var(--border-strong);
+      border-radius: 12px; padding: 9px 12px; font-size: 11.5px;
+      box-shadow: 0 16px 36px rgba(0,0,0,0.55); max-width: 280px;
+    }
+    #tooltip.show { opacity: 1; }
+    #tt-title { font-weight: 700; }
+    #tt-time { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted); margin-top: 2px; }
+    #tt-desc { margin-top: 4px; font-size: 11px; line-height: 1.35; }
+
+    /* Dropdown */
+    .dropdown-wrap { position: relative; display: inline-flex; }
+    .dropdown-menu {
+      position: absolute; right: 0; top: calc(100% + 6px); width: 228px;
+      background: var(--panel); border: 1px solid var(--border-strong);
+      border-radius: 12px; padding: 6px; z-index: 60; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .dd-item {
+      width: 100%; text-align: left; background: transparent; border: none;
+      color: var(--text); padding: 8px 10px; border-radius: 8px; font-size: 12px;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between; font-family: inherit;
+    }
+    .dd-item:hover { background: rgba(16, 185, 129, 0.14); }
+    .dd-div { height: 1px; background: var(--border); margin: 4px 0; }
+
+    /* In-Page Mini Clock */
+    #inpage-pip {
+      position: fixed; right: 18px; bottom: 18px; width: 248px; z-index: 9998;
+      background: var(--panel); border: 1px solid var(--border-strong);
+      border-radius: 16px; box-shadow: 0 24px 52px rgba(0,0,0,0.68);
+      overflow: hidden; user-select: none; touch-action: none;
+    }
+    #inpage-hdr {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 11px; background: var(--panel-elev); border-bottom: 1px solid var(--border);
+      font-size: 11px; font-weight: 700; cursor: grab;
+    }
+    #inpage-hdr:active { cursor: grabbing; }
+    #inpage-body { padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 9990;
+      background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal { width: 100%; max-width: 560px; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; }
+    .modal-hdr { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .modal-body { padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+    .modal-ftr { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 520px) { .form-grid { grid-template-columns: 1fr; } }
+    .field label { display: block; font-size: 11px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%; background: var(--panel-elev); border: 1px solid var(--border);
+      color: var(--text); padding: 8px 10px; border-radius: 9px; font-size: 12px; font-family: inherit; outline: none;
+    }
+    .field input:focus, .field select:focus { border-color: var(--amrita); }
+
+    /* Toasts */
+    #toasts {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+      z-index: 10005; display: flex; flex-direction: column; gap: 8px;
+      width: min(92vw, 460px); pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto; background: var(--panel-elev); border: 1px solid var(--border-strong);
+      color: var(--text); padding: 10px 14px; border-radius: 12px; font-size: 12px;
+      box-shadow: 0 14px 34px rgba(0,0,0,0.5);
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+  </style>
+</head>
+<body>
+  <div id="toasts"></div>
+  <canvas id="pip-canvas" width="600" height="720" class="hidden"></canvas>
+  <video id="pip-video" muted playsinline autoplay class="hidden"></video>
+
+  <div class="container">
+    <!-- HEADER -->
+    <header class="panel header">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke-linecap="round"/><circle cx="12" cy="3" r="1.2" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">
+            <span class="serif" data-i18n="appTitle">Panjika Chronograph (Dec 29 – Jan 5)</span>
+            <span class="brand-badge">BST +06:00 · pp. 479–485</span>
+          </div>
+          <div class="brand-sub" data-i18n="appSub">মুদ্রিত পঞ্জিকা অনুসারে সূর্যোদয় থেকে সূর্যোদয় • ২৮ ডিসে (রাত্রিশেষ) – ৬ জানু</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button id="btn-live" class="btn active"><span class="dot-live"></span><span data-i18n="live">লাইভ</span></button>
+        <div class="dropdown-wrap" id="pip-wrap">
+          <button id="btn-pip-main" class="btn" style="border-top-right-radius:0;border-bottom-right-radius:0;border-right:none;">
+            <span id="pip-dot" class="dot-live hidden"></span><span id="pip-label">PiP</span>
+          </button>
+          <button id="btn-pip-caret" class="btn" style="border-top-left-radius:0;border-bottom-left-radius:0;padding:7px 8px;" aria-label="PiP Menu">▾</button>
+          <div id="pip-menu" class="dropdown-menu hidden">
+            <button class="dd-item pip-opt" data-pip="auto"><span><strong>Auto PiP</strong> (Smart)</span><span class="pip-chk">✓</span></button>
+            <button class="dd-item pip-opt" data-pip="doc"><span>Document PiP</span><span class="pip-chk hidden">✓</span></button>
+            <button class="dd-item pip-opt" data-pip="video"><span>Video PiP (Canvas)</span><span class="pip-chk hidden">✓</span></button>
+            <button class="dd-item pip-opt" data-pip="inpage"><span>In-Page Mini Clock</span><span class="pip-chk hidden">✓</span></button>
+            <div class="dd-div"></div>
+            <button id="btn-pip-exit" class="dd-item hidden" style="color:#fb7185;font-weight:700;">Exit Active PiP</button>
+          </div>
+        </div>
+        <button id="btn-chime" class="btn"><span id="chime-icon">🔕</span><span data-i18n="chime">শব্দ</span></button>
+        <button id="btn-editor" class="btn">✎ <span data-i18n="editor">এডিটর</span></button>
+        <button id="btn-download" class="btn">⬇ .html</button>
+        <button id="btn-lang" class="btn mono">EN</button>
+        <button id="btn-theme" class="btn"><span id="theme-icon">☀️</span><span id="theme-lbl" data-i18n="lightTheme">পেপার</span></button>
+      </div>
+    </header>
+
+    <!-- PREVIEW BANNER -->
+    <div id="preview-banner" class="banner hidden">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="banner-pill" id="banner-pill">প্রিভিউ মোড</span>
+        <span id="banner-text" class="mono" style="font-weight:600;"></span>
+      </div>
+      <button id="btn-snap-live" class="btn btn-primary btn-sm" data-i18n="returnLive">লাইভে ফিরুন</button>
+    </div>
+
+    <!-- MAIN GRID -->
+    <div class="main-grid">
+      <!-- LEFT: WATCH DIAL + COMPACT LEGEND -->
+      <section class="panel dial-panel">
+        <div class="dial-controls">
+          <div class="seg-group">
+            <button id="btn-12h" class="seg-btn active">12H Watch</button>
+            <button id="btn-24h" class="seg-btn">24H Solar</button>
+          </div>
+          <div id="ampm-wrap" style="display:flex;align-items:center;gap:6px;">
+            <div class="seg-group">
+              <button id="btn-am" class="seg-btn mono">AM</button>
+              <button id="btn-pm" class="seg-btn mono">PM</button>
+            </div>
+            <button id="btn-opp" class="btn btn-sm active" data-i18n="oppRing">বিপরীত রিং</button>
+          </div>
+        </div>
+
+        <div class="watch-wrap">
+          <svg id="watch-svg" viewBox="0 0 420 420">
+            <defs>
+              <pattern id="patKalratri" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+                <rect width="8" height="8" fill="#BE123C"/>
+                <line x1="0" y1="0" x2="0" y2="8" stroke="#881337" stroke-width="3.2"/>
+              </pattern>
+              <pattern id="patClashKalratri" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="9" height="9" fill="#BE123C"/>
+                <line x1="0" y1="0" x2="0" y2="9" stroke="#10B981" stroke-width="2.4" stroke-dasharray="3,2"/>
+              </pattern>
+              <pattern id="patClashKalbela" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="9" height="9" fill="#EF4444"/>
+                <line x1="0" y1="0" x2="0" y2="9" stroke="#10B981" stroke-width="2.4" stroke-dasharray="3,2"/>
+              </pattern>
+              <pattern id="patClashBarbela" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="9" height="9" fill="#F97316"/>
+                <line x1="0" y1="0" x2="0" y2="9" stroke="#10B981" stroke-width="2.4" stroke-dasharray="3,2"/>
+              </pattern>
+              <pattern id="patClashKulik" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="9" height="9" fill="#F59E0B"/>
+                <line x1="0" y1="0" x2="0" y2="9" stroke="#10B981" stroke-width="2.4" stroke-dasharray="3,2"/>
+              </pattern>
+            </defs>
+            <circle cx="210" cy="210" r="199" fill="var(--dial-face)" stroke="var(--border-strong)" stroke-width="1.5"/>
+            <circle cx="210" cy="210" r="168" fill="none" stroke="var(--dial-track)" stroke-width="24"/>
+            <circle id="opp-bg" cx="210" cy="210" r="142" fill="none" stroke="var(--dial-track)" stroke-width="9"/>
+            <g id="layer-main-arcs"></g>
+            <g id="layer-opp-arcs"></g>
+            <g id="layer-ticks"></g>
+            <g id="layer-sun-markers"></g>
+            <circle cx="210" cy="210" r="118" fill="var(--panel)" stroke="var(--border)" stroke-width="1"/>
+            <circle id="center-ring" cx="210" cy="210" r="112" fill="none" stroke="var(--border)" stroke-width="2" opacity="0.8"/>
+            <text id="dial-date" x="210" y="156" text-anchor="middle" font-size="11" fill="var(--text-muted)" class="mono">--</text>
+            <text id="dial-time" x="210" y="254" text-anchor="middle" font-size="22" font-weight="700" fill="var(--text)" class="mono">--:--:--</text>
+            <text id="dial-status" x="210" y="274" text-anchor="middle" font-size="10.5" font-weight="700">--</text>
+            <text id="dial-cd" x="210" y="291" text-anchor="middle" font-size="10" fill="var(--text-muted)" class="mono">--</text>
+            <g id="layer-hands"></g>
+          </svg>
+        </div>
+
+        <div class="legend">
+          <span class="leg-item"><i class="swatch" style="background:#10B981"></i><span data-i18n="legAmrita">অমৃতযোগ</span></span>
+          <span class="leg-item"><i class="swatch" style="background:#14B8A6"></i><span data-i18n="legMahendra">মাহেন্দ্রযোগ</span></span>
+          <span class="leg-item"><i class="swatch" style="background:#F59E0B"></i><span data-i18n="legKulik">কুলিক</span></span>
+          <span class="leg-item"><i class="swatch" style="background:#F97316"></i><span data-i18n="legBarbela">বারবেলা</span></span>
+          <span class="leg-item"><i class="swatch" style="background:#EF4444"></i><span data-i18n="legKalbela">কালবেলা</span></span>
+          <span class="leg-item"><i class="swatch swatch-kalratri"></i><span data-i18n="legKalratri">কালরাত্রি</span></span>
+          <span class="leg-item"><i class="swatch swatch-clash"></i><span data-i18n="legClash">সংঘর্ষ / কাটছাঁট</span></span>
+        </div>
+      </section>
+
+      <!-- RIGHT: HERO STATUS + PANJIKA DAY -->
+      <div class="right-col">
+        <section class="panel hero-card">
+          <div class="hero-top">
+            <div>
+              <div id="hero-pill" class="status-pill">--</div>
+              <div id="hero-clock" class="hero-clock mono">--:--:--</div>
+              <div id="hero-range" class="hero-range mono">--</div>
+            </div>
+            <div class="countdown-box">
+              <div class="cd-label" data-i18n="endsIn">শেষ হতে বাকি</div>
+              <div id="hero-cd" class="cd-val mono">--:--:--</div>
+            </div>
+          </div>
+
+          <div id="hero-clash-note" class="clash-note">--</div>
+
+          <div class="day-badge-row" id="hero-day-badges"></div>
+
+          <div class="next-card">
+            <div>
+              <div class="next-label" data-i18n="nextGood">পরবর্তী নির্ভেজাল অমৃতযোগ</div>
+              <div id="next-time" class="next-time mono">--</div>
+              <div id="next-wait" class="next-wait">--</div>
+            </div>
+            <button id="btn-jump-next" class="btn btn-sm" data-i18n="jump">যান →</button>
+          </div>
+        </section>
+
+        <!-- QUICK DAY SELECTOR + PRINTED BREAKDOWN -->
+        <section class="panel chips-panel">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:12px;font-weight:700;" data-i18n="selectDay">পঞ্জিকা দিন নির্বাচন করুন</span>
+            <label style="font-size:11px;color:var(--text-muted);display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+              <input id="chk-bonus" type="checkbox" style="accent-color:var(--amrita);" />
+              <span data-i18n="includeBonus">৬ জানু (p.485) টাইমলাইনে যুক্ত করুন</span>
+            </label>
+          </div>
+          <div class="day-chips" id="day-chips"></div>
+
+          <div class="breakdown-grid">
+            <div class="bd-card">
+              <div class="bd-title">
+                <span style="color:#10B981;" data-i18n="cleanCol">● নির্ভেজাল শুভ সময়</span>
+                <span id="clean-count" class="mono" style="font-size:10px;color:var(--text-dim);"></span>
+              </div>
+              <div id="bd-clean-list" class="bd-list"></div>
+            </div>
+            <div class="bd-card">
+              <div class="bd-title">
+                <span style="color:#EF4444;" data-i18n="avoidCol">● বর্জনীয় (অশুভ) সময়</span>
+                <span id="avoid-count" class="mono" style="font-size:10px;color:var(--text-dim);"></span>
+              </div>
+              <div id="bd-avoid-list" class="bd-list"></div>
+            </div>
+          </div>
+
+          <div class="notes-grid" id="bd-notes"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- CONTINUOUS TIMELINE SCRUBBER -->
+    <section class="panel tl-panel">
+      <div class="tl-head">
+        <div>
+          <h2 style="font-size:14px;font-weight:700;" data-i18n="tlTitle">ধারাবাহিক টাইমলাইন স্ক্রাবার (−২৪ঘঃ | এখন | +২৪ঘঃ)</h2>
+          <p style="font-size:11px;color:var(--text-dim);" data-i18n="tlSub">বর্তমান সময়ের আগের ২৪ ঘণ্টা ও পরের ২৪ ঘণ্টা • ড্র্যাগ বা ক্লিক করে প্রিভিউ দেখুন</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span id="tl-span-lbl" class="mono" style="font-size:11px;color:var(--text-muted);">--</span>
+          <button id="btn-tl-live" class="btn btn-sm btn-primary hidden" data-i18n="returnLive">লাইভে ফিরুন</button>
+        </div>
+      </div>
+
+      <div class="tl-scroll-wrap">
+        <div class="tl-inner">
+          <div id="tl-top-labels"></div>
+          <div style="position:relative;">
+            <div id="tl-track">
+              <div id="tl-segs"></div>
+              <div id="tl-divs"></div>
+              <div id="tl-playhead"></div>
+            </div>
+            <div id="tl-live-pin" data-label="এখন"></div>
+          </div>
+          <div id="tl-bot-labels"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- TOOLTIP -->
+  <div id="tooltip">
+    <div id="tt-title"></div>
+    <div id="tt-time"></div>
+    <div id="tt-desc"></div>
+  </div>
+
+  <!-- IN-PAGE DRAGGABLE MINI CLOCK -->
+  <div id="inpage-pip" class="hidden">
+    <div id="inpage-hdr">
+      <span style="display:flex;align-items:center;gap:6px;"><span class="dot-live"></span>Panjika Mini</span>
+      <div style="display:flex;gap:4px;">
+        <button id="ip-view" class="btn btn-sm" style="padding:2px 6px;">Pill</button>
+        <button id="ip-close" class="btn btn-sm" style="padding:2px 6px;">✕</button>
+      </div>
+    </div>
+    <div id="inpage-body">
+      <svg id="ip-svg" viewBox="0 0 220 220" style="width:176px;height:176px;"></svg>
+      <div id="ip-time" class="mono" style="font-size:20px;font-weight:700;">--:--:--</div>
+      <div id="ip-status" style="font-size:10px;font-weight:700;padding:2px 9px;border-radius:99px;">--</div>
+      <div id="ip-cd" class="mono" style="font-size:11px;color:var(--text-muted);">--</div>
+    </div>
+  </div>
+
+  <!-- MANUAL EDITOR MODAL -->
+  <div id="editor-modal" class="modal-backdrop hidden">
+    <div class="panel modal">
+      <div class="modal-hdr">
+        <div>
+          <h3 style="font-size:15px;font-weight:700;" data-i18n="edTitle">ম্যানুয়াল ডেটা এডিটর</h3>
+          <p style="font-size:11px;color:var(--text-dim);" data-i18n="edSub">কাস্টম সময় panjika_clock_v5_dec29_jan5 এ সংরক্ষিত হবে</p>
+        </div>
+        <button id="btn-ed-close" class="btn btn-sm">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field"><label data-i18n="edDate">তারিখ</label><select id="ed-date"></select></div>
+          <div class="field">
+            <label data-i18n="edType">ধরন</label>
+            <select id="ed-type">
+              <option value="amritayoga">Amritayoga (অমৃতযোগ)</option>
+              <option value="mahendrayoga">Mahendrayoga (মাহেন্দ্রযোগ)</option>
+              <option value="kalratri">Kalratri (কালরাত্রি)</option>
+              <option value="kalbela">Kalbela (কালবেলা)</option>
+              <option value="barbela">Barbela (বারবেলা)</option>
+              <option value="kulikbela">Kulikbela (কুলিকবেলা)</option>
+              <option value="kulikratri">Kulikratri (কুলিকরাত্রি)</option>
+            </select>
+          </div>
+          <div class="field"><label data-i18n="edStart">শুরু (BST +06:00)</label><input id="ed-start" type="datetime-local" step="1" /></div>
+          <div class="field"><label data-i18n="edEnd">শেষ (BST +06:00)</label><input id="ed-end" type="datetime-local" step="1" /></div>
+        </div>
+        <button id="btn-ed-add" class="btn btn-primary" style="width:100%;">+ Add Custom Window</button>
+        <div>
+          <div style="font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:6px;" data-i18n="edCustomList">আপনার যোগ করা সময়সমূহ</div>
+          <div id="ed-list" style="display:flex;flex-direction:column;gap:6px;font-size:12px;"></div>
+        </div>
+      </div>
+      <div class="modal-ftr">
+        <div style="display:flex;gap:6px;">
+          <button id="btn-ed-export" class="btn btn-sm">Export JSON</button>
+          <button id="btn-ed-reset" class="btn btn-sm btn-danger">Reset to Printed Pages</button>
+        </div>
+        <button id="btn-ed-done" class="btn btn-sm">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. EXACT PRINTED PANJIKA DATASET (pp. 479–485 | BST +06:00)
+     *************************************************************************/
+    const STORAGE_KEY = "panjika_clock_v5_dec29_jan5";
+
+    const PRINTED_PANJIKA = {
+      "2026-12-28": {
+        sunrise: "2026-12-28T06:50:55", sunset: "2026-12-28T17:24:40", nextSunrise: "2026-12-29T06:51:09",
+        wbDate: "১২ পৌষ", bdDate: "১৩ পৌষ", hijri: "১৮ রজব", weekdayBn: "সোমবার (রাত্রিশেষ)", weekdayEn: "Monday (night tail)",
+        kalbela: [["2026-12-28T08:10:07","2026-12-28T09:29:20"]],
+        barbela: [["2026-12-28T14:46:11","2026-12-28T16:05:25"]],
+        kulikbela: [["2026-12-28T14:35:38","2026-12-28T15:17:53"]],
+        kalratri: [["2026-12-28T22:26:58","2026-12-29T00:07:45"]],
+        kulikratri: [["2026-12-29T02:22:08","2026-12-29T03:15:53"]],
+        mahendrayoga: [],
+        amritayoga: [["2026-12-28T06:50:55","2026-12-28T08:19:00"],["2026-12-28T09:44:00","2026-12-28T11:52:00"],["2026-12-28T20:13:00","2026-12-28T23:47:00"],["2026-12-29T03:20:00","2026-12-29T04:13:00"]],
+        shubhaBn: "নবশয্যাসনাদ্যুপভোগ, পুংরত্নধারণ, শঙ্খরত্নধারণ, শান্তিস্বস্ত্যয়নাদি, হলপ্রবাহ, বীজবপন",
+        shubhaEn: "Printed tail of Mon Dec 28 (covers early Dec 29 pre-dawn till 6:51:09 AM)",
+        yatraBn: "পৃষ্ঠা ৪৭৯ উপরের অংশ", yatraEn: "See p. 479 top",
+        tithiBn: "পঞ্চমী/ষষ্ঠী (রাত্রিশেষ)", tithiEn: "Night tail",
+        nakBn: "", nakEn: "", yogaBn: "", yogaEn: "", festBn: "", festEn: "", moonBn: "", moonEn: "",
+        pageNote: "p. 479 (top tail)"
+      },
+      "2026-12-29": {
+        sunrise: "2026-12-29T06:51:09", sunset: "2026-12-29T17:25:21", nextSunrise: "2026-12-30T06:51:24",
+        wbDate: "১৩ পৌষ", bdDate: "১৪ পৌষ", hijri: "১৯ রজব", weekdayBn: "মঙ্গলবার", weekdayEn: "Tuesday",
+        moonBn: "অস্ত দিবা ১০:৫১ · উদয় রাত্রি ১১:১১", moonEn: "Set 10:51 AM · Rise 11:11 PM",
+        tithiBn: "ষষ্ঠী (রাত্রি ৭:৫৮:১৬ পর্যন্ত), পরে সপ্তমী", tithiEn: "Shashthi till 7:58:16 PM, then Saptami",
+        nakBn: "পূর্বফাল্গুনী (রাত্রি ১০:২৪:১৭ পর্যন্ত)", nakEn: "Purva Phalguni till 10:24:17 PM",
+        yogaBn: "আয়ুষ্মানযোগ (রাত্রি ১০:১৫:১৪ পর্যন্ত)", yogaEn: "Ayushman Yoga till 10:15:14 PM",
+        shubhaBn: "আরোগ্যস্নান", shubhaEn: "Arogyasnan (healing bath)",
+        yatraBn: "নাস্তি (পাপযোগদোষ); রাত্রি ৭:৫৮:১৬ গতে বিষ্ট্যাদিদোষ", yatraEn: "Not advised (Papayoga / Vishti dosha)",
+        festBn: "অখণ্ড মণ্ডলেশ্বর শ্রীশ্রীস্বামী স্বরূপানন্দ পরমহংসদেবের জন্মদিন", festEn: "Swami Swarupananda Paramahansa Jayanti",
+        barbela: [["2026-12-29T08:10:25","2026-12-29T09:29:42"]],
+        kalbela: [["2026-12-29T13:27:31","2026-12-29T14:46:48"]],
+        kulikbela: [["2026-12-29T13:11:40","2026-12-29T13:53:57"]],
+        kalratri: [["2026-12-29T19:06:05","2026-12-29T20:46:48"]],
+        kulikratri: [["2026-12-30T00:35:07","2026-12-30T01:28:50"]],
+        mahendrayoga: [["2026-12-29T17:25:21","2026-12-29T20:11:00"]],
+        amritayoga: [["2026-12-29T06:51:09","2026-12-29T07:36:00"],["2026-12-29T08:18:00","2026-12-29T11:52:00"],["2026-12-29T20:11:00","2026-12-29T21:05:00"],["2026-12-29T21:58:00","2026-12-30T00:39:00"],["2026-12-30T02:26:00","2026-12-30T04:13:00"],["2026-12-30T06:00:00","2026-12-30T06:51:00"]],
+        pageNote: "p. 479 · Barbela end verified 09:29:42 (1/8 day span)"
+      },
+      "2026-12-30": {
+        sunrise: "2026-12-30T06:51:24", sunset: "2026-12-30T17:26:04", nextSunrise: "2026-12-31T06:51:38",
+        wbDate: "১৪ পৌষ", bdDate: "১৫ পৌষ", hijri: "২০ রজব", weekdayBn: "বুধবার", weekdayEn: "Wednesday",
+        moonBn: "অস্ত দিবা ১১:২৫ · উদয় রাত্রি ১২:০৭ (৩১ ডিসে)", moonEn: "Set 11:25 AM · Rise 12:07 AM (31 Dec)",
+        tithiBn: "সপ্তমী (রাত্রি ৬:৪৭:১৬ পর্যন্ত), পরে অষ্টমী", tithiEn: "Saptami till 6:47:16 PM, then Ashtami",
+        nakBn: "উত্তরফাল্গুনী (রাত্রি ৯:৫৩:২৬ পর্যন্ত)", nakEn: "Uttara Phalguni till 9:53:26 PM",
+        yogaBn: "সৌভাগ্যযোগ (রাত্রি ৮:০৫:০২ পর্যন্ত)", yogaEn: "Saubhagya Yoga till 8:05:02 PM",
+        shubhaBn: "নামকরণ, নববস্ত্রপরিধান, ক্রয়-বিক্রয় বাণিজ্য, বিপণ্যারম্ভ, পুণ্যাহ, রাজদর্শন, নাট্যারম্ভ, ঔষধকরণ ও সেবন, বীজবপন, বৃক্ষাদিরোপণ, ধান্যস্থাপন, শিল্পারম্ভ",
+        shubhaEn: "Naming, new clothes, trade/commerce, business launch, medicine, agriculture, planting, art/craft",
+        yatraBn: "নাস্তি (নক্ষত্রদোষ; ৬:৪৭:১৬ গতে পাপযোগ ও চন্দ্রদগ্ধাদোষ)", yatraEn: "Not advised",
+        festBn: "শ্রীশ্রীসারদা মাতা ঠাকুরাণীর জন্মতিথি মহোৎসব ও পূজা", festEn: "Sri Sarada Devi Jayanti",
+        kalbela: [["2026-12-30T09:30:05","2026-12-30T10:49:25"]],
+        barbela: [["2026-12-30T12:08:45","2026-12-30T13:28:05"]],
+        kulikbela: [["2026-12-30T11:47:35","2026-12-30T12:29:54"]],
+        kulikratri: [["2026-12-30T22:48:12","2026-12-30T23:41:53"]],
+        kalratri: [["2026-12-31T03:30:05","2026-12-31T05:10:40"]],
+        mahendrayoga: [["2026-12-30T07:36:00","2026-12-30T08:18:00"],["2026-12-30T14:00:00","2026-12-30T16:08:00"]],
+        amritayoga: [["2026-12-30T06:51:24","2026-12-30T07:36:00"],["2026-12-30T08:18:00","2026-12-30T09:01:00"],["2026-12-30T11:09:00","2026-12-30T15:17:00"],["2026-12-30T18:27:00","2026-12-30T19:20:00"],["2026-12-30T21:07:00","2026-12-31T04:13:00"]],
+        pageNote: "p. 480"
+      },
+      "2026-12-31": {
+        sunrise: "2026-12-31T06:51:38", sunset: "2026-12-31T17:26:47", nextSunrise: "2027-01-01T06:51:53",
+        wbDate: "১৫ পৌষ", bdDate: "১৬ পৌষ", hijri: "২১ রজব", weekdayBn: "বৃহস্পতিবার", weekdayEn: "Thursday",
+        moonBn: "অস্ত দিবা ১১:৫৯ · উদয় রাত্রি ১:০২ (১ জানু)", moonEn: "Set 11:59 AM · Rise 1:02 AM (1 Jan)",
+        tithiBn: "অষ্টমী (সন্ধ্যা ৬:০১:৪১ পর্যন্ত), পরে নবমী", tithiEn: "Ashtami till 6:01:41 PM, then Navami",
+        nakBn: "হস্তা (রাত্রি ৯:৪৮:৩৭ পর্যন্ত)", nakEn: "Hasta till 9:48:37 PM",
+        yogaBn: "শোভনযোগ (রাত্রি ৬:১৫:৪৪ পর্যন্ত)", yogaEn: "Shobhana Yoga till 6:15:44 PM",
+        shubhaBn: "নাস্তি", shubhaEn: "None listed",
+        yatraBn: "নাস্তি (চন্দ্রদগ্ধাদোষ; ৬:০১:৪১ গতে পাপযোগ ও রিক্তাদিদোষ)", yatraEn: "Not advised",
+        festBn: "নিউইয়ার্স ইভ · ইংরাজি ২০২৬ খ্রিষ্টাব্দ সমাপ্তি", festEn: "New Year's Eve (2026 ends)",
+        kalbela: [["2026-12-31T14:48:00","2026-12-31T16:07:23"]],
+        barbela: [["2026-12-31T16:07:23","2026-12-31T17:26:47"]],
+        kulikbela: [["2026-12-31T10:23:21","2026-12-31T11:05:42"]],
+        kulikratri: [["2026-12-31T21:01:24","2026-12-31T21:55:04"]],
+        kalratri: [["2027-01-01T00:09:13","2027-01-01T01:49:49"]],
+        mahendrayoga: [],
+        amritayoga: [["2026-12-31T06:51:38","2026-12-31T08:20:00"],["2026-12-31T14:01:00","2026-12-31T15:27:00"],["2026-12-31T18:28:00","2026-12-31T22:01:00"],["2027-01-01T00:41:00","2027-01-01T04:14:00"],["2027-01-01T05:08:00","2027-01-01T06:51:53"]],
+        pageNote: "pp. 480–481 · Kulikratri start seconds slightly smudged on p. 481 (end 21:55:04 − 53m40s ≈ 21:01:24)"
+      },
+      "2027-01-01": {
+        sunrise: "2027-01-01T06:51:53", sunset: "2027-01-01T17:27:30", nextSunrise: "2027-01-02T06:52:08",
+        wbDate: "১৬ পৌষ", bdDate: "১৭ পৌষ", hijri: "২২ রজব", weekdayBn: "শুক্রবার", weekdayEn: "Friday",
+        moonBn: "অস্ত দিবা ১২:৩৪ · উদয় রাত্রি ১:৫৬ (২ জানু)", moonEn: "Set 12:34 PM · Rise 1:56 AM (2 Jan)",
+        tithiBn: "নবমী (সন্ধ্যা ৫:৪৫:৩৭ পর্যন্ত), পরে দশমী", tithiEn: "Navami till 5:45:37 PM, then Dashami",
+        nakBn: "চিত্রা (রাত্রি ১০:১২:৩৮ পর্যন্ত)", nakEn: "Chitra till 10:12:38 PM",
+        yogaBn: "অতিগণ্ডযোগ (অপরাহ্ণ ৪:৪৯:১৫ পর্যন্ত)", yogaEn: "Atiganda Yoga till 4:49:15 PM",
+        shubhaBn: "নাস্তি", shubhaEn: "None listed",
+        yatraBn: "মধ্যম — পশ্চিমে নাস্তি; ২:০৯:৩৭ গতে পূর্বে ও উত্তরেও নাস্তি; ৫:৪৫:৩৭ গতে পশ্চিমে নাস্তি; শেষরাত্রি ৬:০২:৫২ গতে নাস্তি",
+        yatraEn: "Moderate (avoid west; stricter after 2:09 PM & 5:45 PM)",
+        festBn: "ইংরাজি নববর্ষ ২০২৭ · পল্লীকবি জসিম উদ্দিনের জন্মদিবস · কল্পতরু উৎসব",
+        festEn: "New Year's Day 2027 · Jasimuddin Jayanti · Kalpataru Utsav",
+        barbela: [["2027-01-01T09:30:47","2027-01-01T10:50:14"]],
+        kalbela: [["2027-01-01T10:50:14","2027-01-01T12:09:42"]],
+        kulikbela: [["2027-01-01T08:59:00","2027-01-01T09:41:23"]],
+        kulikratri: [["2027-01-01T19:14:45","2027-01-01T20:08:23"]],
+        kalratri: [["2027-01-01T20:48:36","2027-01-01T22:29:09"]],
+        mahendrayoga: [],
+        amritayoga: [["2027-01-01T06:51:53","2027-01-01T07:36:00"],["2027-01-01T08:20:00","2027-01-01T10:26:00"],["2027-01-01T12:36:00","2027-01-01T15:24:00"],["2027-01-01T16:07:00","2027-01-01T17:19:00"],["2027-01-01T18:30:00","2027-01-01T22:00:00"],["2027-01-02T01:00:00","2027-01-02T04:14:00"],["2027-01-02T05:07:00","2027-01-02T06:52:08"]],
+        pageNote: "pp. 481–482"
+      },
+      "2027-01-02": {
+        sunrise: "2027-01-02T06:52:08", sunset: "2027-01-02T17:28:14", nextSunrise: "2027-01-03T06:52:22",
+        wbDate: "১৭ পৌষ", bdDate: "১৮ পৌষ", hijri: "২৩ রজব", weekdayBn: "শনিবার", weekdayEn: "Saturday",
+        moonBn: "অস্ত দিবা ১:১১ · উদয় রাত্রি ২:৫২ (৩ জানু)", moonEn: "Set 1:11 PM · Rise 2:52 AM (3 Jan)",
+        tithiBn: "দশমী (সন্ধ্যা ৬:০০:২৪ পর্যন্ত), পরে একাদশী", tithiEn: "Dashami till 6:00:24 PM, then Ekadashi",
+        nakBn: "স্বাতী (রাত্রি ১১:০৬:৫৮ পর্যন্ত)", nakEn: "Swati till 11:06:58 PM",
+        yogaBn: "সুকর্মাযোগ (দিবা ৩:১৬:৪৯ পর্যন্ত)", yogaEn: "Sukarma Yoga till 3:16:49 PM",
+        shubhaBn: "নাস্তি", shubhaEn: "None listed",
+        yatraBn: "৮:১৬:৫৭–১:২৯:৪২ শুভ (পূর্বে নাস্তি); ২:৪৯:১৩–৬:০০:২৪ শুভ (কেবল দক্ষিণে); রাত্রি ৭:০৮:৪৩–১১:০৬:৫৮ শুভ (পূর্বে নাস্তি)",
+        yatraEn: "Selective windows (see notes)",
+        festBn: "সাহিত্যিক শওকত ওসমানের জন্মদিবস", festEn: "Shawkat Osman's Birthday",
+        kalbela: [["2027-01-02T06:52:08","2027-01-02T08:11:39"],["2027-01-02T16:08:43","2027-01-02T17:28:14"]],
+        barbela: [["2027-01-02T13:29:42","2027-01-02T14:49:13"]],
+        kulikbela: [["2027-01-02T07:34:32","2027-01-02T08:16:57"]],
+        kulikratri: [["2027-01-02T17:28:14","2027-01-02T18:21:50"]],
+        kalratri: [["2027-01-02T17:28:14","2027-01-02T19:08:43"],["2027-01-03T05:11:39","2027-01-03T06:52:22"]],
+        mahendrayoga: [["2027-01-03T03:20:00","2027-01-03T04:14:00"]],
+        amritayoga: [["2027-01-02T06:52:08","2027-01-02T07:36:00"],["2027-01-02T08:19:00","2027-01-02T10:20:00"],["2027-01-02T12:35:00","2027-01-02T15:26:00"],["2027-01-02T16:08:00","2027-01-02T17:28:14"],["2027-01-03T01:34:00","2027-01-03T03:20:00"]],
+        pageNote: "p. 482 · Two Kalbela & two Kalratri blocks"
+      },
+      "2027-01-03": {
+        sunrise: "2027-01-03T06:52:22", sunset: "2027-01-03T17:28:56", nextSunrise: "2027-01-04T06:52:36",
+        wbDate: "১৮ পৌষ", bdDate: "১৯ পৌষ", hijri: "২৪ রজব", weekdayBn: "রবিবার", weekdayEn: "Sunday",
+        moonBn: "অস্ত দিবা ১:৫১ · উদয় রাত্রি ৩:৪৭ (৪ জানু)", moonEn: "Set 1:51 PM · Rise 3:47 AM (4 Jan)",
+        tithiBn: "একাদশী (রাত্রি ৬:৪৬:১৬ পর্যন্ত), পরে দ্বাদশী", tithiEn: "Ekadashi till 6:46:16 PM, then Dwadashi",
+        nakBn: "বিশাখা (রাত্রি ১২:৩০:৩৮ পর্যন্ত)", nakEn: "Vishakha till 12:30:38 AM (4 Jan)",
+        yogaBn: "ধৃতিযোগ (দিবা ৩:০৭:৫১ পর্যন্ত)", yogaEn: "Dhriti Yoga till 3:07:51 PM",
+        shubhaBn: "দিবা ৩:০৭:৫৯ মধ্যে পুণ্যাহ, আরোগ্যস্নান, হলপ্রবাহ, বীজবপন",
+        shubhaEn: "Till 3:07:59 PM: Punyaha, healing bath, plowing, sowing",
+        yatraBn: "নাস্তি (পাপযোগ ও নক্ষত্রদোষ; ৬:৪৬:১৬ গতে দিনদগ্ধাদোষ)", yatraEn: "Not advised",
+        festBn: "সফলা একাদশীর উপবাস · হাটহাজারী ব্রজেন্দ্রনন্দ বাবার মহাপ্রয়াণ দিবস", festEn: "Safala Ekadashi Upavas",
+        barbela: [["2027-01-03T10:51:05","2027-01-03T12:10:39"]],
+        kalbela: [["2027-01-03T12:10:39","2027-01-03T13:30:14"]],
+        kulikbela: [["2027-01-03T16:04:03","2027-01-03T16:46:30"]],
+        kalratri: [["2027-01-04T01:51:05","2027-01-04T03:31:30"]],
+        kulikratri: [["2027-01-04T04:11:40","2027-01-04T05:05:14"]],
+        mahendrayoga: [["2027-01-03T16:06:00","2027-01-03T16:39:00"]],
+        amritayoga: [["2027-01-03T07:35:00","2027-01-03T09:43:00"],["2027-01-03T12:30:00","2027-01-03T15:14:00"],["2027-01-03T20:22:00","2027-01-03T21:58:00"],["2027-01-04T00:39:00","2027-01-04T02:25:00"],["2027-01-04T03:19:00","2027-01-04T06:52:36"]],
+        pageNote: "p. 483 · Mahendrayoga (16:06–16:39) is fully overlapped by Kulikbela"
+      },
+      "2027-01-04": {
+        highlight: true,
+        sunrise: "2027-01-04T06:52:36", sunset: "2027-01-04T17:29:39", nextSunrise: "2027-01-05T06:52:49",
+        wbDate: "১৯ পৌষ", bdDate: "২০ পৌষ", hijri: "২৫ রজব", weekdayBn: "সোমবার", weekdayEn: "Monday",
+        moonBn: "অস্ত দিবা ২:৩৫ · উদয় রাত্রি ৪:৪১ (৫ জানু)", moonEn: "Set 2:35 PM · Rise 4:41 AM (5 Jan)",
+        tithiBn: "দ্বাদশী (রাত্রি ৮:০১:৩৯ পর্যন্ত), পরে ত্রয়োদশী", tithiEn: "Dwadashi till 8:01:39 PM, then Trayodashi",
+        nakBn: "অনুরাধা (রাত্রি ২:২১:০৯ পর্যন্ত)", nakEn: "Anuradha till 2:21:09 AM (5 Jan)",
+        yogaBn: "শূলযোগ (দিবা ২:৫১:৩৬ পর্যন্ত)", yogaEn: "Shula Yoga till 2:51:36 PM",
+        shubhaBn: "দিবা ২:৫০:২৩ মধ্যে নামকরণ, নববস্ত্রপরিধান, নৌকাযাত্রা, ক্রয়বাণিজ্য, বিপণ্যারম্ভ, পুণ্যাহ, ঔষধকরণ ও সেবন, বৃক্ষাদিরোপণ, শিল্পারম্ভ, কম্পিউটার নির্মাণ ও চালন, বাহন ক্রয় ও বিক্রয়",
+        shubhaEn: "BEST DAY IN RANGE (till 2:50:23 PM): naming, new clothes, trade/business, computer work/setup, buying/selling vehicles, medicine, planting, craft/art",
+        yatraBn: "নাস্তি (পাপযোগাদিদোষ; ৮:০১:৩৯ গতে যাত্রা শুভ নাস্তি)", yatraEn: "Not advised",
+        festBn: "পূর্বাহ্ণ ১০:২৪:৫৬ মধ্যে একাদশীর পারণ", festEn: "Ekadashi Paran before 10:24:56 AM",
+        kalbela: [["2027-01-04T08:12:15","2027-01-04T09:31:50"]],
+        barbela: [["2027-01-04T14:50:23","2027-01-04T16:10:01"]],
+        kulikbela: [["2027-01-04T14:39:46","2027-01-04T15:22:14"]],
+        kalratri: [["2027-01-04T22:30:46","2027-01-05T00:11:09"]],
+        kulikratri: [["2027-01-05T02:24:57","2027-01-05T03:18:29"]],
+        mahendrayoga: [],
+        amritayoga: [["2027-01-04T06:52:36","2027-01-04T08:19:00"],["2027-01-04T09:44:00","2027-01-04T11:52:00"],["2027-01-04T20:13:00","2027-01-04T23:47:00"],["2027-01-05T03:20:00","2027-01-05T04:13:00"]],
+        pageNote: "pp. 483–484 · Strongest Shubhakarma day"
+      },
+      "2027-01-05": {
+        sunrise: "2027-01-05T06:52:49", sunset: "2027-01-05T17:30:20", nextSunrise: "2027-01-06T06:53:02",
+        wbDate: "২০ পৌষ", bdDate: "২১ পৌষ", hijri: "২৬ রজব", weekdayBn: "মঙ্গলবার", weekdayEn: "Tuesday",
+        moonBn: "অস্ত দিবা ৩:২৩ · উদয় শেষরাত্রি ৫:৩৪ (৬ জানু)", moonEn: "Set 3:23 PM · Rise 5:34 AM (6 Jan)",
+        tithiBn: "ত্রয়োদশী (রাত্রি ৯:৪১:২৮ পর্যন্ত), পরে চতুর্দশী", tithiEn: "Trayodashi till 9:41:28 PM, then Chaturdashi",
+        nakBn: "জ্যেষ্ঠা (শেষরাত্রি ৪:৩৫:১৭ পর্যন্ত)", nakEn: "Jyeshtha till 4:35:17 AM (6 Jan)",
+        yogaBn: "গণ্ডযোগ (দিবা ২:৫৫:০৫ পর্যন্ত)", yogaEn: "Ganda Yoga till 2:55:05 PM",
+        shubhaBn: "নাস্তি", shubhaEn: "None listed",
+        yatraBn: "উত্তরে ও পূর্বে নাস্তি; সন্ধ্যা ৬:০৫:২১ গতে দক্ষিণেও নাস্তি; রাত্রি ৯:৪১:২৮ গতে নাস্তি",
+        yatraEn: "Restricted (avoid N/E; S after 6:05 PM; none after 9:41 PM)",
+        festBn: "ত্রয়োদশীর একোদ্দিষ্ট ও সপিণ্ডন", festEn: "Trayodashi rites",
+        barbela: [["2027-01-05T08:12:30","2027-01-05T09:32:12"]],
+        kalbela: [["2027-01-05T13:31:06","2027-01-05T14:50:57"]],
+        kulikbela: [["2027-01-05T13:15:20","2027-01-05T13:57:50"]],
+        kalratri: [["2027-01-05T19:10:39","2027-01-05T20:50:59"]],
+        kulikratri: [["2027-01-06T00:38:19","2027-01-06T01:31:49"]],
+        mahendrayoga: [["2027-01-05T17:30:20","2027-01-05T20:11:00"]],
+        amritayoga: [["2027-01-05T06:52:49","2027-01-05T07:36:00"],["2027-01-05T08:18:00","2027-01-05T11:52:00"],["2027-01-05T20:11:00","2027-01-05T21:05:00"],["2027-01-05T21:58:00","2027-01-06T00:39:00"],["2027-01-06T02:26:00","2027-01-06T04:13:00"],["2027-01-06T06:00:00","2027-01-06T06:53:02"]],
+        pageNote: "p. 484 · Kalratri end digit near margin; night/8 calculation confirms ~20:50:59"
+      },
+      "2027-01-06": {
+        bonus: true,
+        sunrise: "2027-01-06T06:53:02", sunset: "2027-01-06T17:31:02", nextSunrise: "2027-01-07T06:53:15",
+        wbDate: "২১ পৌষ", bdDate: "২২ পৌষ", hijri: "২৭ রজব", weekdayBn: "বুধবার", weekdayEn: "Wednesday",
+        moonBn: "অস্ত দিবা ৪:১৫ · উদয় শেষরাত্রি ৬:২৩", moonEn: "Set 4:15 PM · Rise 6:23 AM",
+        tithiBn: "চতুর্দশী (রাত্রি ১১:৪০:২৫ পর্যন্ত), পরে অমাবস্যা", tithiEn: "Chaturdashi till 11:40:25 PM, then Amavasya",
+        nakBn: "মূলা (অহোরাত্র)", nakEn: "Mula (all day)",
+        yogaBn: "বৃদ্ধিযোগ (দিবা ৩:১৪:২০ পর্যন্ত)", yogaEn: "Vriddhi Yoga till 3:14:20 PM",
+        shubhaBn: "নাস্তি", shubhaEn: "None listed",
+        yatraBn: "নাস্তি (রিক্তাদিদোষ; ১১:৪০:২৫ গতে তিথ্যাদিদোষ)", yatraEn: "Not advised",
+        festBn: "শবেমিরাজ · যাদুসম্রাট পি. সি. সরকারের মৃত্যুদিবস", festEn: "Shab-e-Miraj · P. C. Sorcar Death Anniversary",
+        kalbela: [["2027-01-06T09:32:32","2027-01-06T10:51:17"]],
+        barbela: [["2027-01-06T12:12:02","2027-01-06T13:31:47"]],
+        kulikbela: [["2027-01-06T11:50:46","2027-01-06T12:33:18"]],
+        kulikratri: [["2027-01-06T22:51:50","2027-01-06T23:45:18"]],
+        kalratri: [["2027-01-07T03:32:32","2027-01-07T05:12:47"]],
+        mahendrayoga: [["2027-01-06T07:36:00","2027-01-06T08:18:00"],["2027-01-06T14:00:00","2027-01-06T16:08:00"]],
+        amritayoga: [["2027-01-06T06:53:02","2027-01-06T07:36:00"],["2027-01-06T08:18:00","2027-01-06T09:01:00"],["2027-01-06T11:09:00","2027-01-06T15:17:00"],["2027-01-06T18:27:00","2027-01-06T19:20:00"],["2027-01-06T21:07:00","2027-01-07T04:13:00"]],
+        pageNote: "p. 485 (bonus) · Kalbela end printed verbatim as 10:51:17"
+      }
+    };
+
+    /*************************************************************************
+     * 2. STATE, LOCALIZATION & HELPERS
+     *************************************************************************/
+    const loadStore = () => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {}; } catch { return {}; } };
+    const saveStore = (obj) => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(obj)); } catch {} };
+    const store = loadStore();
+
+    const state = {
+      lang: store.lang || 'bn',
+      theme: store.theme || 'dark',
+      dialMode: store.dialMode || '12h',
+      halfDay: 'auto',
+      showOpp: store.showOpp !== undefined ? store.showOpp : true,
+      includeBonus: Boolean(store.includeBonus),
+      pipMode: store.pipMode || 'auto',
+      inpagePill: false,
+      chime: false,
+      scrubMode: false,
+      scrubMs: Date.now(),
+      selectedDate: '2026-12-29',
+      customWindows: Array.isArray(store.customWindows) ? store.customWindows : []
+    };
+
+    const persist = () => saveStore({
+      lang: state.lang, theme: state.theme, dialMode: state.dialMode,
+      showOpp: state.showOpp, includeBonus: state.includeBonus,
+      pipMode: state.pipMode, customWindows: state.customWindows
+    });
+
+    const BN_NUM = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+    const locNum = (s) => state.lang === 'bn' ? String(s).replace(/\d/g, d => BN_NUM[d]) : String(s);
+    const pad2 = (n) => String(n).padStart(2, '0');
+    const parseBST = (iso) => new Date(iso.includes('+') ? iso : `${iso}+06:00`).getTime();
+
+    function getBST(ms) {
+      const d = new Date(ms + 6 * 3600 * 1000);
+      return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), h: d.getUTCHours(), min: d.getUTCMinutes(), s: d.getUTCSeconds() };
+    }
+    function fmt12(ms, sec = false) {
+      const p = getBST(ms), ap = p.h >= 12 ? 'PM' : 'AM', h12 = p.h % 12 || 12;
+      return `${locNum(sec ? `${pad2(h12)}:${pad2(p.min)}:${pad2(p.s)}` : `${pad2(h12)}:${pad2(p.min)}`)} ${ap}`;
+    }
+    function fmtDateShort(ms) {
+      const p = getBST(ms);
+      const mo = state.lang === 'bn'
+        ? ['', 'জানু','ফেব্রু','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টে','অক্টো','নভে','ডিসে']
+        : ['', 'Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      return `${locNum(p.d)} ${mo[p.m]}`;
+    }
+    function fmtCountdown(ms) {
+      const s = Math.max(0, Math.floor(ms / 1000));
+      return locNum(`${pad2(Math.floor(s / 3600))}:${pad2(Math.floor((s % 3600) / 60))}:${pad2(s % 60)}`);
+    }
+    function fmtDur(ms) {
+      const s = Math.max(0, Math.floor(ms / 1000));
+      const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+      return state.lang === 'bn' ? (h > 0 ? `${locNum(h)}ঘ ${locNum(m)}মি` : `${locNum(m)}মি`) : (h > 0 ? `${h}h ${m}m` : `${m}m`);
+    }
+
+    const COLORS = {
+      amritayoga: '#10B981',
+      mahendrayoga: '#14B8A6',
+      kulikbela: '#F59E0B',
+      kulikratri: '#F59E0B',
+      barbela: '#F97316',
+      kalbela: '#EF4444',
+      kalratri: '#BE123C',
+      neutral: 'var(--neutral)'
+    };
+
+    const NAMES = {
+      bn: {
+        amritayoga: 'অমৃতযোগ', mahendrayoga: 'মাহেন্দ্রযোগ', kalratri: 'কালরাত্রি',
+        kalbela: 'কালবেলা', barbela: 'বারবেলা', kulikbela: 'কুলিকবেলা',
+        kulikratri: 'কুলিকরাত্রি', neutral: 'সাধারণ সময়'
+      },
+      en: {
+        amritayoga: 'Amritayoga', mahendrayoga: 'Mahendrayoga', kalratri: 'Kalratri',
+        kalbela: 'Kalbela', barbela: 'Barbela', kulikbela: 'Kulikbela',
+        kulikratri: 'Kulikratri', neutral: 'Neutral Time'
+      }
+    };
+    const tType = (k) => NAMES[state.lang][k] || k;
+
+    const I18N = {
+      bn: {
+        appTitle: 'পঞ্জিকা ক্রনোগ্রাফ (২৯ ডিসে – ৫ জানু)', appSub: 'মুদ্রিত পঞ্জিকা অনুসারে সূর্যোদয় থেকে সূর্যোদয় • ২৮ ডিসে (রাত্রিশেষ) – ৬ জানু',
+        live: 'লাইভ', chime: 'শব্দ', editor: 'এডিটর', lightTheme: 'পেপার', darkTheme: 'ডার্ক',
+        legAmrita: 'অমৃতযোগ', legMahendra: 'মাহেন্দ্রযোগ', legKulik: 'কুলিক', legBarbela: 'বারবেলা',
+        legKalbela: 'কালবেলা', legKalratri: 'কালরাত্রি', legClash: 'সংঘর্ষ / কাটছাঁট',
+        oppRing: 'বিপরীত রিং', endsIn: 'শেষ হতে বাকি', nextGood: 'পরবর্তী নির্ভেজাল অমৃতযোগ', jump: 'যান →',
+        selectDay: 'পঞ্জিকা দিন নির্বাচন করুন', includeBonus: '৬ জানু (p.485) টাইমলাইনে যুক্ত করুন',
+        cleanCol: '● নির্ভেজাল শুভ সময়', avoidCol: '● বর্জনীয় (অশুভ) সময়',
+        tlTitle: 'ধারাবাহিক টাইমলাইন স্ক্রাবার (−২৪ঘঃ | এখন | +২৪ঘঃ)', tlSub: 'বর্তমান সময়ের আগের ২৪ ঘণ্টা ও পরের ২৪ ঘণ্টা • ড্র্যাগ বা ক্লিক করে প্রিভিউ দেখুন',
+        returnLive: 'লাইভে ফিরুন', edTitle: 'ম্যানুয়াল ডেটা এডিটর',
+        edSub: 'কাস্টম সময় panjika_clock_v5_dec29_jan5 এ সংরক্ষিত হবে',
+        edDate: 'তারিখ', edType: 'ধরন', edStart: 'শুরু (BST +06:00)', edEnd: 'শেষ (BST +06:00)',
+        edCustomList: 'আপনার যোগ করা সময়সমূহ'
+      },
+      en: {
+        appTitle: 'Panjika Chronograph (Dec 29 – Jan 5)', appSub: 'Exact printed Suryasiddhanta timings • Sunrise-to-Sunrise (pp. 479–485)',
+        live: 'Live', chime: 'Chime', editor: 'Editor', lightTheme: 'Paper', darkTheme: 'Dark',
+        legAmrita: 'Amritayoga', legMahendra: 'Mahendrayoga', legKulik: 'Kulik', legBarbela: 'Barbela',
+        legKalbela: 'Kalbela', legKalratri: 'Kalratri', legClash: 'Clash / Cut',
+        oppRing: 'Opposite Ring', endsIn: 'Ends in', nextGood: 'Next Clean Amritayoga', jump: 'Jump →',
+        selectDay: 'Select Panjika Day', includeBonus: 'Include 6 Jan (p.485) on timeline',
+        cleanCol: '● Clean Auspicious Windows', avoidCol: '● Avoid Windows',
+        tlTitle: 'Rolling 48H Timeline (−24h | NOW | +24h)', tlSub: 'Previous 24 hours & next 24 hours around NOW • Drag or click to preview',
+        returnLive: 'Return Live', edTitle: 'Manual Data Editor',
+        edSub: 'Custom windows stored under panjika_clock_v5_dec29_jan5',
+        edDate: 'Date', edType: 'Type', edStart: 'Start (BST +06:00)', edEnd: 'End (BST +06:00)',
+        edCustomList: 'Your Custom Windows'
+      }
+    };
+
+    function applyStaticI18n() {
+      const d = I18N[state.lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; });
+      document.getElementById('btn-lang').textContent = state.lang === 'bn' ? 'EN' : 'BN';
+      document.getElementById('theme-icon').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+      document.getElementById('theme-lbl').textContent = state.theme === 'dark' ? d.lightTheme : d.darkTheme;
+    }
+
+    /*************************************************************************
+     * 3. PER-SECOND OVERLAP RESOLUTION ENGINE
+     *************************************************************************/
+    const BAD_TYPES = new Set(['kalratri', 'kalbela', 'barbela', 'kulikbela', 'kulikratri']);
+    const GOOD_TYPES = new Set(['amritayoga', 'mahendrayoga']);
+    const PRIO = { kalratri: 6, kalbela: 5, barbela: 4, kulikbela: 3, kulikratri: 3, amritayoga: 2, mahendrayoga: 1 };
+    const ALL_KEYS = Object.keys(PRINTED_PANJIKA).sort();
+
+    const GLOBAL_START = parseBST('2026-12-28T06:50:55');
+    const GLOBAL_END = parseBST('2027-01-07T06:53:15');
+
+    function getAllRawWindows() {
+      const out = [];
+      ALL_KEYS.forEach(k => {
+        const d = PRINTED_PANJIKA[k];
+        ['kalratri','kalbela','barbela','kulikbela','kulikratri','amritayoga','mahendrayoga'].forEach(type => {
+          (d[type] || []).forEach(([s, e]) => out.push({ type, start: parseBST(s), end: parseBST(e), dateKey: k, custom: false }));
+        });
+      });
+      state.customWindows.forEach(w => out.push({ type: w.type, start: parseBST(w.start), end: parseBST(w.end), dateKey: w.dateKey, custom: true }));
+      return out;
+    }
+
+    function buildResolvedSegments() {
+      const raw = getAllRawWindows();
+      const pts = new Set([GLOBAL_START, GLOBAL_END]);
+      raw.forEach(w => {
+        const s = Math.max(GLOBAL_START, w.start), e = Math.min(GLOBAL_END, w.end);
+        if (e > s) { pts.add(s); pts.add(e); }
+      });
+      const sorted = Array.from(pts).sort((a, b) => a - b);
+      const segs = [];
+
+      for (let i = 0; i < sorted.length - 1; i++) {
+        const s = sorted[i], e = sorted[i + 1];
+        if (e - s < 1000) continue;
+        const mid = (s + e) / 2;
+        const active = raw.filter(w => mid >= w.start && mid <= w.end);
+        const bads = active.filter(w => BAD_TYPES.has(w.type)).sort((a, b) => PRIO[b.type] - PRIO[a.type]);
+        const goods = active.filter(w => GOOD_TYPES.has(w.type)).sort((a, b) => PRIO[b.type] - PRIO[a.type]);
+        const topB = bads[0] || null, topG = goods[0] || null;
+        const status = topB ? topB.type : (topG ? topG.type : 'neutral');
+        const isClash = Boolean(topB && topG);
+        const isCustom = active.some(w => w.custom);
+
+        const prev = segs[segs.length - 1];
+        if (prev && prev.end === s && prev.status === status && prev.isClash === isClash &&
+            prev.topG?.type === topG?.type && prev.topB?.type === topB?.type) {
+          prev.end = e;
+        } else {
+          segs.push({ start: s, end: e, status, topG, topB, isClash, isCustom });
+        }
+      }
+      return segs;
+    }
+
+    let RESOLVED_SEGS = [];
+    function refreshData() { RESOLVED_SEGS = buildResolvedSegments(); }
+
+    function getPanjikaDayKey(ms) {
+      for (const k of ALL_KEYS) {
+        const d = PRINTED_PANJIKA[k];
+        if (ms >= parseBST(d.sunrise) && ms < parseBST(d.nextSunrise)) return k;
+      }
+      return '2026-12-29';
+    }
+
+    function segTitle(seg) {
+      if (!seg) return '--';
+      if (seg.isClash) {
+        return state.lang === 'bn'
+          ? `${tType(seg.topB.type)} × ${tType(seg.topG.type)} (কাটছাঁট)`
+          : `${tType(seg.topB.type)} × ${tType(seg.topG.type)} (Cut)`;
+      }
+      if (GOOD_TYPES.has(seg.status)) return state.lang === 'bn' ? `${tType(seg.status)} · নির্ভেজাল` : `${tType(seg.status)} · Pure`;
+      if (BAD_TYPES.has(seg.status)) return state.lang === 'bn' ? `${tType(seg.status)} · বর্জনীয়` : `${tType(seg.status)} · Avoid`;
+      return tType('neutral');
+    }
+
+    function segNote(seg) {
+      if (!seg) return '';
+      if (seg.isClash) {
+        return state.lang === 'bn'
+          ? `${tType(seg.topG.type)} চলাকালীন ${tType(seg.topB.type)} থাকায় সময়টি কাটছাঁট / বর্জনীয়।`
+          : `${tType(seg.topG.type)} overlapped by ${tType(seg.topB.type)} — treat as avoid.`;
+      }
+      if (GOOD_TYPES.has(seg.status)) {
+        const nextSeg = RESOLVED_SEGS.find(s => s.start === seg.end);
+        if (nextSeg && BAD_TYPES.has(nextSeg.status) && nextSeg.isClash) {
+          return state.lang === 'bn'
+            ? `নির্ভেজাল সময়টি ${fmt12(seg.end, true)} এ ${tType(nextSeg.topB.type)} দ্বারা কাটছাঁট হবে।`
+            : `Pure window cut short by ${tType(nextSeg.topB.type)} at ${fmt12(seg.end, true)}.`;
+        }
+        return state.lang === 'bn' ? 'কোনো অশুভ বেলার বাধা নেই — সম্পূর্ণ নির্ভেজাল শুভ সময়।' : 'Completely clear of all avoid periods — pure auspicious window.';
+      }
+      if (BAD_TYPES.has(seg.status)) {
+        return state.lang === 'bn' ? 'অশুভ সময় — নতুন বা গুরুত্বপূর্ণ শুভ কাজ শুরু করা থেকে বিরত থাকুন।' : 'Inauspicious period — avoid starting major tasks.';
+      }
+      return state.lang === 'bn' ? 'সাধারণ সময় — বিশেষ যোগ বা দোষ নেই।' : 'Regular neutral time.';
+    }
+
+    function getPatternForSeg(seg, compact = false) {
+      if (seg.isClash) {
+        if (seg.topB.type === 'kalratri') return compact ? '#BE123C' : 'url(#patClashKalratri)';
+        if (seg.topB.type === 'kalbela') return compact ? '#EF4444' : 'url(#patClashKalbela)';
+        if (seg.topB.type === 'barbela') return compact ? '#F97316' : 'url(#patClashBarbela)';
+        return compact ? '#F59E0B' : 'url(#patClashKulik)';
+      }
+      if (seg.status === 'kalratri') return compact ? '#BE123C' : 'url(#patKalratri)';
+      return COLORS[seg.status];
+    }
+
+    /*************************************************************************
+     * 4. TOAST & WEB AUDIO CHIME
+     *************************************************************************/
+    function toast(msg, ms = 5000) {
+      const box = document.getElementById('toasts');
+      const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, ms);
+    }
+    let audioCtx = null;
+    function playChime(good) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const t = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(good ? 528 : 300, t);
+        o.frequency.exponentialRampToValueAtTime(good ? 660 : 220, t + 0.35);
+        g.gain.setValueAtTime(0.001, t); g.gain.exponentialRampToValueAtTime(0.08, t + 0.04); g.gain.exponentialRampToValueAtTime(0.001, t + 0.6);
+        o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + 0.65);
+      } catch {}
+    }
+
+    /*************************************************************************
+     * 5. SVG DIAL RENDERER (12H Wristwatch + 24H Solar)
+     *************************************************************************/
+    const svgEl = (tag, attrs = {}) => {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+      return el;
+    };
+    const polar = (cx, cy, r, deg) => {
+      const rad = (deg - 90) * Math.PI / 180;
+      return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+    };
+    function arcD(cx, cy, r, sDeg, eDeg) {
+      if (eDeg - sDeg >= 359.95) eDeg = sDeg + 359.9;
+      const [x1, y1] = polar(cx, cy, r, sDeg), [x2, y2] = polar(cx, cy, r, eDeg);
+      return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${(eDeg - sDeg) > 180 ? 1 : 0} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+    }
+    function msToDeg(ms, mode) {
+      const p = getBST(ms), hrs = p.h + p.min / 60 + p.s / 3600;
+      return mode === '12h' ? ((hrs % 12) / 12) * 360 : (((hrs - 12 + 24) % 24) / 24) * 360;
+    }
+    function halfBounds(ms, half) {
+      const p = getBST(ms), ds = `${p.y}-${pad2(p.m)}-${pad2(p.d)}`;
+      return half === 'AM' ? [parseBST(`${ds}T00:00:00`), parseBST(`${ds}T12:00:00`)] : [parseBST(`${ds}T12:00:00`), parseBST(`${ds}T24:00:00`)];
+    }
+
+    const ttEl = document.getElementById('tooltip');
+    function showTT(ev, title, time, desc) {
+      document.getElementById('tt-title').textContent = title;
+      document.getElementById('tt-time').textContent = time;
+      document.getElementById('tt-desc').textContent = desc;
+      ttEl.style.left = `${Math.min(window.innerWidth - 150, Math.max(150, ev.clientX))}px`;
+      ttEl.style.top = `${Math.max(90, ev.clientY - 8)}px`;
+      ttEl.classList.add('show');
+    }
+    const hideTT = () => ttEl.classList.remove('show');
+
+    function renderDial(svgNode, activeMs, compact = false) {
+      const cx = compact ? 110 : 210, cy = compact ? 110 : 210;
+      const rMain = compact ? 86 : 168, swMain = compact ? 13 : 24;
+      const rOpp = compact ? 70 : 142, swOpp = compact ? 5 : 9;
+      const p = getBST(activeMs);
+      const shownHalf = state.halfDay === 'auto' ? (p.h >= 12 ? 'PM' : 'AM') : state.halfDay;
+      const oppHalf = shownHalf === 'AM' ? 'PM' : 'AM';
+
+      if (compact) {
+        svgNode.innerHTML = '';
+        svgNode.appendChild(svgEl('circle', { cx, cy, r: 101, fill: 'var(--dial-face)', stroke: 'var(--border-strong)', 'stroke-width': 1 }));
+        svgNode.appendChild(svgEl('circle', { cx, cy, r: rMain, fill: 'none', stroke: 'var(--dial-track)', 'stroke-width': swMain }));
+      }
+
+      const lMain = compact ? svgEl('g') : document.getElementById('layer-main-arcs');
+      const lOpp = compact ? svgEl('g') : document.getElementById('layer-opp-arcs');
+      const lTicks = compact ? svgEl('g') : document.getElementById('layer-ticks');
+      const lSun = compact ? svgEl('g') : document.getElementById('layer-sun-markers');
+      const lHands = compact ? svgEl('g') : document.getElementById('layer-hands');
+      if (!compact) { lMain.innerHTML = ''; lOpp.innerHTML = ''; lTicks.innerHTML = ''; lSun.innerHTML = ''; lHands.innerHTML = ''; }
+
+      const drawArcs = (target, sMs, eMs, r, sw, op, interactive) => {
+        RESOLVED_SEGS.forEach(seg => {
+          if (seg.end <= sMs || seg.start >= eMs) return;
+          const a = Math.max(sMs, seg.start), b = Math.min(eMs, seg.end);
+          if (b - a < 1000) return;
+          let sd = msToDeg(a, state.dialMode), ed = msToDeg(b, state.dialMode);
+          if (ed <= sd) ed += 360;
+          const stroke = getPatternForSeg(seg, compact);
+          const path = svgEl('path', {
+            d: arcD(cx, cy, r, sd, ed), fill: 'none', stroke, 'stroke-width': sw,
+            opacity: seg.status === 'neutral' ? op * 0.34 : op
+          });
+          if (interactive) {
+            path.style.cursor = 'pointer';
+            path.addEventListener('mousemove', ev => showTT(ev, segTitle(seg), `${fmtDateShort(seg.start)} ${fmt12(seg.start, true)} – ${fmt12(seg.end, true)} (${fmtDur(seg.end - seg.start)})`, segNote(seg)));
+            path.addEventListener('mouseleave', hideTT);
+          }
+          target.appendChild(path);
+        });
+      };
+
+      // Subtle Sunrise & Sunset markers (hairline radial notch + micro dot + inner-track glyph)
+      const dkSolar = getPanjikaDayKey(activeMs);
+      const dayObjSolar = PRINTED_PANJIKA[dkSolar];
+      const drawSolarMark = (ms, kind, ringR, ringSw, isMain) => {
+        const deg = msToDeg(ms, state.dialMode);
+        const col = kind === 'sunrise' ? '#FBBF24' : '#93C5FD';
+        const op = isMain ? 0.85 : 0.42;
+        const innerR = ringR - ringSw / 2 - (isMain ? 2 : 1.5);
+        const outerR = ringR + ringSw / 2 + (isMain ? 2 : 1.5);
+        const [x1, y1] = polar(cx, cy, innerR, deg);
+        const [x2, y2] = polar(cx, cy, outerR, deg);
+        const g = svgEl('g', { opacity: op });
+
+        // Hairline radial notch
+        g.appendChild(svgEl('line', {
+          x1, y1, x2, y2,
+          stroke: col, 'stroke-width': isMain ? 1.5 : 1.1,
+          'stroke-linecap': 'round'
+        }));
+
+        // Tiny subtle jewel dot on inner edge of the notch
+        if (!compact) {
+          const [dx, dy] = polar(cx, cy, innerR, deg);
+          g.appendChild(svgEl('circle', { cx: dx, cy: dy, r: isMain ? 2.1 : 1.6, fill: col }));
+
+          // Minimal glyph nestled in the quiet margin (r=128) — zero collision with rings, ticks, or numerals
+          if (isMain) {
+            const [gx, gy] = polar(cx, cy, 128, deg);
+            const glyph = svgEl('text', {
+              x: gx, y: gy + 3.2,
+              'text-anchor': 'middle',
+              'font-size': kind === 'sunrise' ? 9 : 8.5,
+              fill: col,
+              opacity: 0.9,
+              style: 'cursor:pointer;'
+            });
+            glyph.textContent = kind === 'sunrise' ? '☀' : '☾';
+            g.appendChild(glyph);
+          }
+
+          // Invisible wider hover target for exact tooltip time
+          const title = kind === 'sunrise'
+            ? (state.lang === 'bn' ? '☀ সূর্যোদয়' : '☀ Sunrise')
+            : (state.lang === 'bn' ? '☾ সূর্যাস্ত' : '☾ Sunset');
+          const sub = kind === 'sunrise'
+            ? (state.lang === 'bn' ? 'পঞ্জিকা দিনের শুরু' : 'Start of Panjika day')
+            : (state.lang === 'bn' ? 'সন্ধ্যা / রাত্রির শুরু' : 'Start of evening / night');
+          g.style.cursor = 'pointer';
+          g.addEventListener('mousemove', ev => showTT(ev, title, `${fmtDateShort(ms)} · ${fmt12(ms, true)}`, sub));
+          g.addEventListener('mouseleave', hideTT);
+        }
+        lSun.appendChild(g);
+      };
+
+      if (state.dialMode === '12h') {
+        const [a, b] = halfBounds(activeMs, shownHalf);
+        drawArcs(lMain, a, b, rMain, swMain, 0.96, !compact);
+        if (!compact) {
+          document.getElementById('opp-bg').style.display = state.showOpp ? '' : 'none';
+          if (state.showOpp) {
+            const [oa, ob] = halfBounds(activeMs, oppHalf);
+            drawArcs(lOpp, oa, ob, rOpp, swOpp, 0.48, true);
+          }
+        }
+        if (dayObjSolar) {
+          const [oa, ob] = halfBounds(activeMs, oppHalf);
+          [{ iso: dayObjSolar.sunrise, k: 'sunrise' }, { iso: dayObjSolar.sunset, k: 'sunset' }].forEach(ev => {
+            const ms = parseBST(ev.iso);
+            if (ms >= a && ms < b) {
+              drawSolarMark(ms, ev.k, rMain, swMain, true);
+            } else if (!compact && state.showOpp && ms >= oa && ms < ob) {
+              drawSolarMark(ms, ev.k, rOpp, swOpp, false);
+            }
+          });
+        }
+      } else {
+        const a = parseBST(dayObjSolar.sunrise), b = parseBST(dayObjSolar.nextSunrise);
+        drawArcs(lMain, a, b, rMain, swMain, 0.96, !compact);
+        if (!compact) {
+          document.getElementById('opp-bg').style.display = 'none';
+        }
+        drawSolarMark(parseBST(dayObjSolar.sunrise), 'sunrise', rMain, swMain, true);
+        drawSolarMark(parseBST(dayObjSolar.sunset), 'sunset', rMain, swMain, true);
+      }
+
+      // Ticks & Numerals
+      const count = state.dialMode === '12h' ? 60 : 24;
+      for (let i = 0; i < count; i++) {
+        const deg = (i / count) * 360;
+        const maj = state.dialMode === '12h' ? i % 5 === 0 : i % 6 === 0;
+        const [x1, y1] = polar(cx, cy, compact ? rMain + 8 : 181, deg);
+        const [x2, y2] = polar(cx, cy, compact ? rMain + (maj ? 12 : 10) : (maj ? 188 : 184), deg);
+        lTicks.appendChild(svgEl('line', { x1, y1, x2, y2, stroke: maj ? 'var(--text)' : 'var(--border-strong)', 'stroke-width': maj ? 1.6 : 1 }));
+      }
+
+      const lbls = state.dialMode === '12h'
+        ? (compact ? [{ d: 0, t: '12' }, { d: 90, t: '3' }, { d: 180, t: '6' }, { d: 270, t: '9' }]
+                   : Array.from({ length: 12 }, (_, i) => ({ d: i * 30, t: locNum(i === 0 ? 12 : i) })))
+        : [{ d: 0, t: '12 PM' }, { d: 90, t: '6 PM' }, { d: 180, t: '12 AM' }, { d: 270, t: '6 AM' }];
+
+      lbls.forEach(l => {
+        const [x, y] = polar(cx, cy, compact ? rMain - 16 : 193, l.d);
+        const txt = svgEl('text', { x, y: y + 3.5, 'text-anchor': 'middle', 'font-size': compact ? 10 : (state.dialMode === '12h' ? 11 : 8.5), 'font-weight': '700', fill: 'var(--text)', class: 'mono' });
+        txt.textContent = l.t; lTicks.appendChild(txt);
+      });
+
+      // Hands
+      const cur = RESOLVED_SEGS.find(s => activeMs >= s.start && activeMs < s.end) || null;
+      const accent = cur ? (cur.status === 'neutral' ? '#10B981' : COLORS[cur.status]) : '#10B981';
+      const hAng = state.dialMode === '12h' ? ((p.h % 12 + p.min / 60) / 12) * 360 : (((p.h + p.min / 60 - 12 + 24) % 24) / 24) * 360;
+      const drawHand = (len, w, ang, col) => {
+        const [x, y] = polar(cx, cy, len, ang);
+        lHands.appendChild(svgEl('line', { x1: cx, y1: cy, x2: x, y2: y, stroke: col, 'stroke-width': w, 'stroke-linecap': 'round' }));
+      };
+      drawHand(compact ? 42 : 76, compact ? 3.5 : 5, hAng, 'var(--text)');
+      drawHand(compact ? 60 : 112, compact ? 2.5 : 3.2, ((p.min + p.s / 60) / 60) * 360, 'var(--text)');
+      drawHand(compact ? 68 : 134, 1.5, (p.s / 60) * 360, accent);
+      lHands.appendChild(svgEl('circle', { cx, cy, r: compact ? 4.5 : 6, fill: accent, stroke: 'var(--panel)', 'stroke-width': 2 }));
+
+      if (compact) { svgNode.appendChild(lMain); svgNode.appendChild(lTicks); svgNode.appendChild(lSun); svgNode.appendChild(lHands); }
+      else { document.getElementById('center-ring').setAttribute('stroke', accent); }
+    }
+
+    /*************************************************************************
+     * 6. DAY CHIPS, TWO-COLUMN BREAKDOWN & TIMELINE
+     *************************************************************************/
+    const HALF_TL_MS = 24 * 3600 * 1000;
+    function getLiveRefMs() {
+      const sysNow = Date.now();
+      const inRange = sysNow >= parseBST('2026-12-29T00:00:00') && sysNow <= GLOBAL_END;
+      return inRange ? sysNow : parseBST('2026-12-30T00:21:00');
+    }
+    let lastTlAnchorKey = '';
+    function getTimelineBounds() {
+      const liveRef = getLiveRefMs();
+      let anchor = liveRef;
+      if (state.scrubMode && Math.abs(state.scrubMs - liveRef) > HALF_TL_MS) {
+        anchor = state.scrubMs;
+      }
+      return [anchor - HALF_TL_MS, anchor + HALF_TL_MS, anchor, liveRef];
+    }
+
+    function renderDayChips() {
+      const box = document.getElementById('day-chips'); box.innerHTML = '';
+      const shortBN = { '2026-12-28':'২৮ সোম (রাত)', '2026-12-29':'২৯ মঙ্গল', '2026-12-30':'৩০ বুধ', '2026-12-31':'৩১ বৃহ', '2027-01-01':'১ শুক্র', '2027-01-02':'২ শনি', '2027-01-03':'৩ রবি', '2027-01-04':'৪ সোম', '2027-01-05':'৫ মঙ্গল', '2027-01-06':'৬ জানু (p.485)' };
+      const shortEN = { '2026-12-28':'28 Mon (tail)', '2026-12-29':'29 Dec', '2026-12-30':'30 Dec', '2026-12-31':'31 Dec', '2027-01-01':'1 Jan', '2027-01-02':'2 Jan', '2027-01-03':'3 Jan', '2027-01-04':'4 Jan', '2027-01-05':'5 Jan', '2027-01-06':'6 Jan (p.485)' };
+      ALL_KEYS.forEach(k => {
+        const d = PRINTED_PANJIKA[k];
+        const b = document.createElement('button');
+        b.className = `day-chip ${k === state.selectedDate ? 'active' : ''} ${d.bonus ? 'bonus' : ''}`;
+        b.innerHTML = `${d.highlight ? '<span class="star-dot">★</span>' : ''}${state.lang === 'bn' ? shortBN[k] : shortEN[k]}`;
+        b.onclick = () => { state.selectedDate = k; renderDayChips(); renderBreakdown(); };
+        box.appendChild(b);
+      });
+    }
+
+    function renderBreakdown(activeMs) {
+      const d = PRINTED_PANJIKA[state.selectedDate];
+      if (!d) return;
+      const s0 = parseBST(d.sunrise), e0 = parseBST(d.nextSunrise);
+
+      const cleanList = document.getElementById('bd-clean-list');
+      const avoidList = document.getElementById('bd-avoid-list');
+      cleanList.innerHTML = ''; avoidList.innerHTML = '';
+      let cCount = 0, aCount = 0;
+
+      RESOLVED_SEGS.forEach(seg => {
+        if (seg.end <= s0 || seg.start >= e0) return;
+        const a = Math.max(s0, seg.start), b = Math.min(e0, seg.end);
+        const isNow = activeMs && activeMs >= a && activeMs < b;
+
+        if (GOOD_TYPES.has(seg.status) && !seg.isClash) {
+          cCount++;
+          const nextSeg = RESOLVED_SEGS.find(x => x.start === seg.end);
+          const clipped = nextSeg && BAD_TYPES.has(nextSeg.status) && nextSeg.isClash;
+          const row = document.createElement('div');
+          row.className = `bd-row ${isNow ? 'current' : ''}`;
+          row.innerHTML = `<div><div style="font-weight:700;color:${COLORS[seg.status]}">${tType(seg.status)}</div>${clipped ? `<div class="bd-sub">${state.lang==='bn'?`${tType(nextSeg.topB.type)} দ্বারা কাটছাঁট`:`Cut short by ${tType(nextSeg.topB.type)}`}</div>` : ''}</div><span class="mono" style="font-size:11px;">${fmt12(a)} – ${fmt12(b)}</span>`;
+          row.onclick = () => { state.scrubMode = true; state.scrubMs = a + 1000; tick(); };
+          cleanList.appendChild(row);
+        } else if (BAD_TYPES.has(seg.status)) {
+          aCount++;
+          const row = document.createElement('div');
+          row.className = `bd-row ${isNow ? 'current' : ''}`;
+          row.innerHTML = `<div><div style="font-weight:700;color:${COLORS[seg.status]}">${tType(seg.status)}${seg.isClash ? ' ×' : ''}</div>${seg.isClash ? `<div class="bd-sub">${state.lang==='bn'?`${tType(seg.topG.type)} কাটা পড়েছে`:`Clips ${tType(seg.topG.type)}`}</div>` : ''}</div><span class="mono" style="font-size:11px;">${fmt12(a)} – ${fmt12(b)}</span>`;
+          row.onclick = () => { state.scrubMode = true; state.scrubMs = a + 1000; tick(); };
+          avoidList.appendChild(row);
+        }
+      });
+
+      document.getElementById('clean-count').textContent = locNum(cCount);
+      document.getElementById('avoid-count').textContent = locNum(aCount);
+
+      const notes = [
+        { lbl: state.lang === 'bn' ? 'তিথি ও নক্ষত্র' : 'Tithi & Nakshatra', val: `${state.lang==='bn'?d.tithiBn:d.tithiEn}${d.nakBn ? ' · ' + (state.lang==='bn'?d.nakBn:d.nakEn) : ''}` },
+        { lbl: state.lang === 'bn' ? 'যোগ ও চন্দ্র' : 'Yoga & Moon', val: `${(state.lang==='bn'?d.yogaBn:d.yogaEn) || '—'}${d.moonBn ? ' · ' + (state.lang==='bn'?d.moonBn:d.moonEn) : ''}` },
+        { lbl: state.lang === 'bn' ? 'শুভকর্ম' : 'Shubhakarma', val: state.lang === 'bn' ? d.shubhaBn : d.shubhaEn },
+        { lbl: state.lang === 'bn' ? 'যাত্রা ও উৎসব' : 'Yatra & Festival', val: `${state.lang==='bn'?d.yatraBn:d.yatraEn}${d.festBn ? ' · ' + (state.lang==='bn'?d.festBn:d.festEn) : ''}` },
+        { lbl: state.lang === 'bn' ? 'সূর্যোদয় / সূর্যাস্ত' : 'Sunrise / Sunset', val: `☀ ${fmt12(parseBST(d.sunrise), true)} · ☾ ${fmt12(parseBST(d.sunset), true)}` },
+        { lbl: state.lang === 'bn' ? 'মুদ্রিত পৃষ্ঠা নোট' : 'Printed Page Note', val: d.pageNote }
+      ];
+      document.getElementById('bd-notes').innerHTML = notes.map(n => `<div class="note-box"><div class="note-lbl">${n.lbl}</div><div class="note-val">${n.val}</div></div>`).join('');
+    }
+
+    function renderTimeline() {
+      const [tlS, tlE, anchor, liveRef] = getTimelineBounds(), total = tlE - tlS;
+      lastTlAnchorKey = `${Math.floor(anchor / 60000)}_${state.lang}_${state.theme}`;
+      const segsEl = document.getElementById('tl-segs'), divEl = document.getElementById('tl-divs');
+      const topEl = document.getElementById('tl-top-labels'), botEl = document.getElementById('tl-bot-labels');
+      segsEl.innerHTML = ''; divEl.innerHTML = ''; topEl.innerHTML = ''; botEl.innerHTML = '';
+      document.getElementById('tl-span-lbl').textContent = `${fmtDateShort(tlS)} ${fmt12(tlS)} → ${fmtDateShort(tlE)} ${fmt12(tlE)}`;
+
+      RESOLVED_SEGS.forEach(seg => {
+        if (seg.end <= tlS || seg.start >= tlE) return;
+        const a = Math.max(tlS, seg.start), b = Math.min(tlE, seg.end);
+        const div = document.createElement('div');
+        div.className = 'tl-seg';
+        div.style.left = `${((a - tlS) / total) * 100}%`;
+        div.style.width = `${((b - a) / total) * 100}%`;
+        if (seg.isClash) {
+          div.style.background = `repeating-linear-gradient(-45deg, ${COLORS[seg.topB.type]}, ${COLORS[seg.topB.type]} 4px, #10B981 4px, #10B981 6px)`;
+        } else if (seg.status === 'kalratri') {
+          div.style.background = 'repeating-linear-gradient(-45deg, #BE123C, #BE123C 4px, #881337 4px, #881337 7px)';
+        } else {
+          div.style.background = COLORS[seg.status];
+          if (seg.status === 'neutral') div.style.opacity = '0.32';
+        }
+        div.addEventListener('mousemove', ev => showTT(ev, segTitle(seg), `${fmtDateShort(a)} ${fmt12(a)} – ${fmt12(b)}`, segNote(seg)));
+        div.addEventListener('mouseleave', hideTT);
+        segsEl.appendChild(div);
+      });
+
+      // Subtle vertical ticks every 6 hours relative to center anchor (-24h .. +24h)
+      const isCenteredOnLive = anchor === liveRef;
+      const relOffsets = [-24, -18, -12, -6, 0, 6, 12, 18, 24];
+      relOffsets.forEach(h => {
+        const ms = anchor + h * 3600 * 1000;
+        const pct = ((ms - tlS) / total) * 100;
+        if (h !== 0 && h !== -24 && h !== 24) {
+          const ln = document.createElement('div');
+          ln.style.cssText = `position:absolute;top:0;bottom:0;left:${pct}%;width:1px;background:rgba(148,163,184,0.32);z-index:8;pointer-events:none;`;
+          divEl.appendChild(ln);
+        }
+        const safePct = Math.max(3, Math.min(97, pct));
+        if (h !== 0 || !isCenteredOnLive) {
+          const t = document.createElement('span');
+          t.className = 'tl-lbl';
+          t.style.left = `${safePct}%`;
+          if (h === 0) {
+            t.textContent = fmtDateShort(ms);
+          } else {
+            const sign = h > 0 ? '+' : '−';
+            t.textContent = `${sign}${locNum(Math.abs(h))}${state.lang === 'bn' ? 'ঘ' : 'h'}`;
+          }
+          topEl.appendChild(t);
+        }
+        const b = document.createElement('span');
+        b.className = 'tl-lbl';
+        b.style.left = `${safePct}%`;
+        b.textContent = (h === -24 || h === 24 || h === 0) ? `${fmtDateShort(ms)} ${fmt12(ms)}` : fmt12(ms);
+        botEl.appendChild(b);
+      });
+
+      // Sunrise / Sunset markers falling within the 48H window
+      ALL_KEYS.forEach(k => {
+        const d = PRINTED_PANJIKA[k];
+        if (!d) return;
+        [{ iso: d.sunrise, icon: '☀' }, { iso: d.sunset, icon: '☾' }].forEach(ev => {
+          const ms = parseBST(ev.iso);
+          if (ms <= tlS || ms >= tlE) return;
+          const pct = ((ms - tlS) / total) * 100;
+          const ln = document.createElement('div');
+          ln.style.cssText = `position:absolute;top:0;bottom:0;left:${pct}%;width:1px;border-left:1px dashed ${ev.icon === '☀' ? 'rgba(250,204,21,0.75)' : 'rgba(148,163,184,0.65)'};z-index:10;pointer-events:none;`;
+          divEl.appendChild(ln);
+          const mk = document.createElement('span');
+          mk.className = 'tl-lbl';
+          mk.style.left = `${Math.max(2, Math.min(98, pct))}%`;
+          mk.style.top = '13px';
+          mk.style.fontSize = '10px';
+          mk.textContent = ev.icon;
+          mk.style.pointerEvents = 'none';
+          botEl.appendChild(mk);
+        });
+      });
+
+      // Update live NOW pin label & visibility
+      const pin = document.getElementById('tl-live-pin');
+      pin.setAttribute('data-label', state.lang === 'bn' ? 'এখন' : 'NOW');
+      const liveInWindow = liveRef >= tlS && liveRef <= tlE;
+      pin.style.display = liveInWindow ? '' : 'none';
+      if (liveInWindow) {
+        pin.style.left = `${((liveRef - tlS) / total) * 100}%`;
+      }
+    }
+
+    /*************************************************************************
+     * 7. 3-TIER PICTURE-IN-PICTURE
+     *************************************************************************/
+    let activePip = null, docWin = null, pipTimer = null;
+
+    function updatePipUI() {
+      const on = activePip !== null;
+      document.getElementById('pip-dot').classList.toggle('hidden', !on);
+      document.getElementById('pip-label').textContent = on ? `PiP · ${activePip.toUpperCase()}` : 'PiP';
+      document.getElementById('btn-pip-exit').classList.toggle('hidden', !on);
+      document.querySelectorAll('.pip-opt').forEach(b => b.querySelector('.pip-chk').classList.toggle('hidden', b.dataset.pip !== state.pipMode));
+    }
+
+    function stopAllPip() {
+      if (pipTimer) { clearInterval(pipTimer); pipTimer = null; }
+      if (docWin && !docWin.closed) { try { docWin.close(); } catch {} }
+      docWin = null;
+      if (document.pictureInPictureElement) { try { document.exitPictureInPicture().catch(() => {}); } catch {} }
+      document.getElementById('inpage-pip').classList.add('hidden');
+      activePip = null; updatePipUI();
+    }
+
+    function drawCanvasPiP(ms) {
+      const cv = document.getElementById('pip-canvas'), ctx = cv.getContext('2d'), W = 600, H = 720;
+      const light = state.theme === 'light', bg = light ? '#ffffff' : '#0b0d12', fg = light ? '#0f172a' : '#f3f4f6', muted = light ? '#475569' : '#9ca3af';
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+      const cur = RESOLVED_SEGS.find(s => ms >= s.start && ms < s.end) || null;
+      const acc = cur ? (cur.status === 'neutral' ? '#64748b' : COLORS[cur.status]) : '#64748b';
+      const cx = 300, cy = 265, R = 210;
+      ctx.beginPath(); ctx.arc(cx, cy, R + 22, 0, Math.PI * 2);
+      ctx.fillStyle = light ? '#fbfbfa' : '#131720'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = light ? '#cbd5e1' : '#374359'; ctx.stroke();
+
+      const p = getBST(ms), shownHalf = state.halfDay === 'auto' ? (p.h >= 12 ? 'PM' : 'AM') : state.halfDay;
+      const [s0, e0] = state.dialMode === '12h' ? halfBounds(ms, shownHalf) : [parseBST(PRINTED_PANJIKA[getPanjikaDayKey(ms)].sunrise), parseBST(PRINTED_PANJIKA[getPanjikaDayKey(ms)].nextSunrise)];
+      ctx.lineWidth = 34; ctx.beginPath(); ctx.arc(cx, cy, R - 18, 0, Math.PI * 2); ctx.strokeStyle = light ? '#e2e8f0' : '#1d2535'; ctx.stroke();
+      RESOLVED_SEGS.forEach(seg => {
+        if (seg.end <= s0 || seg.start >= e0) return;
+        const a = Math.max(s0, seg.start), b = Math.min(e0, seg.end);
+        let sd = msToDeg(a, state.dialMode), ed = msToDeg(b, state.dialMode); if (ed <= sd) ed += 360;
+        ctx.beginPath(); ctx.arc(cx, cy, R - 18, (sd - 90) * Math.PI / 180, (ed - 90) * Math.PI / 180);
+        ctx.strokeStyle = seg.status === 'neutral' ? (light ? '#cbd5e1' : '#334155') : COLORS[seg.status]; ctx.stroke();
+      });
+      ctx.fillStyle = fg; ctx.font = 'bold 28px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      (state.dialMode === '12h' ? [['12',0],['3',90],['6',180],['9',270]] : [['12P',0],['6P',90],['12A',180],['6A',270]]).forEach(([t, d]) => {
+        const [x, y] = polar(cx, cy, R - 60, d); ctx.fillText(t, x, y);
+      });
+      const hAng = state.dialMode === '12h' ? ((p.h % 12 + p.min / 60) / 12) * 360 : (((p.h + p.min / 60 - 12 + 24) % 24) / 24) * 360;
+      const drawH = (len, w, ang, col) => { const [x, y] = polar(cx, cy, len, ang); ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x, y); ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.strokeStyle = col; ctx.stroke(); };
+      drawH(95, 9, hAng, fg); drawH(142, 6, ((p.min + p.s / 60) / 60) * 360, fg); drawH(158, 3, (p.s / 60) * 360, acc);
+      ctx.beginPath(); ctx.arc(cx, cy, 10, 0, Math.PI * 2); ctx.fillStyle = acc; ctx.fill();
+      ctx.fillStyle = fg; ctx.font = 'bold 54px monospace'; ctx.fillText(fmt12(ms, true), W / 2, 550);
+      ctx.fillStyle = acc + '24'; ctx.fillRect(60, 586, W - 120, 48); ctx.strokeStyle = acc; ctx.lineWidth = 2; ctx.strokeRect(60, 586, W - 120, 48);
+      ctx.fillStyle = acc; ctx.font = 'bold 22px sans-serif'; ctx.fillText(segTitle(cur).slice(0, 34), W / 2, 610);
+      ctx.fillStyle = muted; ctx.font = '600 22px monospace'; ctx.fillText(cur ? `${state.lang==='bn'?'বাকি':'Left'}: ${fmtCountdown(cur.end - ms)}` : '--', W / 2, 668);
+    }
+
+    async function openDocPiP() {
+      if (!('documentPictureInPicture' in window)) throw new Error('no-doc-pip');
+      const win = await window.documentPictureInPicture.requestWindow({ width: 276, height: 356 });
+      docWin = win; const d = win.document; d.documentElement.setAttribute('data-theme', state.theme);
+      const st = d.createElement('style'); st.textContent = document.querySelector('style').textContent; d.head.appendChild(st);
+      d.body.style.cssText = 'margin:0;background:var(--bg);color:var(--text);display:flex;flex-direction:column;align-items:center;padding:12px;gap:6px;';
+      d.body.innerHTML = `<svg id="dp-svg" viewBox="0 0 220 220" style="width:196px;height:196px;"></svg><div id="dp-t" class="mono" style="font-size:23px;font-weight:700;">--:--:--</div><div id="dp-s" style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px;">--</div><div id="dp-c" class="mono" style="font-size:12px;color:var(--text-muted);">--</div><div style="display:flex;gap:6px;margin-top:4px;"><button id="dp-l" class="btn btn-sm">BN/EN</button><button id="dp-m" class="btn btn-sm">12/24H</button><button id="dp-x" class="btn btn-sm btn-danger">Dock</button></div>`;
+      d.getElementById('dp-l').onclick = () => document.getElementById('btn-lang').click();
+      d.getElementById('dp-m').onclick = () => document.getElementById(state.dialMode === '12h' ? 'btn-24h' : 'btn-12h').click();
+      d.getElementById('dp-x').onclick = stopAllPip;
+      win.addEventListener('pagehide', () => { if (activePip === 'doc') stopAllPip(); });
+      activePip = 'doc'; updatePipUI();
+      pipTimer = setInterval(() => {
+        if (!docWin || docWin.closed) return stopAllPip();
+        const ms = state.scrubMode ? state.scrubMs : Date.now();
+        d.documentElement.setAttribute('data-theme', state.theme);
+        renderDial(d.getElementById('dp-svg'), ms, true);
+        const cur = RESOLVED_SEGS.find(s => ms >= s.start && ms < s.end) || null;
+        const acc = cur ? (cur.status === 'neutral' ? '#64748b' : COLORS[cur.status]) : '#64748b';
+        d.getElementById('dp-t').textContent = fmt12(ms, true);
+        const sEl = d.getElementById('dp-s'); sEl.textContent = segTitle(cur); sEl.style.background = `${acc}22`; sEl.style.color = acc;
+        d.getElementById('dp-c').textContent = cur ? `${state.lang==='bn'?'বাকি':'Left'} ${fmtCountdown(cur.end - ms)}` : '--';
+      }, 500);
+    }
+
+    async function openVideoPiP() {
+      const v = document.getElementById('pip-video'), cv = document.getElementById('pip-canvas');
+      if (!v.requestPictureInPicture) throw new Error('no-video-pip');
+      drawCanvasPiP(state.scrubMode ? state.scrubMs : Date.now());
+      if (!v.srcObject) v.srcObject = cv.captureStream(10);
+      await v.play(); await v.requestPictureInPicture();
+      activePip = 'video'; updatePipUI();
+      v.onleavepictureinpicture = () => { if (activePip === 'video') stopAllPip(); };
+      pipTimer = setInterval(() => drawCanvasPiP(state.scrubMode ? state.scrubMs : Date.now()), 500);
+    }
+
+    function openInPagePiP() {
+      document.getElementById('inpage-pip').classList.remove('hidden');
+      activePip = 'inpage'; updatePipUI();
+      const upd = () => {
+        const ms = state.scrubMode ? state.scrubMs : Date.now();
+        document.getElementById('ip-svg').style.display = state.inpagePill ? 'none' : 'block';
+        if (!state.inpagePill) renderDial(document.getElementById('ip-svg'), ms, true);
+        const cur = RESOLVED_SEGS.find(s => ms >= s.start && ms < s.end) || null;
+        const acc = cur ? (cur.status === 'neutral' ? '#64748b' : COLORS[cur.status]) : '#64748b';
+        document.getElementById('ip-time').textContent = fmt12(ms, true);
+        const st = document.getElementById('ip-status'); st.textContent = segTitle(cur); st.style.background = `${acc}22`; st.style.color = acc;
+        document.getElementById('ip-cd').textContent = cur ? `${state.lang==='bn'?'বাকি':'Left'} ${fmtCountdown(cur.end - ms)}` : '--';
+      };
+      upd(); pipTimer = setInterval(upd, 500);
+    }
+
+    async function launchPip(mode) {
+      if (activePip) stopAllPip();
+      try {
+        if (mode === 'auto') {
+          try { await openDocPiP(); return; } catch {}
+          try { await openVideoPiP(); return; } catch {}
+          openInPagePiP();
+          toast('Preview iframe blocked OS PiP — using In-Page Mini Clock. Download .html and open in Chrome/Edge for always-on-top PiP.');
+        } else if (mode === 'doc') await openDocPiP();
+        else if (mode === 'video') await openVideoPiP();
+        else openInPagePiP();
+      } catch {
+        openInPagePiP(); toast('Could not launch OS PiP — using In-Page Mini Clock.');
+      }
+    }
+
+    (() => {
+      const box = document.getElementById('inpage-pip'), hdr = document.getElementById('inpage-hdr');
+      let d = false, ox = 0, oy = 0;
+      hdr.addEventListener('pointerdown', e => {
+        if (e.target.closest('button')) return;
+        d = true; hdr.setPointerCapture(e.pointerId);
+        const r = box.getBoundingClientRect(); ox = e.clientX - r.left; oy = e.clientY - r.top;
+      });
+      hdr.addEventListener('pointermove', e => {
+        if (!d) return;
+        box.style.left = `${Math.max(8, Math.min(window.innerWidth - box.offsetWidth - 8, e.clientX - ox))}px`;
+        box.style.top = `${Math.max(8, Math.min(window.innerHeight - box.offsetHeight - 8, e.clientY - oy))}px`;
+        box.style.right = 'auto'; box.style.bottom = 'auto';
+      });
+      hdr.addEventListener('pointerup', () => d = false);
+      document.getElementById('ip-close').onclick = stopAllPip;
+      document.getElementById('ip-view').onclick = () => {
+        state.inpagePill = !state.inpagePill;
+        document.getElementById('ip-view').textContent = state.inpagePill ? 'Dial' : 'Pill';
+      };
+    })();
+
+    /*************************************************************************
+     * 8. MAIN TICK LOOP
+     *************************************************************************/
+    let lastStateKey = null;
+    function tick() {
+      const sysNow = Date.now();
+      const inRange = sysNow >= parseBST('2026-12-29T00:00:00') && sysNow <= GLOBAL_END;
+      const activeMs = state.scrubMode ? state.scrubMs : (inRange ? sysNow : parseBST('2026-12-30T00:21:00'));
+
+      const cur = RESOLVED_SEGS.find(s => activeMs >= s.start && activeMs < s.end) || null;
+      if (state.chime && !state.scrubMode && cur) {
+        const k = `${cur.status}_${cur.isClash}_${cur.start}`;
+        if (lastStateKey && lastStateKey !== k) playChime(GOOD_TYPES.has(cur.status) && !cur.isClash);
+        lastStateKey = k;
+      }
+
+      document.getElementById('preview-banner').classList.toggle('hidden', !state.scrubMode && inRange);
+      document.getElementById('btn-tl-live').classList.toggle('hidden', !state.scrubMode);
+      if (state.scrubMode) {
+        document.getElementById('banner-pill').textContent = state.lang === 'bn' ? 'প্রিভিউ মোড' : 'Preview Mode';
+        document.getElementById('banner-text').textContent = `${fmtDateShort(activeMs)} · ${fmt12(activeMs, true)}`;
+      } else if (!inRange) {
+        document.getElementById('banner-pill').textContent = state.lang === 'bn' ? 'ডেমো সময়' : 'Outside Range';
+        document.getElementById('banner-text').textContent = state.lang === 'bn' ? 'সিস্টেম সময় সীমার বাইরে — ৩০ ডিসে ১২:২১ AM (মঙ্গলবার রাত) দেখানো হচ্ছে।' : 'System clock outside Dec 29 – Jan 5 — previewing Dec 30, 12:21 AM (Tue night).';
+      }
+      document.getElementById('btn-live').classList.toggle('active', !state.scrubMode);
+
+      renderDial(document.getElementById('watch-svg'), activeMs, false);
+      const col = cur ? (cur.status === 'neutral' ? '#64748b' : COLORS[cur.status]) : '#64748b';
+      const cd = cur ? fmtCountdown(cur.end - activeMs) : '--:--:--';
+      document.getElementById('dial-date').textContent = fmtDateShort(activeMs);
+      document.getElementById('dial-time').textContent = fmt12(activeMs, true);
+      const dSt = document.getElementById('dial-status'); dSt.textContent = segTitle(cur); dSt.setAttribute('fill', col);
+      document.getElementById('dial-cd').textContent = cur ? `${state.lang==='bn'?'বাকি':'Left'} ${cd}` : '';
+
+      const pill = document.getElementById('hero-pill');
+      pill.textContent = `● ${segTitle(cur)}`; pill.style.background = `${col}22`; pill.style.color = col; pill.style.borderColor = `${col}66`;
+      document.getElementById('hero-clock').textContent = fmt12(activeMs, true);
+      document.getElementById('hero-range').textContent = cur ? `${fmtDateShort(cur.start)} ${fmt12(cur.start, true)} – ${fmt12(cur.end, true)} (${fmtDur(cur.end - cur.start)})` : '--';
+      document.getElementById('hero-cd').textContent = cd;
+      const cn = document.getElementById('hero-clash-note'); cn.textContent = segNote(cur); cn.style.background = `${col}12`; cn.style.borderColor = `${col}44`;
+
+      const pk = getPanjikaDayKey(activeMs), pd = PRINTED_PANJIKA[pk];
+      document.getElementById('hero-day-badges').innerHTML = `
+        <span class="meta-pill">${state.lang==='bn'?'পঞ্জিকা দিন':'Panjika Day'}: ${state.lang==='bn'?pd.weekdayBn:pd.weekdayEn} (${pk.slice(5)})</span>
+        <span class="meta-pill">BD: ${pd.bdDate}</span>
+        <span class="meta-pill">WB: ${pd.wbDate}</span>
+        <span class="meta-pill">${pd.hijri}</span>
+      `;
+
+      const nextGood = RESOLVED_SEGS.find(s => s.status === 'amritayoga' && !s.isClash && s.start > activeMs);
+      document.getElementById('next-time').textContent = nextGood
+        ? `${fmtDateShort(nextGood.start)} ${fmt12(nextGood.start, true)} – ${fmt12(nextGood.end, true)}`
+        : (state.lang === 'bn' ? 'পরবর্তী নির্ভেজাল সময় নেই' : 'No further windows in range');
+      document.getElementById('next-wait').textContent = nextGood
+        ? `${state.lang==='bn'?'শুরু':'Starts in'} ${fmtCountdown(nextGood.start - activeMs)} · ${state.lang==='bn'?'মেয়াদ':'Duration'} ${fmtDur(nextGood.end - nextGood.start)}`
+        : '';
+      document.getElementById('btn-jump-next').onclick = () => {
+        if (!nextGood) return;
+        state.scrubMode = true; state.scrubMs = nextGood.start + 1000;
+        state.selectedDate = getPanjikaDayKey(nextGood.start);
+        renderDayChips(); renderBreakdown(state.scrubMs); tick();
+      };
+
+      const [tlS, tlE, anchor, liveRef] = getTimelineBounds();
+      const tlKey = `${Math.floor(anchor / 60000)}_${state.lang}_${state.theme}`;
+      if (tlKey !== lastTlAnchorKey) renderTimeline();
+      const pct = (m) => Math.max(0, Math.min(100, ((m - tlS) / (tlE - tlS)) * 100));
+      document.getElementById('tl-playhead').style.left = `${pct(activeMs)}%`;
+      const pin = document.getElementById('tl-live-pin');
+      const liveInWindow = liveRef >= tlS && liveRef <= tlE;
+      pin.style.display = liveInWindow ? '' : 'none';
+      if (liveInWindow) pin.style.left = `${pct(liveRef)}%`;
+
+      const p = getBST(activeMs), shownHalf = state.halfDay === 'auto' ? (p.h >= 12 ? 'PM' : 'AM') : state.halfDay;
+      document.getElementById('btn-am').classList.toggle('active', shownHalf === 'AM');
+      document.getElementById('btn-pm').classList.toggle('active', shownHalf === 'PM');
+    }
+
+    /*************************************************************************
+     * 9. CONTROLS, EDITOR & DOWNLOAD .HTML
+     *************************************************************************/
+    function setDialMode(m) {
+      state.dialMode = m; persist();
+      document.getElementById('btn-12h').classList.toggle('active', m === '12h');
+      document.getElementById('btn-24h').classList.toggle('active', m === '24h');
+      document.getElementById('ampm-wrap').classList.toggle('hidden', m !== '12h');
+      tick();
+    }
+    document.getElementById('btn-12h').onclick = () => setDialMode('12h');
+    document.getElementById('btn-24h').onclick = () => setDialMode('24h');
+    document.getElementById('btn-am').onclick = () => { state.halfDay = 'AM'; tick(); };
+    document.getElementById('btn-pm').onclick = () => { state.halfDay = 'PM'; tick(); };
+    document.getElementById('btn-opp').onclick = () => { state.showOpp = !state.showOpp; persist(); document.getElementById('btn-opp').classList.toggle('active', state.showOpp); tick(); };
+    document.getElementById('chk-bonus').onchange = e => { state.includeBonus = e.target.checked; persist(); renderTimeline(); tick(); };
+    document.getElementById('btn-theme').onclick = () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark'; persist();
+      document.documentElement.setAttribute('data-theme', state.theme); applyStaticI18n(); tick();
+    };
+    document.getElementById('btn-lang').onclick = () => {
+      state.lang = state.lang === 'bn' ? 'en' : 'bn'; persist();
+      applyStaticI18n(); renderDayChips(); renderBreakdown(); renderTimeline(); tick();
+    };
+    document.getElementById('btn-chime').onclick = () => {
+      state.chime = !state.chime; document.getElementById('chime-icon').textContent = state.chime ? '🔔' : '🔕';
+      document.getElementById('btn-chime').classList.toggle('active', state.chime); if (state.chime) playChime(true);
+    };
+    const goLive = () => { state.scrubMode = false; state.halfDay = 'auto'; state.selectedDate = getPanjikaDayKey(Date.now()); renderDayChips(); renderBreakdown(Date.now()); tick(); };
+    document.getElementById('btn-live').onclick = goLive;
+    document.getElementById('btn-snap-live').onclick = goLive;
+    document.getElementById('btn-tl-live').onclick = goLive;
+
+    const pipMenu = document.getElementById('pip-menu');
+    document.getElementById('btn-pip-main').onclick = () => activePip ? stopAllPip() : launchPip(state.pipMode);
+    document.getElementById('btn-pip-caret').onclick = e => { e.stopPropagation(); pipMenu.classList.toggle('hidden'); };
+    document.addEventListener('click', e => { if (!e.target.closest('#pip-wrap')) pipMenu.classList.add('hidden'); });
+    document.querySelectorAll('.pip-opt').forEach(b => b.onclick = () => { state.pipMode = b.dataset.pip; persist(); pipMenu.classList.add('hidden'); updatePipUI(); launchPip(state.pipMode); });
+    document.getElementById('btn-pip-exit').onclick = () => { pipMenu.classList.add('hidden'); stopAllPip(); };
+
+    const track = document.getElementById('tl-track'); let dragging = false;
+    const scrub = (cx) => {
+      const r = track.getBoundingClientRect(), [tlS, tlE] = getTimelineBounds();
+      state.scrubMode = true; state.scrubMs = tlS + Math.max(0, Math.min(1, (cx - r.left) / r.width)) * (tlE - tlS);
+      const dk = getPanjikaDayKey(state.scrubMs);
+      if (dk !== state.selectedDate) { state.selectedDate = dk; renderDayChips(); }
+      renderBreakdown(state.scrubMs); tick();
+    };
+    track.addEventListener('pointerdown', e => { dragging = true; track.setPointerCapture(e.pointerId); scrub(e.clientX); });
+    track.addEventListener('pointermove', e => { if (dragging) scrub(e.clientX); });
+    track.addEventListener('pointerup', () => dragging = false);
+
+    document.getElementById('btn-download').onclick = () => {
+      const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+      a.download = 'panjika_clock_dec29_jan5.html'; a.click();
+      toast('Downloaded panjika_clock_dec29_jan5.html — open locally in Chrome/Edge for OS-level PiP.');
+    };
+
+    const modal = document.getElementById('editor-modal'), edDate = document.getElementById('ed-date');
+    function fillEditorDates() {
+      edDate.innerHTML = ''; ALL_KEYS.forEach(k => { const o = document.createElement('option'); o.value = k; o.textContent = k; edDate.appendChild(o); });
+      edDate.value = state.selectedDate;
+      document.getElementById('ed-start').value = `${edDate.value}T20:00:00`;
+      document.getElementById('ed-end').value = `${edDate.value}T21:30:00`;
+    }
+    function renderEdList() {
+      const el = document.getElementById('ed-list'); el.innerHTML = '';
+      if (!state.customWindows.length) return el.innerHTML = '<div style="color:var(--text-dim);font-style:italic;">No custom windows added yet.</div>';
+      state.customWindows.forEach((w, i) => {
+        const row = document.createElement('div'); row.className = 'bd-row';
+        row.innerHTML = `<span><strong>${tType(w.type)}</strong> · <span class="mono">${fmtDateShort(parseBST(w.start))} ${fmt12(parseBST(w.start))} → ${fmt12(parseBST(w.end))}</span></span><button class="btn btn-sm btn-danger">✕</button>`;
+        row.querySelector('button').onclick = () => { state.customWindows.splice(i, 1); persist(); refreshData(); renderEdList(); renderBreakdown(); renderTimeline(); tick(); };
+        el.appendChild(row);
+      });
+    }
+    document.getElementById('btn-editor').onclick = () => { fillEditorDates(); renderEdList(); modal.classList.remove('hidden'); };
+    document.getElementById('btn-ed-close').onclick = () => modal.classList.add('hidden');
+    document.getElementById('btn-ed-done').onclick = () => modal.classList.add('hidden');
+    document.getElementById('btn-ed-add').onclick = () => {
+      const type = document.getElementById('ed-type').value;
+      const sv = document.getElementById('ed-start').value, ev = document.getElementById('ed-end').value;
+      if (!sv || !ev) return;
+      const start = (sv.length === 16 ? sv + ':00' : sv) + '+06:00', end = (ev.length === 16 ? ev + ':00' : ev) + '+06:00';
+      if (parseBST(end) <= parseBST(start)) return toast('End time must be after start time.');
+      state.customWindows.push({ dateKey: edDate.value, type, start, end }); persist();
+      refreshData(); renderEdList(); renderBreakdown(); renderTimeline(); tick(); toast('Custom window added.');
+    };
+    document.getElementById('btn-ed-reset').onclick = () => {
+      state.customWindows = []; persist(); refreshData(); renderEdList(); renderBreakdown(); renderTimeline(); tick();
+      toast('Reset to printed panjika pages (pp. 479–485).');
+    };
+    document.getElementById('btn-ed-export').onclick = () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify({ printed: PRINTED_PANJIKA, custom: state.customWindows }, null, 2)], { type: 'application/json' }));
+      a.download = 'panjika_dec29_jan5.json'; a.click();
+    };
+
+    window.addEventListener('load', () => {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.getElementById('chk-bonus').checked = state.includeBonus;
+      refreshData();
+      state.selectedDate = getPanjikaDayKey(Date.now());
+      applyStaticI18n();
+      document.getElementById('btn-opp').classList.toggle('active', state.showOpp);
+      setDialMode(state.dialMode);
+      updatePipUI();
+      renderDayChips();
+      renderBreakdown(Date.now());
+      renderTimeline();
+      tick();
+      setInterval(tick, 1000);
+    });
+  </script>
+</body>
+</html>
