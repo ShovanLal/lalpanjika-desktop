@@ -695,6 +695,12 @@ window.PanjikaApp = (function () {
     if (F.isElectron()) {
       permText.textContent = bn ? '✓ Windows নেটিভ নোটিফিকেশন সক্রিয় (ট্রেতেও অ্যালার্ম বাজবে)' : '✓ Windows native notifications active (works from tray)';
       permBtn.classList.add('hidden');
+    } else if (F.isNativeMobile && F.isNativeMobile() && perm === 'granted') {
+      permText.textContent = bn ? '✓ Android ব্যাকগ্রাউন্ড অ্যালার্ম সক্রিয় (অ্যাপ বন্ধ থাকলেও বাজবে)' : '✓ Android exact alarms active (rings even when closed)';
+      permBtn.classList.add('hidden');
+    } else if (F.isNativeMobile && F.isNativeMobile() && perm === 'denied') {
+      permText.textContent = bn ? '⚠ ফোনের Settings থেকে Notification অনুমতি চালু করুন' : '⚠ Enable Notification permission in phone Settings';
+      permBtn.classList.remove('hidden');
     } else if (perm === 'granted') {
       permText.textContent = bn ? '✓ ব্রাউজার নোটিফিকেশন চালু আছে' : '✓ Browser notifications enabled';
       permBtn.classList.add('hidden');
@@ -838,6 +844,9 @@ window.PanjikaApp = (function () {
   function openRemindersModal() {
     renderRemindersModal();
     document.getElementById('reminders-modal').classList.remove('hidden');
+    if (window.PanjikaMobile && window.PanjikaMobile.isNative()) {
+      window.PanjikaMobile.refreshPermissionState().then(() => renderRemindersModal());
+    }
   }
 
   function openSettings() {
@@ -878,8 +887,13 @@ window.PanjikaApp = (function () {
   }
 
   function exportJson() {
+    const jsonStr = JSON.stringify(E.exportAllData(), null, 2);
+    if (window.PanjikaMobile && window.PanjikaMobile.isNative()) {
+      window.PanjikaMobile.saveAndShareFile('lalpanjika_2027_backup.json', jsonStr, 'application/json', false);
+      return;
+    }
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(E.exportAllData(), null, 2)], { type: 'application/json' }));
+    a.href = URL.createObjectURL(new Blob([jsonStr], { type: 'application/json' }));
     a.download = 'lalpanjika_2027_backup.json';
     a.click();
   }

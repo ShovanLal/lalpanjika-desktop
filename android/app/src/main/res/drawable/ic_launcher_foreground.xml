@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <!-- Scale slightly inside adaptive icon safe zone (66% inner area) -->
+    <group
+        android:translateX="64"
+        android:translateY="64"
+        android:scaleX="0.75"
+        android:scaleY="0.75">
+        <path
+            android:pathData="M 315.90 82.02 A 184 184 0 1 1 196.10 82.02"
+            android:strokeColor="#FFFDF8"
+            android:strokeWidth="18"
+            android:strokeLineCap="round"
+            android:fillColor="#00000000" />
+        <path
+            android:pathData="M 256,52 A 20,20 0 1,1 255.9,52 Z"
+            android:fillColor="#FCD34D" />
+        <group
+            android:translateX="163.53"
+            android:translateY="356.26"
+            android:scaleX="0.129698"
+            android:scaleY="0.129698">
+            <path
+                android:fillColor="#FFFDF8"
+                android:pathData="M1338 -1148V-44L1302 -2L1059 -150Q1058 -151 1060 -194Q1065 -304 1059 -504Q1058 -511 1058 -519Q1057 -557 1051.5 -598.5Q1046 -640 1027 -673Q1007 -709 962 -722Q930 -729 903.5 -714.0Q877 -699 865 -669Q850 -633 847 -595Q845 -577 845 -558V-549Q847 -537 845 -529L672 -493Q661 -553 631.0 -611.5Q601 -670 543 -697Q457 -729 372.0 -680.5Q287 -632 272 -530Q319 -558 365.0 -573.0Q411 -588 468 -574Q519 -558 552.0 -526.0Q585 -494 601.0 -459.0Q617 -424 618 -400Q620 -325 592.5 -276.5Q565 -228 527.5 -203.0Q490 -178 463 -174Q396 -163 348.0 -175.5Q300 -188 269.0 -208.5Q238 -229 224 -244Q166 -290 115.0 -386.0Q64 -482 67 -640Q74 -748 145.5 -849.0Q217 -950 325 -981Q417 -1001 487.0 -973.5Q557 -946 604.5 -899.5Q652 -853 676 -814V-813H677V-812Q677 -811 678 -811V-810L679 -809V-808Q680 -808 680 -807Q696 -780 699 -775Q700 -775 700 -774Q755 -912 816.0 -946.0Q877 -980 932.5 -951.5Q988 -923 1027.0 -875.5Q1066 -828 1077 -804V-823L1059 -850V-1148H-88V-1359H1514V-1148Z" />
+        </group>
+    </group>
+</vector>

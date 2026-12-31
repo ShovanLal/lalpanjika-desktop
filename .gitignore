@@ -1,5 +1,10 @@
 node_modules/
 dist/
+www/
+android/app/build/
+android/build/
+android/.gradle/
+android/local.properties
 *.log
 .DS_Store
 Thumbs.db

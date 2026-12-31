@@ -111,14 +111,20 @@ window.PanjikaFeatures = (function () {
     return Boolean(window.electronAPI && typeof window.electronAPI.notify === 'function');
   }
 
+  function isNativeMobile() {
+    return Boolean(window.PanjikaMobile && window.PanjikaMobile.isNative());
+  }
+
   function getNotificationPermissionState() {
     if (isElectron()) return 'granted';
+    if (isNativeMobile()) return window.PanjikaMobile.getPermissionStateSync();
     if (!('Notification' in window)) return 'unsupported';
     return Notification.permission;
   }
 
   async function requestNotificationPermission() {
     if (isElectron()) return 'granted';
+    if (isNativeMobile()) return await window.PanjikaMobile.requestPermissions();
     if (!('Notification' in window)) return 'unsupported';
     try {
       return await Notification.requestPermission();
@@ -136,6 +142,9 @@ window.PanjikaFeatures = (function () {
       try {
         window.electronAPI.notify(title, body, Object.assign({}, opts, { silent: true }));
       } catch {}
+    } else if (isNativeMobile()) {
+      // On Android APK, real background exact alarms are pre-scheduled natively
+      // by PanjikaMobile. Only show toast + tone when app is open here.
     } else if ('Notification' in window && Notification.permission === 'granted') {
       try {
         const n = new Notification(title, {
@@ -161,7 +170,7 @@ window.PanjikaFeatures = (function () {
     fired[key] = Date.now();
     const cutoff = Date.now() - 7 * 86400000;
     Object.keys(fired).forEach(k => { if (fired[k] < cutoff) delete fired[k]; });
-    E.persist();
+    E.persist(true);
   }
 
   function fireOnce(key, title, body, opts = {}) {
@@ -316,13 +325,17 @@ window.PanjikaFeatures = (function () {
 
   function testNotification() {
     const bn = window.APP_STATE.lang === 'bn';
-    sendNotification(
-      bn ? 'লালপঞ্জিকা অ্যালার্ম টেস্ট' : 'Lalpanjika Alarm Test',
-      bn
-        ? 'সাউন্ড ও নোটিফিকেশন সঠিকভাবে কাজ করছে! ট্রেতে থাকলেও অ্যালার্ম বাজবে।'
-        : 'Sound & notifications are working — including from System Tray!',
-      { good: true, badge: '🔔', tone: window.APP_STATE.alarmSound === 'mute' ? 'bell' : window.APP_STATE.alarmSound }
-    );
+    const title = bn ? 'লালপঞ্জিকা অ্যালার্ম টেস্ট' : 'Lalpanjika Alarm Test';
+    const body = isNativeMobile()
+      ? (bn ? 'অ্যান্ড্রয়েড ব্যাকগ্রাউন্ড অ্যালার্ম সক্রিয়! অ্যাপ বন্ধ থাকলেও বাজবে।' : 'Android background alarms active — rings even when app is closed!')
+      : (bn ? 'সাউন্ড ও নোটিফিকেশন সঠিকভাবে কাজ করছে! ট্রেতে থাকলেও অ্যালার্ম বাজবে।' : 'Sound & notifications are working — including from System Tray!');
+    const tone = window.APP_STATE.alarmSound === 'mute' ? 'bell' : window.APP_STATE.alarmSound;
+    if (isNativeMobile()) {
+      window.PanjikaMobile.sendNativeTestNotification(title, body, tone);
+      E.toast(`🔔 ${title}`, 4500);
+      return;
+    }
+    sendNotification(title, body, { good: true, badge: '🔔', tone });
   }
 
   // ---------- 3. SHARE TEXT & PNG CARD ----------
@@ -604,8 +617,15 @@ window.PanjikaFeatures = (function () {
     ctx.textAlign = 'center';
     ctx.fillText('Lalpanjika (লালপঞ্জিকা) · Offline Panjika Chronograph · BST +06:00', W / 2, H - 56);
 
+    const dataUrl = cv.toDataURL('image/png');
+    if (isNativeMobile()) {
+      const b64 = dataUrl.split(',')[1] || '';
+      window.PanjikaMobile.saveAndShareFile(`lalpanjika-${dateKey}.png`, b64, 'image/png', true);
+      E.toast(bn ? 'শেয়ার কার্ড (PNG) প্রস্তুত!' : 'Share card (PNG) ready!');
+      return;
+    }
     const a = document.createElement('a');
-    a.href = cv.toDataURL('image/png');
+    a.href = dataUrl;
     a.download = `lalpanjika-${dateKey}.png`;
     a.click();
     E.toast(bn ? 'শেয়ার কার্ড (PNG) ডাউনলোড হয়েছে!' : 'Share card (PNG) downloaded!');
@@ -667,6 +687,10 @@ window.PanjikaFeatures = (function () {
   }
 
   function triggerDownloadIcs(content, filename) {
+    if (isNativeMobile()) {
+      window.PanjikaMobile.saveAndShareFile(filename, content, 'text/calendar', false);
+      return;
+    }
     const blob = new Blob([content], { type: 'text/calendar;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -839,17 +863,28 @@ window.PanjikaFeatures = (function () {
   async function detectGPSLocation() {
     const bn = window.APP_STATE.lang === 'bn';
     let coords = null;
-    try {
-      coords = await getBrowserGPS();
-    } catch {
+    if (isNativeMobile()) {
       try {
-        const ip = await tryIpFallback();
-        coords = { lat: ip.lat, lon: ip.lon, source: 'IP', cityHint: ip.cityHint };
+        coords = await window.PanjikaMobile.getNativeGPS();
       } catch {
         throw new Error(bn
-          ? 'অবস্থান শনাক্ত করা যায়নি (অফলাইন বা অনুমতি বন্ধ)। ম্যানুয়ালি শহর বেছে নিন।'
-          : 'Could not detect location (offline or denied). Please choose a region manually.'
+          ? 'GPS অবস্থান শনাক্ত করা যায়নি। ফোনের Location চালু ও অনুমতি দিয়ে আবার চেষ্টা করুন।'
+          : 'Could not detect GPS location. Enable Location & permission, then retry.'
         );
+      }
+    } else {
+      try {
+        coords = await getBrowserGPS();
+      } catch {
+        try {
+          const ip = await tryIpFallback();
+          coords = { lat: ip.lat, lon: ip.lon, source: 'IP', cityHint: ip.cityHint };
+        } catch {
+          throw new Error(bn
+            ? 'অবস্থান শনাক্ত করা যায়নি (অফলাইন বা অনুমতি বন্ধ)। ম্যানুয়ালি শহর বেছে নিন।'
+            : 'Could not detect location (offline or denied). Please choose a region manually.'
+          );
+        }
       }
     }
 
@@ -923,6 +958,7 @@ window.PanjikaFeatures = (function () {
     getNextEkadashi,
     getUpcomingFestivals,
     isElectron,
+    isNativeMobile,
     getNotificationPermissionState,
     requestNotificationPermission,
     sendNotification,

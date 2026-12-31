@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">লালপঞ্জিকা</string>
+    <string name="title_activity_main">লালপঞ্জিকা</string>
+    <string name="package_name">com.lalpanjika.app</string>
+    <string name="custom_url_scheme">com.lalpanjika.app</string>
+    <string name="widget_description">লাইভ বাংলা পঞ্জিকা ঘড়ি, বর্তমান যোগ, তিথি ও ব্রহ্ম মুহূর্ত (অফলাইন)</string>
+</resources>

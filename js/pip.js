@@ -10,8 +10,13 @@ window.PanjikaPiP = (function () {
     const state = window.APP_STATE;
     const on = activePip !== null;
     const hasDesktopMini = Boolean(window.electronAPI && typeof window.electronAPI.openMini === 'function');
+    const isAndroidNative = Boolean(window.PanjikaMobile && window.PanjikaMobile.isAndroid());
     const desktopOpt = document.getElementById('pip-opt-desktop');
     if (desktopOpt) desktopOpt.classList.toggle('hidden', !hasDesktopMini);
+    const docOpt = document.querySelector('.pip-opt[data-pip="doc"]');
+    const vidOpt = document.querySelector('.pip-opt[data-pip="video"]');
+    if (docOpt) docOpt.classList.toggle('hidden', isAndroidNative);
+    if (vidOpt) vidOpt.classList.toggle('hidden', isAndroidNative);
     document.getElementById('pip-dot').classList.toggle('hidden', !on);
     document.getElementById('pip-label').textContent = on ? `PiP · ${activePip.toUpperCase()}` : 'PiP';
     document.getElementById('btn-pip-exit').classList.toggle('hidden', !on);
@@ -194,10 +199,15 @@ window.PanjikaPiP = (function () {
   async function launch(mode) {
     if (activePip) stopAll();
     const hasDesktopMini = Boolean(window.electronAPI && typeof window.electronAPI.openMini === 'function');
+    const isAndroidNative = Boolean(window.PanjikaMobile && window.PanjikaMobile.isAndroid());
     try {
       if (mode === 'desktop' && hasDesktopMini) {
         window.electronAPI.openMini();
         window.PanjikaEngine.toast(window.APP_STATE.lang === 'bn' ? 'ফ্লোটিং মিনি ঘড়ি খোলা হয়েছে।' : 'Floating Mini Clock opened.');
+        return;
+      }
+      if (isAndroidNative) {
+        openInPagePiP();
         return;
       }
       if (mode === 'auto') {

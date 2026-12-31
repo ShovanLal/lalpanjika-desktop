@@ -76,7 +76,7 @@ window.PanjikaEngine = (function () {
     firedAlerts: (prevStore.firedAlerts && typeof prevStore.firedAlerts === 'object') ? prevStore.firedAlerts : {}
   };
 
-  function persist() {
+  function persist(skipMobileSync = false) {
     const s = window.APP_STATE;
     saveStore({
       lang: s.lang,
@@ -94,6 +94,9 @@ window.PanjikaEngine = (function () {
       reminders: s.reminders,
       firedAlerts: s.firedAlerts
     });
+    if (!skipMobileSync && window.PanjikaMobile && window.PanjikaMobile.isNative()) {
+      window.PanjikaMobile.scheduleSync(450);
+    }
   }
 
   // Merge dataset: exact printed pages pp. 479–485 take priority for Dec 28–Jan 5

@@ -15,12 +15,23 @@
     "build:dir": "electron-builder --win --dir",
     "build:win": "electron-builder --win nsis",
     "build:portable": "electron-builder --win portable",
-    "release:check": "electron-builder --win nsis --publish never"
+    "release:check": "electron-builder --win nsis --publish never",
+    "android:prepare": "node scripts/prepare-www.js",
+    "android:sounds": "node scripts/generate-alarm-sounds.js",
+    "android:sync": "node scripts/prepare-www.js && node scripts/generate-alarm-sounds.js && npx cap sync android"
   },
   "dependencies": {
+    "@capacitor/android": "^8.7.2",
+    "@capacitor/core": "^8.7.2",
+    "@capacitor/filesystem": "^8.1.7",
+    "@capacitor/geolocation": "^8.2.7",
+    "@capacitor/local-notifications": "^8.3.2",
+    "@capacitor/share": "^8.0.4",
+    "@capacitor/status-bar": "^8.0.6",
     "electron-updater": "^6.3.9"
   },
   "devDependencies": {
+    "@capacitor/cli": "^8.7.2",
     "electron": "^35.2.1",
     "electron-builder": "^26.0.12"
   },

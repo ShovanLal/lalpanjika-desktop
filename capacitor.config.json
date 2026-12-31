@@ -1,0 +1,26 @@
+{
+  "appId": "com.lalpanjika.app",
+  "appName": "লালপঞ্জিকা",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "backgroundColor": "#0b0d12",
+  "android": {
+    "backgroundColor": "#0b0d12",
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false,
+    "useLegacyBridge": false
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_lalpanjika",
+      "iconColor": "#10B981",
+      "sound": "alarm_bell.wav"
+    },
+    "StatusBar": {
+      "overlaysWebView": false,
+      "style": "DARK",
+      "backgroundColor": "#0b0d12"
+    }
+  }
+}
