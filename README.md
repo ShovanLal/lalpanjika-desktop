@@ -1,41 +1,57 @@
 <p align="center">
-  <img src="lalpanjika-icon.svg" alt="লালপঞ্জিকা লোগো" width="84" height="84" />
+  <img src="lalpanjika-icon.svg" alt="লালপঞ্জিকা লোগো" width="88" height="88" />
 </p>
 
 <h1 align="center">লালপঞ্জিকা (Lalpanjika) — ২০২৭ পূর্ণবর্ষ</h1>
 
 <p align="center">
-  সম্পূর্ণ অফলাইন বাংলা সূর্যসিদ্ধান্ত পঞ্জিকা ভিজ্যুয়াল ক্রনোগ্রাফ — এখন Windows ডেস্কটপ অ্যাপ ও সিস্টেম ট্রে ঘড়ি হিসেবে!
+  সম্পূর্ণ অফলাইন ও ওপেন-সোর্স বাংলা সূর্যসিদ্ধান্ত পঞ্জিকা ভিজ্যুয়াল ক্রনোগ্রাফ — এখন <strong>Windows ডেস্কটপ (.exe)</strong> ও <strong>Android ফোন (.apk)</strong> উভয়ের জন্য!
 </p>
 
 <p align="center">
   <a href="https://github.com/ShovanLal/lalpanjika-desktop/releases/latest/download/Lalpanjika-Setup-1.1.0.exe">
-    <img src="https://img.shields.io/badge/Download_Windows_Installer-v1.1.0_(.exe)-10B981?style=for-the-badge&logo=windows" alt="Download Windows Installer" />
+    <img src="https://img.shields.io/badge/Download_Windows-v1.1.0_(.exe)-0ea5e9?style=for-the-badge&logo=windows&logoColor=white" alt="Download Windows Installer" />
+  </a>
+  <a href="https://github.com/ShovanLal/lalpanjika-desktop/releases/latest/download/Lalpanjika-Android-v1.1.0.apk">
+    <img src="https://img.shields.io/badge/Download_Android-v1.1.0_(.apk)-10B981?style=for-the-badge&logo=android&logoColor=white" alt="Download Android APK" />
   </a>
   <a href="https://github.com/ShovanLal/lalpanjika-desktop/releases/latest">
-    <img src="https://img.shields.io/badge/All_Releases-Latest-1f2937?style=for-the-badge&logo=github" alt="All Releases" />
+    <img src="https://img.shields.io/badge/All_Releases-Permanent-1f2937?style=for-the-badge&logo=github" alt="All Releases" />
   </a>
 </p>
 
 ---
 
-## ডাউনলোড ও ইনস্টল (খুবই সহজ — মাত্র ১টি ফাইল!)
+## ডাউনলোড ও ইনস্টল (স্থায়ী ডাইরেক্ট লিংক — কোনো লগইন বা মেয়াদোত্তীর্ণ নেই)
 
-Windows ইউজারদের জন্য শুধু **`Lalpanjika-Setup-1.1.0.exe`** ফাইলটি ডাউনলোড করে ইনস্টল করলেই হবে:
+| প্ল্যাটফর্ম | ফাইল | ডাউনলোড লিংক | ইন্টারনেট প্রয়োজন? |
+| :--- | :--- | :--- | :---: |
+| **Android ফোন** | `Lalpanjika-Android-v1.1.0.apk` (~5 MB) | **[সরাসরি APK ডাউনলোড করুন](https://github.com/ShovanLal/lalpanjika-desktop/releases/latest/download/Lalpanjika-Android-v1.1.0.apk)** | না (১০০% অফলাইন) |
+| **Windows পিসি** | `Lalpanjika-Setup-1.1.0.exe` (~80 MB) | **[সরাসরি EXE ডাউনলোড করুন](https://github.com/ShovanLal/lalpanjika-desktop/releases/latest/download/Lalpanjika-Setup-1.1.0.exe)** | না (১০০% অফলাইন) |
+| **যেকোনো ব্রাউজার** | `index.html` (সোর্স ফাইল) | ইনস্টল ছাড়াই Chrome/Edge/Brave-এ খুলুন | না (১০০% অফলাইন) |
 
-1. **[এখানে ক্লিক করে `Lalpanjika-Setup-1.1.0.exe` ডাউনলোড করুন](https://github.com/ShovanLal/lalpanjika-desktop/releases/latest/download/Lalpanjika-Setup-1.1.0.exe)** (অথবা [Releases পেজ](https://github.com/ShovanLal/lalpanjika-desktop/releases/latest) থেকে লেটেস্ট ভার্সন নিন)।
-2. ডাউনলোড করা `.exe` ফাইলটিতে **ডাবল-ক্লিক** করে সাধারণ সফটওয়্যারের মতো `Next → Install → Finish` দিন।
-   - *নোট:* এটি ব্যক্তিগত ফ্রি সফটওয়্যার (code-signed নয়), তাই প্রথমবার Windows SmartScreen দেখালে **"More info" → "Run anyway"** ক্লিক করুন।
-3. ইনস্টল শেষ হলে **ডেস্কটপ / Start Menu** থেকে **Lalpanjika** ওপেন করুন।
+> সব ভার্সনের স্থায়ী সংরক্ষণাগার: **[GitHub Releases পেজ](https://github.com/ShovanLal/lalpanjika-desktop/releases/latest)**
 
 ---
 
-## সিস্টেম ট্রে ও ঘড়ি ফ্লাইআউট যেভাবে ব্যবহার করবেন
+### Android ফোনে ইনস্টল ও ব্যবহারের নিয়ম (APK)
 
-- উইন্ডো **ক্লোজ (`✕`) বা মিনিমাইজ** করলে অ্যাপটি বন্ধ না হয়ে **টাস্কবারের সিস্টেম ট্রেতে** লুকিয়ে থাকে।
-- ট্রে আইকনে **একবার ক্লিক** করলে Windows ক্যালেন্ডারের মতো ছোট একটি ফ্লাইআউট বের হয় — সেখানে প্রথমে **লাইভ পঞ্জিকা ঘড়ি**, বর্তমান যোগ, তিথি ও ব্রহ্ম মুহূর্ত দেখা যায়।
-- ওই **ঘড়িটিতে (বা "সম্পূর্ণ পঞ্জিকা খুলুন" বাটনে) ক্লিক** করলে মূল সফটওয়্যার খুলে যাবে।
-- ট্রে আইকনে **রাইট-ক্লিক** করলে পাবেন: Open, Tray Clock, Floating Mini (PiP), চন্দ্র/তিথি ভিউ, ব্রহ্ম মুহূর্ত ভিউ, Always on Top, Windows স্টার্টআপে চালু রাখুন, আপডেট চেক করুন, এবং Quit।
+1. **[এখান থেকে `Lalpanjika-Android-v1.1.0.apk` ডাউনলোড করুন](https://github.com/ShovanLal/lalpanjika-desktop/releases/latest/download/Lalpanjika-Android-v1.1.0.apk)**।
+2. ডাউনলোড করা `.apk` ফাইলটিতে ট্যাপ করে **Install** দিন (প্রথমবার **"Install unknown apps"** অনুমতি চাইলে Allow করুন)।
+3. **ব্যাকগ্রাউন্ড অ্যালার্ম চালু করতে:**
+   - অ্যাপ খুলে **⏰ অ্যালার্ম → চালু করুন** চাপুন (*Notifications* এবং *Alarms & reminders* অনুমতি দিন)।
+   - Xiaomi / Realme / Vivo / Samsung ফোনে **App Info → Battery → Unrestricted** দিলে অ্যাপ বন্ধ থাকলেও অ্যালার্ম ঠিক সময়ে বাজবে।
+4. **হোম-স্ক্রিন উইজেট যোগ করতে:**
+   - ফোনের হোম স্ক্রিনে ফাঁকা জায়গায় লং-প্রেস → **Widgets** → **লালপঞ্জিকা** সিলেক্ট করুন।
+   - উইজেটে লাইভ ঘড়ি, বর্তমান যোগ, তিথি, ব্রহ্ম মুহূর্ত ও লোকেশন দেখাবে এবং অ্যাপের Dark/Paper থিমের সাথে অটো সিঙ্ক হবে।
+
+---
+
+### Windows পিসিতে ইনস্টল ও ব্যবহারের নিয়ম (EXE)
+
+1. **[এখান থেকে `Lalpanjika-Setup-1.1.0.exe` ডাউনলোড করুন](https://github.com/ShovanLal/lalpanjika-desktop/releases/latest/download/Lalpanjika-Setup-1.1.0.exe)**।
+2. `.exe` ফাইলটিতে **ডাবল-ক্লিক** করে সাধারণ সফটওয়্যারের মতো `Next → Install → Finish` দিন।
+3. উইন্ডো ক্লোজ (`✕`) বা মিনিমাইজ করলে অ্যাপটি **সিস্টেম ট্রেতে** লুকিয়ে থাকে। ট্রে আইকনে **একবার ক্লিক** করলে লাইভ ঘড়ি ও বর্তমান যোগ/তিথি দেখা যায়; **রাইট-ক্লিক** করলে Floating Mini (PiP), চন্দ্র/তিথি ভিউ, ব্রহ্ম মুহূর্ত ও স্টার্টআপ অপশন পাবেন।
 
 ---
 
@@ -44,34 +60,43 @@ Windows ইউজারদের জন্য শুধু **`Lalpanjika-Setup-1
 - **৪টি ভিজ্যুয়াল ডায়াল ভিউ:** `12H Watch`, `24H Solar`, `☽ চন্দ্র / তিথি`, ও `✦ ব্রহ্ম মুহূর্ত`।
 - **সম্পূর্ণ ২০২৭ সালের অফলাইন ডাটা:** ২৮ ডিসেম্বর ২০২৬ – ১ জানুয়ারি ২০২৮ (৩৭০ দিন, ৩৭৬টি নিরবচ্ছিন্ন তিথি, ২৭টি একাদশী, অমাবস্যা/পূর্ণিমা, উৎসব, রাহুকাল ও অভিজিৎ মুহূর্ত)।
 - **আপগ্রেডেড অ্যালার্ম ও সাউন্ড সিস্টেম (`⏰ অ্যালার্ম`):**
-  - **মুহূর্ত অনুযায়ী অ্যালার্ম:** ব্রহ্ম মুহূর্ত, নির্ভেজাল অমৃতযোগ, মাহেন্দ্রযোগ, কালবেলা, কালরাত্রি, অমাবস্যা/পূর্ণিমা ও একাদশী।
-  - **ট্রিগার অপশন:** ৫ / ১০ / ১৫ / ৩০ মিনিট **আগে**, একদম **শুরুতে**, অথবা **শেষে** (একসাথে একাধিক চালু রাখা যায়)।
-  - **নির্দিষ্ট সময়ের দৈনিক অ্যালার্ম:** নিজের মতো সময় ও নাম (যেমন: প্রাতঃ সাধনা) দিয়ে দৈনিক অ্যালার্ম যোগ করা যায়।
-  - **অ্যালার্ম সাউন্ড অপশন:** *মন্দির ঘণ্টা*, *নরম চাইম*, *স্পষ্ট অ্যালার্ম*, অথবা *নীরব* (+ টেস্ট বাটন)। ট্রেতে থাকলেও সাউন্ড ও Windows নোটিফিকেশন বাজবে।
-- **পরবর্তী একাদশী ও আসন্ন উৎসবের কার্ড** (পারণাসহ) ও সরাসরি **তারিখ পিকার**।
+  - ব্রহ্ম মুহূর্ত, নির্ভেজাল অমৃতযোগ, মাহেন্দ্রযোগ, কালবেলা, কালরাত্রি, অমাবস্যা/পূর্ণিমা ও একাদশী।
+  - ৫ / ১০ / ১৫ / ৩০ মিনিট **আগে**, একদম **শুরুতে**, অথবা **শেষে** (+ দৈনিক নির্দিষ্ট সময়ের অ্যালার্ম)।
+  - সাউন্ড অপশন: *মন্দির ঘণ্টা*, *নরম চাইম*, *স্পষ্ট অ্যালার্ম*, অথবা *নীরব* (পিসি ট্রে ও Android ব্যাকগ্রাউন্ড — দুই জায়গাতেই বাজে)।
 - **অটো GPS লোকেশন ডিটেকশন (`⚙`):** নিজের অবস্থান অনুযায়ী সূর্যোদয়, সূর্যাস্ত, ব্রহ্ম মুহূর্ত ও যোগ সমন্বয় (+ ৪টি প্রিসেট অঞ্চল: ঢাকা, চট্টগ্রাম, ব্রাহ্মণবাড়িয়া, টাঙ্গাইল)।
-- **পিকচার-ইন-পিকচার (PiP):** Windows নেটিভ **Floating Mini** (সবসময় উপরে), Document PiP, Video PiP ও In-Page Mini।
-- **ব্যাকআপ/রিস্টোর:** `Export JSON` / `Import JSON` এবং ইন-অ্যাপ আপডেট চেকার।
+- **Android হোম-স্ক্রিন উইজেট ও Windows Floating Mini (PiP)।**
+- **ব্যাকআপ/রিস্টোর:** `Export JSON` / `Import JSON` এবং ইন-অ্যাপ থিম/ভাষা (`BN / EN`, `Dark / Paper`)।
 
 ---
 
-## ব্রাউজারে সরাসরি চালানো (ইনস্টল ছাড়াই)
+## নিরাপত্তা, প্রাইভেসি ও ওপেন-সোর্স ডিসক্লেইমার
 
-ডেস্কটপ ইনস্টল না করেও রিপোজিটরি ডাউনলোড করে `index.html` ফাইলটি সরাসরি Chrome / Edge / Brave ব্রাউজারে ওপেন করলে সম্পূর্ণ অফলাইনে চলবে।
+> [!IMPORTANT]
+> **এটি একটি সম্পূর্ণ ফ্রি, ওপেন-সোর্স ও নিরাপদ ব্যক্তিগত প্রোজেক্ট।**
+> - **কোনো ম্যালওয়্যার, বিজ্ঞাপন বা ট্র্যাকার নেই:** এই রিপোজিটরির `.exe` এবং `.apk` ফাইলগুলো সরাসরি এই পাবলিক সোর্স কোড থেকেই স্বচ্ছভাবে বিল্ড করা (`GitHub Actions`)।
+> - **Android-এ কোনো `INTERNET` পারমিশনই নেই:** ফোন অ্যাপটি পুরোপুরি অফলাইন — আপনার কোনো তথ্য কোনো সার্ভারে পাঠানো হয় না। কেবল অ্যালার্ম (`POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`) এবং চাইলে সূর্যোদয় নির্ণয়ের জন্য অফলাইন GPS (`ACCESS_COARSE_LOCATION` / `ACCESS_FINE_LOCATION`) অনুমতি নেওয়া হয়।
+> - **সতর্কতা (SmartScreen / Play Protect) কেন দেখায়?** যেহেতু এটি ব্যক্তিগত ফ্রি ওপেন-সোর্স সফটওয়্যার এবং কোনো পেইড কমার্শিয়াল কোড-সাইনিং সার্টিফিকেট / Google Play Developer অ্যাকাউন্ট দিয়ে সাইন করা নয়, প্রথমবার ইনস্টলের সময় Windows **SmartScreen** (*"More info" → "Run anyway"*) অথবা Android **Play Protect** (*"More details" → "Install anyway"*) সাধারণ সতর্কতা দেখাতে পারে। এটি স্বাভাবিক।
+> - **নিজে যাচাই করার সুবিধা:** যেকোনো ব্যবহারকারী সম্পূর্ণ সোর্স কোড অডিট করতে, SHA-256 চেকসাম মেলাতে, অথবা নিজের পিসি/ফোনের জন্য নিজেই বিল্ড করে ব্যবহার করতে পারেন।
+
+*দাবিত্যাগ (Disclaimer): এই সফটওয়্যারটি ব্যক্তিগত ও জনকল্যাণমূলক ব্যবহারের জন্য "as-is" হিসেবে উন্মুক্ত করা হয়েছে। পঞ্জিকার সময়সূচি সূর্যসিদ্ধান্ত ও দৃক্ গণনা এবং মুদ্রিত পঞ্জিকার ওপর ভিত্তি করে প্রস্তুত; অতি গুরুত্বপূর্ণ ধর্মীয় বা আনুষ্ঠানিক সিদ্ধান্তের ক্ষেত্রে স্থানীয় পঞ্জিকা/পণ্ডিতের সাথে যাচাই করে নেওয়ার পরামর্শ দেওয়া হয়।*
 
 ---
 
-## ডেভেলপার বিল্ড ও ভবিষ্যতে আপডেট দেওয়ার নিয়ম
+## ডেভেলপার বিল্ড গাইড
 
-বিস্তারিত গাইড দেখুন: [electron/DESKTOP_README.md](electron/DESKTOP_README.md)
+- **Windows Desktop বিল্ড:** [electron/DESKTOP_README.md](electron/DESKTOP_README.md)
+- **Android APK বিল্ড (GitHub Actions / Capacitor):** [android/ANDROID_README.md](android/ANDROID_README.md)
 
 ```powershell
 # ডিপেন্ডেন্সি ইনস্টল
 npm.cmd install
 
-# ডেভেলপমেন্ট মোডে চালান
+# Windows ডেভেলপমেন্ট মোড
 npm.cmd start
 
-# নতুন Windows Setup.exe বিল্ড করুন
+# Windows Setup.exe বিল্ড
 npm.cmd run build:win
+
+# Android ওয়েব বান্ডল + সাউন্ড + Capacitor সিঙ্ক
+npm.cmd run android:sync
 ```

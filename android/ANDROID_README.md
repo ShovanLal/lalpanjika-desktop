@@ -1,19 +1,10 @@
-# লালপঞ্জিকা (Lalpanjika) — Android APK বিল্ড ও ব্যবহার গাইড
+# লালপঞ্জিকা (Lalpanjika) — Android APK ডাউনলোড, ব্যবহার ও বিল্ড গাইড
 
-পিসিতে কোনো Android Studio বা Java ইনস্টল না করেই **GitHub Actions** দিয়ে সরাসরি ইনস্টলযোগ্য `.apk` বিল্ড করার সম্পূর্ণ সেটআপ।
+## সরাসরি APK ডাউনলোড (স্থায়ী লিংক — মেয়াদোত্তীর্ণ হবে না)
 
-## কীভাবে নতুন APK ডাউনলোড করবেন
+**[👉 `Lalpanjika-Android-v1.1.0.apk` সরাসরি ডাউনলোড করুন](https://github.com/ShovanLal/lalpanjika-desktop/releases/latest/download/Lalpanjika-Android-v1.1.0.apk)**
 
-1. এই পরিবর্তনগুলো GitHub রিপোজিটরিতে পুশ করুন:
-   ```powershell
-   git add .
-   git commit -m "Add Android APK setup (Capacitor, exact alarms, home widget, GitHub Actions)"
-   git push origin main
-   ```
-2. GitHub-এ আপনার রিপোজিটরির **Actions** ট্যাবে যান।
-3. **`Build Android APK`** ওয়ার্কফ্লোটি শেষ হলে সেটিতে ক্লিক করে নিচে **Artifacts → `Lalpanjika-Android-APK`** থেকে `.apk` ডাউনলোড করুন (ZIP খুলে ফোনে ইনস্টল করুন)।
-   - যেকোনো সময় ম্যানুয়ালি বিল্ড করতে **Actions → Build Android APK → Run workflow** চাপুন।
-   - `v1.2.0`-এর মতো ট্যাগ পুশ করলে `.apk` ফাইলটি সরাসরি **Releases** পেজেও যুক্ত হয়ে যাবে।
+অথবা সব ভার্সনের জন্য **[GitHub Releases পেজ](https://github.com/ShovanLal/lalpanjika-desktop/releases/latest)** দেখুন (Windows `.exe`-এর পাশেই Android `.apk` রাখা আছে)।
 
 ## যা যা এই Android ভার্সনে আছে
 
@@ -29,11 +20,13 @@
 ## অ্যালার্ম ঠিকমতো বাজানোর জন্য ফোনে ২টি সেটিংস চেক করুন
 
 1. অ্যাপ খুলে **⏰ অ্যালার্ম → চালু করুন** চাপুন (`Notification` ও `Alarms & reminders` অনুমতি দিন)।
-2. Xiaomi / Realme / Vivo / Samsung ফোনে **Battery → Unrestricted (No restrictions)** দিলে সিস্টেম অ্যাপের অ্যালার্ম বন্ধ করবে না।
+2. Xiaomi / Realme / Vivo / Samsung ফোনে **App Info → Battery → Unrestricted** দিলে সিস্টেম অ্যাপের অ্যালার্ম বন্ধ করবে না।
 
-## লোকাল ডেভেলপার কমান্ড
+## ডেভেলপারদের জন্য অটো বিল্ড ও লোকাল কমান্ড
+
+- প্রতিবার `main` ব্রাঞ্চে পুশ করলে (বা `v*` ট্যাগ দিলে) [`.github/workflows/android-apk.yml`](../.github/workflows/android-apk.yml) অটোমেটিক নতুন APK বিল্ড করে স্থায়ী **GitHub Release**-এ আপলোড করে দেয়।
+- লোকালে ওয়েব বান্ডল, WAV সাউন্ড ও Capacitor সিঙ্ক করতে:
 
 ```powershell
-# ওয়েব ফাইল কপি + WAV সাউন্ড জেনারেট + Capacitor Android সিঙ্ক
 npm.cmd run android:sync
 ```
