@@ -674,106 +674,170 @@ window.PanjikaApp = (function () {
     }
   }
 
-  // REMINDERS MODAL
+  // ALARMS & REMINDERS MODAL (v1.1 Upgraded)
   function renderRemindersModal() {
     const bn = state.lang === 'bn';
-    document.getElementById('rem-title').textContent = bn ? 'রিমাইন্ডার ও নোটিফিকেশন' : 'Reminders & Notifications';
+    document.getElementById('rem-title').textContent = bn ? 'অ্যালার্ম ও রিমাইন্ডার' : 'Alarms & Reminders';
     document.getElementById('rem-sub').textContent = bn
-      ? 'শুভ সময়, ব্রহ্ম মুহূর্ত, একাদশী ও চন্দ্রকলার আগে অ্যালার্ট পাবেন'
-      : 'Get alerts before auspicious windows, Brahma Muhurta, Ekadashi & moon events';
-    document.getElementById('btn-rem-test').textContent = bn ? '🔔 টেস্ট নোটিফিকেশন' : '🔔 Test Notification';
+      ? 'মুহূর্ত শুরু হওয়ার আগে, একদম শুরুতে, শেষে বা নির্দিষ্ট সময়ে সাউন্ডসহ অ্যালার্ম'
+      : 'Sound alarms before start, at exact start, at end, or daily clock time';
+    document.getElementById('rem-sound-lbl').textContent = bn ? 'অ্যালার্ম সাউন্ড নির্বাচন করুন' : 'Select Alarm Sound';
+    document.getElementById('rem-rules-heading').textContent = bn ? 'মুহূর্ত ও যোগ অনুযায়ী অ্যালার্ম' : 'Moment & Yoga Alarms';
+    document.getElementById('rem-custom-heading').textContent = bn ? 'নির্দিষ্ট সময়ের দৈনিক অ্যালার্ম' : 'Daily Clock-Time Alarms';
+    document.getElementById('btn-rem-test').textContent = bn ? '🔔 সাউন্ড ও নোটিফিকেশন টেস্ট' : '🔔 Test Sound & Notification';
     document.getElementById('btn-rem-enable').textContent = bn ? 'চালু করুন' : 'Enable';
+    const remLbl = document.getElementById('rem-lbl');
+    if (remLbl) remLbl.textContent = bn ? 'অ্যালার্ম' : 'Alarms';
+
     const perm = F.getNotificationPermissionState();
     const permText = document.getElementById('rem-perm-text');
     const permBtn = document.getElementById('btn-rem-enable');
     if (F.isElectron()) {
-      permText.textContent = bn ? '✓ Windows নেটিভ নোটিফিকেশন সক্রিয় আছে' : '✓ Windows native notifications active';
+      permText.textContent = bn ? '✓ Windows নেটিভ নোটিফিকেশন সক্রিয় (ট্রেতেও অ্যালার্ম বাজবে)' : '✓ Windows native notifications active (works from tray)';
       permBtn.classList.add('hidden');
     } else if (perm === 'granted') {
       permText.textContent = bn ? '✓ ব্রাউজার নোটিফিকেশন চালু আছে' : '✓ Browser notifications enabled';
       permBtn.classList.add('hidden');
     } else if (perm === 'denied') {
-      permText.textContent = bn ? '⚠ ব্রাউজারে নোটিফিকেশন ব্লক করা — শুধু ইন-অ্যাপ টোস্ট দেখাবে' : '⚠ Notifications blocked — using in-app toast';
+      permText.textContent = bn ? '⚠ ব্রাউজারে নোটিফিকেশন ব্লক — শুধু সাউন্ড ও টোস্ট দেখাবে' : '⚠ Notifications blocked — using sound & toast';
       permBtn.classList.add('hidden');
     } else if (perm === 'unsupported') {
-      permText.textContent = bn ? 'এই ব্রাউজারে নোটিফিকেশন সমর্থিত নয় — ইন-অ্যাপ টোস্ট চলবে' : 'Not supported — using in-app toast';
+      permText.textContent = bn ? 'এই ব্রাউজারে নোটিফিকেশন সমর্থিত নয় — সাউন্ড ও টোস্ট চলবে' : 'Not supported — using sound & toast';
       permBtn.classList.add('hidden');
     } else {
       permText.textContent = bn ? 'ব্যাকগ্রাউন্ডে অ্যালার্ট পেতে নোটিফিকেশন চালু করুন' : 'Enable notifications for background alerts';
       permBtn.classList.remove('hidden');
     }
 
+    // Sound chips
+    const soundLabels = bn
+      ? { bell: '🔔 মন্দির ঘণ্টা', soft: '🎵 নরম চাইম', alert: '⏰ স্পষ্ট অ্যালার্ম', mute: '🔇 নীরব' }
+      : { bell: '🔔 Temple Bell', soft: '🎵 Soft Chime', alert: '⏰ Clear Alarm', mute: '🔇 Silent' };
+    document.querySelectorAll('#alarm-sound-chips .sound-chip').forEach(btn => {
+      const s = btn.dataset.sound;
+      btn.textContent = soundLabels[s] || s;
+      btn.classList.toggle('active', state.alarmSound === s);
+      btn.onclick = () => {
+        state.alarmSound = s;
+        E.persist();
+        document.querySelectorAll('#alarm-sound-chips .sound-chip').forEach(x => x.classList.toggle('active', x.dataset.sound === s));
+        if (s !== 'mute') E.playAlarmTone(s, true);
+      };
+    });
+
+    // Moment / Yoga Alarm Rules
     const defs = [
-      { key: 'brahma', bn: 'ব্রহ্ম মুহূর্ত', en: 'Brahma Muhurta', hasLead: true, leads: [5, 10, 15, 30] },
-      { key: 'amritayoga', bn: 'নির্ভেজাল অমৃতযোগ', en: 'Pure Amritayoga', hasLead: true, leads: [5, 10, 15, 30] },
-      { key: 'kalbela', bn: 'কালবেলা সতর্কতা', en: 'Kalbela Warning', hasLead: true, leads: [5, 10, 15] },
-      { key: 'moon', bn: 'অমাবস্যা ও পূর্ণিমা শুরু', en: 'Amavasya & Purnima', hasLead: true, leads: [15, 30, 60] },
-      { key: 'ekadashi', bn: 'একাদশী (আগের সন্ধ্যা)', en: 'Ekadashi (Prev Evening)', hasLead: false }
+      { key: 'brahma', bn: 'ব্রহ্ম মুহূর্ত', en: 'Brahma Muhurta', bad: false },
+      { key: 'amritayoga', bn: 'নির্ভেজাল অমৃতযোগ', en: 'Pure Amritayoga', bad: false },
+      { key: 'mahendrayoga', bn: 'মাহেন্দ্রযোগ', en: 'Mahendrayoga', bad: false },
+      { key: 'kalbela', bn: 'কালবেলা সতর্কতা', en: 'Kalbela Warning', bad: true },
+      { key: 'kalratri', bn: 'কালরাত্রি সতর্কতা', en: 'Kalratri Warning', bad: true },
+      { key: 'moon', bn: 'অমাবস্যা ও পূর্ণিমা', en: 'Amavasya & Purnima', bad: false },
+      { key: 'ekadashi', bn: 'একাদশী ব্রত', en: 'Ekadashi Vrata', bad: false }
     ];
 
     const list = document.getElementById('rem-rules-list');
     list.innerHTML = '';
     defs.forEach(def => {
-      const rule = state.reminders[def.key] || { enabled: false, leadMin: 10 };
+      const rule = state.reminders[def.key] || (state.reminders[def.key] = { beforeMin: 0, atStart: false, atEnd: false });
+      const isOn = Number(rule.beforeMin) > 0 || Boolean(rule.atStart) || Boolean(rule.atEnd);
+      const beforeOpts = def.key === 'ekadashi'
+        ? [{ v: 0, bn: 'আগে বন্ধ', en: 'No pre-alert' }, { v: 1440, bn: 'আগের সন্ধ্যা', en: 'Prev evening' }]
+        : def.key === 'moon'
+          ? [{ v: 0, bn: 'আগে বন্ধ', en: 'No pre-alert' }, { v: 15, bn: '১৫ মি. আগে', en: '15m before' }, { v: 30, bn: '৩০ মি. আগে', en: '30m before' }, { v: 60, bn: '১ ঘণ্টা আগে', en: '1h before' }]
+          : [{ v: 0, bn: 'আগে বন্ধ', en: 'No pre-alert' }, { v: 5, bn: '৫ মি. আগে', en: '5m before' }, { v: 10, bn: '১০ মি. আগে', en: '10m before' }, { v: 15, bn: '১৫ মি. আগে', en: '15m before' }, { v: 30, bn: '৩০ মি. আগে', en: '30m before' }];
+
       const row = document.createElement('div');
-      row.className = 'rem-rule';
+      row.className = `alarm-rule-v2 ${def.bad ? 'bad' : ''} ${isOn ? 'on' : ''}`;
       row.innerHTML = `
-        <label class="rem-rule-left" style="cursor:pointer;flex:1;">
-          <input type="checkbox" ${rule.enabled ? 'checked' : ''} data-rem-chk="${def.key}" />
-          <div>
-            <div style="font-weight:700;">${bn ? def.bn : def.en}</div>
-            <div style="font-size:10.5px;color:var(--text-dim);">${def.hasLead
-              ? (bn ? 'শুরুর আগেই অ্যালার্ট পাবেন' : 'Alerts before it starts')
-              : (bn ? 'সন্ধ্যা ৬টার পর মনে করিয়ে দেবে' : 'Reminds after 6 PM the day before')}</div>
-          </div>
-        </label>
-        ${def.hasLead ? `
-          <select data-rem-lead="${def.key}">
-            ${def.leads.map(m => `<option value="${m}" ${rule.leadMin === m ? 'selected' : ''}>${E.locNum(m)} ${bn ? 'মি. আগে' : 'min before'}</option>`).join('')}
+        <div style="font-weight:700;min-width:138px;">${bn ? def.bn : def.en}</div>
+        <div class="alarm-triggers">
+          <select data-al-before="${def.key}" aria-label="Before">
+            ${beforeOpts.map(o => `<option value="${o.v}" ${Number(rule.beforeMin) === o.v ? 'selected' : ''}>${bn ? o.bn : o.en}</option>`).join('')}
           </select>
-        ` : `<span style="font-size:10.5px;color:var(--text-muted);">${bn ? '১ দিন আগে' : '1d before'}</span>`}`;
+          <label class="trig-pill ${rule.atStart ? 'checked' : ''}">
+            <input type="checkbox" ${rule.atStart ? 'checked' : ''} data-al-start="${def.key}" />
+            <span>${bn ? 'শুরুতে' : 'At Start'}</span>
+          </label>
+          <label class="trig-pill ${rule.atEnd ? 'checked' : ''}">
+            <input type="checkbox" ${rule.atEnd ? 'checked' : ''} data-al-end="${def.key}" />
+            <span>${bn ? 'শেষে' : 'At End'}</span>
+          </label>
+        </div>`;
       list.appendChild(row);
     });
 
-    list.querySelectorAll('[data-rem-chk]').forEach(chk => {
-      chk.onchange = () => {
-        const k = chk.dataset.remChk;
-        state.reminders[k].enabled = chk.checked;
-        E.persist();
-        const dot = document.getElementById('rem-dot');
-        if (dot) dot.classList.toggle('hidden', !F.hasAnyReminderEnabled());
-      };
-    });
-    list.querySelectorAll('[data-rem-lead]').forEach(sel => {
+    const syncRuleVisual = (key) => {
+      const dot = document.getElementById('rem-dot');
+      if (dot) dot.classList.toggle('hidden', !F.hasAnyReminderEnabled());
+      renderRemindersModal();
+    };
+
+    list.querySelectorAll('[data-al-before]').forEach(sel => {
       sel.onchange = () => {
-        const k = sel.dataset.remLead;
-        state.reminders[k].leadMin = Number(sel.value);
-        E.persist();
+        const k = sel.dataset.alBefore;
+        state.reminders[k].beforeMin = Number(sel.value);
+        E.persist(); syncRuleVisual(k);
       };
     });
+    list.querySelectorAll('[data-al-start]').forEach(chk => {
+      chk.onchange = () => {
+        const k = chk.dataset.alStart;
+        state.reminders[k].atStart = chk.checked;
+        E.persist(); syncRuleVisual(k);
+      };
+    });
+    list.querySelectorAll('[data-al-end]').forEach(chk => {
+      chk.onchange = () => {
+        const k = chk.dataset.alEnd;
+        state.reminders[k].atEnd = chk.checked;
+        E.persist(); syncRuleVisual(k);
+      };
+    });
+
+    // Custom daily clock-time alarms
+    const caList = document.getElementById('ca-list');
+    caList.innerHTML = '';
+    const alarms = state.customAlarms || (state.customAlarms = []);
+    if (!alarms.length) {
+      caList.innerHTML = `<div style="font-size:11px;color:var(--text-dim);font-style:italic;">${bn ? 'এখনো কোনো নির্দিষ্ট সময়ের অ্যালার্ম যোগ করা হয়নি।' : 'No custom daily alarms yet.'}</div>`;
+    } else {
+      alarms.forEach((al, idx) => {
+        const [hh, mm] = (al.time || '05:00').split(':').map(Number);
+        const ap = hh >= 12 ? 'PM' : 'AM';
+        const h12 = hh % 12 || 12;
+        const tDisp = `${E.locNum(E.pad2(h12))}:${E.locNum(E.pad2(mm))} ${ap}`;
+        const row = document.createElement('div');
+        row.className = `alarm-rule-v2 ${al.enabled !== false ? 'on' : ''}`;
+        row.innerHTML = `
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;flex:1;min-width:0;">
+            <input type="checkbox" ${al.enabled !== false ? 'checked' : ''} style="width:16px;height:16px;accent-color:var(--amrita);" />
+            <span class="mono" style="font-weight:700;color:var(--amrita);">${tDisp}</span>
+            <span style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${(al.label || (bn ? 'দৈনিক অ্যালার্ম' : 'Daily Alarm')).replace(/</g, '&lt;')}</span>
+          </label>
+          <button type="button" class="btn btn-sm btn-danger" style="padding:3px 7px;">✕</button>`;
+        row.querySelector('input').onchange = (e) => {
+          al.enabled = e.target.checked;
+          E.persist();
+          const dot = document.getElementById('rem-dot');
+          if (dot) dot.classList.toggle('hidden', !F.hasAnyReminderEnabled());
+          renderRemindersModal();
+        };
+        row.querySelector('button').onclick = () => {
+          state.customAlarms.splice(idx, 1);
+          E.persist();
+          const dot = document.getElementById('rem-dot');
+          if (dot) dot.classList.toggle('hidden', !F.hasAnyReminderEnabled());
+          renderRemindersModal();
+        };
+        caList.appendChild(row);
+      });
+    }
   }
 
   function openRemindersModal() {
     renderRemindersModal();
     document.getElementById('reminders-modal').classList.remove('hidden');
-  }
-
-  function openShareModal() {
-    const bn = state.lang === 'bn';
-    document.getElementById('shr-title').textContent = bn ? 'শেয়ার ও ক্যালেন্ডার সিঙ্ক (.ics)' : 'Share & Calendar Sync (.ics)';
-    document.getElementById('shr-sub').textContent = bn
-      ? 'আজকের পঞ্জিকা শেয়ার করুন অথবা Google / ফোন ক্যালেন্ডারে যোগ করুন'
-      : 'Share today’s panjika or export events to Google / Apple / Outlook';
-    document.getElementById('shr-preview-lbl').textContent = bn ? 'নির্বাচিত দিনের সারাংশ' : 'Selected Day Summary';
-    document.getElementById('btn-share-copy').textContent = bn ? '📋 টেক্সট কপি করুন' : '📋 Copy Text';
-    document.getElementById('btn-share-png').textContent = bn ? '🖼 PNG কার্ড ডাউনলোড' : '🖼 Download PNG Card';
-    document.getElementById('ics-heading').textContent = bn
-      ? 'ক্যালেন্ডার এক্সপোর্ট (.ics) — Google / Apple / Outlook'
-      : 'Calendar Export (.ics) — Google / Apple / Outlook';
-    const activeMs = state.scrubMode ? state.scrubMs : E.getLiveRefMs();
-    const ta = document.getElementById('share-preview-text');
-    if (ta) ta.value = F.buildShareText(state.selectedDate, activeMs);
-    document.getElementById('share-modal').classList.remove('hidden');
   }
 
   function openSettings() {
@@ -856,7 +920,10 @@ window.PanjikaApp = (function () {
     };
     document.getElementById('btn-lang').onclick = () => {
       state.lang = state.lang === 'bn' ? 'en' : 'bn'; E.persist();
-      E.applyStaticI18n(); renderMonthSelect(); renderDayChips(false); renderBreakdown(state.scrubMode ? state.scrubMs : E.getLiveRefMs()); renderTimeline(); tick();
+      E.applyStaticI18n();
+      const remLbl = document.getElementById('rem-lbl');
+      if (remLbl) remLbl.textContent = state.lang === 'bn' ? 'অ্যালার্ম' : 'Alarms';
+      renderMonthSelect(); renderDayChips(false); renderBreakdown(state.scrubMode ? state.scrubMs : E.getLiveRefMs()); renderTimeline(); tick();
     };
     // Chime button persist state
     document.getElementById('btn-chime').onclick = () => {
@@ -915,7 +982,7 @@ window.PanjikaApp = (function () {
       E.refreshData(); renderBreakdown(state.scrubMode ? state.scrubMs : E.getLiveRefMs()); renderTimeline(); tick();
     };
 
-    // Reminders Modal
+    // Alarms & Reminders Modal
     document.getElementById('btn-reminders').onclick = openRemindersModal;
     document.getElementById('btn-rem-close').onclick = () => document.getElementById('reminders-modal').classList.add('hidden');
     document.getElementById('btn-rem-done').onclick = () => document.getElementById('reminders-modal').classList.add('hidden');
@@ -924,20 +991,26 @@ window.PanjikaApp = (function () {
       renderRemindersModal();
     };
     document.getElementById('btn-rem-test').onclick = () => F.testNotification();
+    document.getElementById('btn-ca-add').onclick = () => {
+      const tVal = document.getElementById('ca-time').value;
+      const lVal = document.getElementById('ca-label').value.trim();
+      if (!tVal) return;
+      state.customAlarms.push({
+        id: 'al_' + Date.now(),
+        time: tVal,
+        label: lVal || (state.lang === 'bn' ? 'দৈনিক অ্যালার্ম' : 'Daily Alarm'),
+        enabled: true
+      });
+      document.getElementById('ca-label').value = '';
+      E.persist();
+      const dot = document.getElementById('rem-dot');
+      if (dot) dot.classList.toggle('hidden', !F.hasAnyReminderEnabled());
+      renderRemindersModal();
+      E.toast(state.lang === 'bn' ? 'দৈনিক অ্যালার্ম যোগ হয়েছে!' : 'Daily alarm added!');
+    };
 
-    // Share & Calendar (.ICS) Modal
-    document.getElementById('btn-share').onclick = openShareModal;
-    document.getElementById('btn-shr-close').onclick = () => document.getElementById('share-modal').classList.add('hidden');
-    document.getElementById('btn-shr-done').onclick = () => document.getElementById('share-modal').classList.add('hidden');
-    document.getElementById('btn-share-copy').onclick = () => {
-      F.copyShareText(document.getElementById('share-preview-text').value);
-    };
-    document.getElementById('btn-share-png').onclick = () => {
-      F.downloadShareCard(state.selectedDate, state.scrubMode ? state.scrubMs : E.getLiveRefMs());
-    };
-    document.querySelectorAll('.ics-btn').forEach(btn => {
-      btn.onclick = () => F.exportIcs(btn.dataset.ics, state.selectedDate);
-    });
+    const remLblInit = document.getElementById('rem-lbl');
+    if (remLblInit) remLblInit.textContent = state.lang === 'bn' ? 'অ্যালার্ম' : 'Alarms';
 
     // Chime initial icon sync from persisted state
     document.getElementById('chime-icon').textContent = state.chime ? '🔔' : '🔕';
@@ -956,28 +1029,7 @@ window.PanjikaApp = (function () {
     window.PanjikaPiP.initDrag();
     window.PanjikaPiP.updateUI();
 
-    // Editor modal
-    document.getElementById('btn-editor').onclick = () => {
-      fillEditorDates(); renderEdList(); document.getElementById('editor-modal').classList.remove('hidden');
-    };
-    document.getElementById('btn-ed-close').onclick = () => document.getElementById('editor-modal').classList.add('hidden');
-    document.getElementById('btn-ed-done').onclick = () => document.getElementById('editor-modal').classList.add('hidden');
-    document.getElementById('btn-ed-export').onclick = exportJson;
-    document.getElementById('btn-ed-add').onclick = () => {
-      const type = document.getElementById('ed-type').value;
-      const sv = document.getElementById('ed-start').value, ev = document.getElementById('ed-end').value;
-      if (!sv || !ev) return;
-      const start = (sv.length === 16 ? sv + ':00' : sv) + '+06:00';
-      const end = (ev.length === 16 ? ev + ':00' : ev) + '+06:00';
-      if (E.parseBST(end) <= E.parseBST(start)) return E.toast('End time must be after start time.');
-      state.customWindows.push({ dateKey: document.getElementById('ed-date').value, type, start, end });
-      E.persist(); E.refreshData(); renderEdList(); renderBreakdown(E.getLiveRefMs()); renderTimeline(); tick();
-      E.toast('Custom window added.');
-    };
-    document.getElementById('btn-ed-reset').onclick = () => {
-      state.customWindows = []; E.persist(); E.refreshData(); renderEdList(); renderBreakdown(E.getLiveRefMs()); renderTimeline(); tick();
-      E.toast('Reset to default verified panjika dataset.');
-    };
+    // (Manual Editor modal disabled in v1.1 per user request)
 
     // Month dropdown & day chip scroll arrows
     const monthSel = document.getElementById('month-select');
@@ -1024,10 +1076,13 @@ window.PanjikaApp = (function () {
     }
 
     // Click outside modal backdrop closes modals
-    ['settings-modal', 'editor-modal', 'reminders-modal', 'share-modal'].forEach(id => {
-      document.getElementById(id).addEventListener('click', e => {
-        if (e.target.id === id) e.target.classList.add('hidden');
-      });
+    ['settings-modal', 'reminders-modal'].forEach(id => {
+      const mEl = document.getElementById(id);
+      if (mEl) {
+        mEl.addEventListener('click', e => {
+          if (e.target.id === id) mEl.classList.add('hidden');
+        });
+      }
     });
 
     // Electron: listen to navigation / chime / update events from Tray or Main process
@@ -1053,8 +1108,9 @@ window.PanjikaApp = (function () {
       else if (e.key === 'l' || e.key === 'L') goLive();
       else if (e.key === 'm' || e.key === 'M') document.getElementById('btn-chime').click();
       else if (e.key === 'Escape') {
-        ['settings-modal', 'editor-modal', 'reminders-modal', 'share-modal'].forEach(id => {
-          document.getElementById(id).classList.add('hidden');
+        ['settings-modal', 'reminders-modal'].forEach(id => {
+          const mEl = document.getElementById(id);
+          if (mEl) mEl.classList.add('hidden');
         });
       }
     });

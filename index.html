@@ -48,11 +48,9 @@
           </div>
         </div>
         <button id="btn-chime" class="btn"><span id="chime-icon">🔕</span><span data-i18n="chime">শব্দ</span></button>
-        <button id="btn-reminders" class="btn btn-icon" title="রিমাইন্ডার ও নোটিফিকেশন" aria-label="Reminders" style="position:relative;">
-          <span>⏰</span><span id="rem-dot" class="dot-badge hidden"></span>
+        <button id="btn-reminders" class="btn" title="অ্যালার্ম ও রিমাইন্ডার" aria-label="Alarms" style="position:relative;">
+          <span>⏰</span><span id="rem-lbl">অ্যালার্ম</span><span id="rem-dot" class="dot-badge hidden"></span>
         </button>
-        <button id="btn-share" class="btn btn-icon" title="শেয়ার ও ক্যালেন্ডার (.ics)" aria-label="Share and Calendar">↗</button>
-        <button id="btn-editor" class="btn">✎ <span data-i18n="editor">এডিটর</span></button>
         <button id="btn-settings" class="btn btn-icon" title="সেটিংস / লোকেশন" aria-label="Settings">⚙</button>
         <button id="btn-lang" class="btn mono">EN</button>
         <button id="btn-theme" class="btn"><span id="theme-icon">☀️</span><span id="theme-lbl" data-i18n="lightTheme">পেপার</span></button>
@@ -363,57 +361,13 @@
     </div>
   </div>
 
-  <!-- MANUAL EDITOR MODAL -->
-  <div id="editor-modal" class="modal-backdrop hidden">
-    <div class="panel modal">
-      <div class="modal-hdr">
-        <div>
-          <h3 style="font-size:15px;font-weight:700;" data-i18n="edTitle">ম্যানুয়াল ডেটা এডিটর</h3>
-          <p style="font-size:11px;color:var(--text-dim);" data-i18n="edSub">কাস্টম সময় localStorage-এ সংরক্ষিত হবে</p>
-        </div>
-        <button id="btn-ed-close" class="btn btn-sm">✕</button>
-      </div>
-      <div class="modal-body">
-        <div class="form-grid">
-          <div class="field"><label data-i18n="edDate">তারিখ</label><select id="ed-date"></select></div>
-          <div class="field">
-            <label data-i18n="edType">ধরন</label>
-            <select id="ed-type">
-              <option value="amritayoga">Amritayoga (অমৃতযোগ)</option>
-              <option value="mahendrayoga">Mahendrayoga (মাহেন্দ্রযোগ)</option>
-              <option value="kalratri">Kalratri (কালরাত্রি)</option>
-              <option value="kalbela">Kalbela (কালবেলা)</option>
-              <option value="barbela">Barbela (বারবেলা)</option>
-              <option value="kulikbela">Kulikbela (কুলিকবেলা)</option>
-              <option value="kulikratri">Kulikratri (কুলিকরাত্রি)</option>
-            </select>
-          </div>
-          <div class="field"><label data-i18n="edStart">শুরু (BST +06:00)</label><input id="ed-start" type="datetime-local" step="1" /></div>
-          <div class="field"><label data-i18n="edEnd">শেষ (BST +06:00)</label><input id="ed-end" type="datetime-local" step="1" /></div>
-        </div>
-        <button id="btn-ed-add" class="btn btn-primary" style="width:100%;">+ Add Custom Window</button>
-        <div>
-          <div style="font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:6px;" data-i18n="edCustomList">আপনার যোগ করা সময়সমূহ</div>
-          <div id="ed-list" style="display:flex;flex-direction:column;gap:6px;font-size:12px;"></div>
-        </div>
-      </div>
-      <div class="modal-ftr">
-        <div style="display:flex;gap:6px;">
-          <button id="btn-ed-export" class="btn btn-sm">Export JSON</button>
-          <button id="btn-ed-reset" class="btn btn-sm btn-danger">Reset to Default Data</button>
-        </div>
-        <button id="btn-ed-done" class="btn btn-sm" data-i18n="done">সম্পন্ন</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- REMINDERS & NOTIFICATIONS MODAL -->
+  <!-- ALARMS & REMINDERS MODAL (v1.1 Upgraded) -->
   <div id="reminders-modal" class="modal-backdrop hidden">
-    <div class="panel modal">
+    <div class="panel modal" style="max-width:620px;">
       <div class="modal-hdr">
         <div>
-          <h3 id="rem-title" style="font-size:15px;font-weight:700;">রিমাইন্ডার ও নোটিফিকেশন</h3>
-          <p id="rem-sub" style="font-size:11px;color:var(--text-dim);">শুভ সময়, ব্রহ্ম মুহূর্ত, একাদশী ও চন্দ্রকলার আগে অ্যালার্ট পাবেন</p>
+          <h3 id="rem-title" style="font-size:15px;font-weight:700;">অ্যালার্ম ও রিমাইন্ডার</h3>
+          <p id="rem-sub" style="font-size:11px;color:var(--text-dim);">মুহূর্ত শুরু হওয়ার আগে, একদম শুরুতে, শেষে বা নির্দিষ্ট সময়ে সাউন্ডসহ অ্যালার্ম</p>
         </div>
         <button id="btn-rem-close" class="btn btn-sm">✕</button>
       </div>
@@ -422,48 +376,38 @@
           <span id="rem-perm-text">নোটিফিকেশন অনুমতি যাচাই হচ্ছে...</span>
           <button id="btn-rem-enable" class="btn btn-primary btn-sm">চালু করুন</button>
         </div>
-        <div id="rem-rules-list" style="display:flex;flex-direction:column;gap:8px;"></div>
-      </div>
-      <div class="modal-ftr">
-        <button id="btn-rem-test" class="btn btn-sm">🔔 টেস্ট নোটিফিকেশন</button>
-        <button id="btn-rem-done" class="btn btn-primary btn-sm" data-i18n="done">সম্পন্ন</button>
-      </div>
-    </div>
-  </div>
 
-  <!-- SHARE & CALENDAR SYNC (.ICS) MODAL -->
-  <div id="share-modal" class="modal-backdrop hidden">
-    <div class="panel modal">
-      <div class="modal-hdr">
-        <div>
-          <h3 id="shr-title" style="font-size:15px;font-weight:700;">শেয়ার ও ক্যালেন্ডার সিঙ্ক (.ics)</h3>
-          <p id="shr-sub" style="font-size:11px;color:var(--text-dim);">আজকের পঞ্জিকা শেয়ার করুন অথবা Google / ফোন ক্যালেন্ডারে যোগ করুন</p>
-        </div>
-        <button id="btn-shr-close" class="btn btn-sm">✕</button>
-      </div>
-      <div class="modal-body">
-        <div>
-          <div id="shr-preview-lbl" style="font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:6px;text-transform:uppercase;">নির্বাচিত দিনের সারাংশ</div>
-          <textarea id="share-preview-text" class="share-textarea mono" readonly></textarea>
-          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
-            <button id="btn-share-copy" class="btn btn-primary btn-sm">📋 টেক্সট কপি করুন</button>
-            <button id="btn-share-png" class="btn btn-sm">🖼 PNG কার্ড ডাউনলোড</button>
+        <!-- Alarm Sound Selector -->
+        <div class="alarm-sound-box">
+          <div id="rem-sound-lbl" style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;">অ্যালার্ম সাউন্ড নির্বাচন করুন</div>
+          <div class="sound-chip-row" id="alarm-sound-chips">
+            <button type="button" class="sound-chip" data-sound="bell">🔔 মন্দির ঘণ্টা</button>
+            <button type="button" class="sound-chip" data-sound="soft">🎵 নরম চাইম</button>
+            <button type="button" class="sound-chip" data-sound="alert">⏰ স্পষ্ট অ্যালার্ম</button>
+            <button type="button" class="sound-chip" data-sound="mute">🔇 নীরব</button>
           </div>
         </div>
-        <div class="dd-div"></div>
+
+        <!-- Moment / Yoga Alarms Table -->
         <div>
-          <div id="ics-heading" style="font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:8px;text-transform:uppercase;">ক্যালেন্ডার এক্সপোর্ট (.ics) — Google / Apple / Outlook</div>
-          <div class="ics-grid">
-            <button class="btn btn-sm ics-btn" data-ics="today"><span>📅 আজকের শুভ/অশুভ ও ব্রহ্ম মুহূর্ত</span><span>.ics</span></button>
-            <button class="btn btn-sm ics-btn" data-ics="ekadashi"><span>✦ ২০২৭-এর সব একাদশী (২৭টি)</span><span>.ics</span></button>
-            <button class="btn btn-sm ics-btn" data-ics="moon"><span>●○ অমাবস্যা ও পূর্ণিমা ২০২৭</span><span>.ics</span></button>
-            <button class="btn btn-sm ics-btn" data-ics="full"><span>★ সম্পূর্ণ পঞ্জিকা প্যাক ২০২৭</span><span>.ics</span></button>
+          <div id="rem-rules-heading" style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;">মুহূর্ত ও যোগ অনুযায়ী অ্যালার্ম</div>
+          <div id="rem-rules-list" style="display:flex;flex-direction:column;gap:7px;"></div>
+        </div>
+
+        <!-- Custom Clock-Time Alarms -->
+        <div style="border-top:1px solid var(--border);padding-top:10px;">
+          <div id="rem-custom-heading" style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;">নির্দিষ্ট সময়ের দৈনিক অ্যালার্ম</div>
+          <div class="custom-alarm-add">
+            <input id="ca-time" type="time" value="04:45" class="month-select" style="padding:7px 9px;" />
+            <input id="ca-label" type="text" placeholder="যেমন: প্রাতঃ সাধনা / পূজা" class="ca-input" maxlength="40" />
+            <button id="btn-ca-add" type="button" class="btn btn-primary btn-sm">+ যোগ</button>
           </div>
+          <div id="ca-list" style="display:flex;flex-direction:column;gap:6px;margin-top:8px;"></div>
         </div>
       </div>
       <div class="modal-ftr">
-        <span style="font-size:10.5px;color:var(--text-dim);">সম্পূর্ণ অফলাইন — কোনো সার্ভার প্রয়োজন নেই</span>
-        <button id="btn-shr-done" class="btn btn-sm" data-i18n="done">সম্পন্ন</button>
+        <button id="btn-rem-test" class="btn btn-sm">🔔 সাউন্ড ও নোটিফিকেশন টেস্ট</button>
+        <button id="btn-rem-done" class="btn btn-primary btn-sm" data-i18n="done">সম্পন্ন</button>
       </div>
     </div>
   </div>

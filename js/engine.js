@@ -24,18 +24,31 @@ window.PanjikaEngine = (function () {
 
   const prevStore = loadStore();
   const DEFAULT_REMINDERS = {
-    amritayoga: { enabled: false, leadMin: 10 },
-    brahma: { enabled: true, leadMin: 15 },
-    kalbela: { enabled: false, leadMin: 10 },
-    ekadashi: { enabled: true, leadMin: 0 },
-    moon: { enabled: true, leadMin: 30 }
+    brahma: { beforeMin: 15, atStart: true, atEnd: false },
+    amritayoga: { beforeMin: 10, atStart: true, atEnd: false },
+    mahendrayoga: { beforeMin: 0, atStart: false, atEnd: false },
+    kalbela: { beforeMin: 10, atStart: true, atEnd: false },
+    kalratri: { beforeMin: 0, atStart: false, atEnd: false },
+    moon: { beforeMin: 30, atStart: true, atEnd: false },
+    ekadashi: { beforeMin: 0, atStart: true, atEnd: false }
   };
-  const mergedReminders = Object.assign({}, DEFAULT_REMINDERS);
-  if (prevStore.reminders && typeof prevStore.reminders === 'object') {
-    Object.keys(DEFAULT_REMINDERS).forEach(k => {
-      if (prevStore.reminders[k]) mergedReminders[k] = Object.assign({}, DEFAULT_REMINDERS[k], prevStore.reminders[k]);
-    });
-  }
+  const mergedReminders = {};
+  Object.keys(DEFAULT_REMINDERS).forEach(k => {
+    const saved = prevStore.reminders && prevStore.reminders[k];
+    if (saved && typeof saved === 'object') {
+      if ('beforeMin' in saved || 'atStart' in saved || 'atEnd' in saved) {
+        mergedReminders[k] = Object.assign({}, DEFAULT_REMINDERS[k], saved);
+      } else {
+        mergedReminders[k] = {
+          beforeMin: saved.enabled ? (Number(saved.leadMin) || 0) : 0,
+          atStart: Boolean(saved.enabled),
+          atEnd: false
+        };
+      }
+    } else {
+      mergedReminders[k] = Object.assign({}, DEFAULT_REMINDERS[k]);
+    }
+  });
   const hasCustomLoc = prevStore.customLocation && typeof prevStore.customLocation.lat === 'number' && typeof prevStore.customLocation.lon === 'number';
   const initLoc = (prevStore.location === 'custom' && hasCustomLoc)
     ? 'custom'
@@ -53,6 +66,8 @@ window.PanjikaEngine = (function () {
     pipMode: prevStore.pipMode || 'auto',
     inpagePill: false,
     chime: prevStore.chime === true,
+    alarmSound: ['bell', 'soft', 'alert', 'mute'].includes(prevStore.alarmSound) ? prevStore.alarmSound : 'bell',
+    customAlarms: Array.isArray(prevStore.customAlarms) ? prevStore.customAlarms : [],
     scrubMode: false,
     scrubMs: Date.now(),
     selectedDate: '2026-12-31',
@@ -73,6 +88,8 @@ window.PanjikaEngine = (function () {
       adjustYogas: s.adjustYogas,
       pipMode: s.pipMode,
       chime: s.chime,
+      alarmSound: s.alarmSound,
+      customAlarms: s.customAlarms,
       customWindows: s.customWindows,
       reminders: s.reminders,
       firedAlerts: s.firedAlerts
@@ -545,20 +562,75 @@ window.PanjikaEngine = (function () {
   }
 
   let audioCtx = null;
-  function playChime(good) {
+  function getAudioCtx() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+
+  /**
+   * Play distinct offline Web Audio alarm tones:
+   *  - 'bell'  : Warm resonant Temple Bell (মন্দির ঘণ্টা)
+   *  - 'soft'  : Gentle calm double chime (নরম চাইম)
+   *  - 'alert' : Distinct repeating triple beep (স্পষ্ট অ্যালার্ম)
+   *  - 'mute'  : Silent
+   */
+  function playAlarmTone(tone = 'bell', good = true) {
+    if (tone === 'mute') return;
     try {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const t = audioCtx.currentTime;
-      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-      o.type = 'sine';
-      o.frequency.setValueAtTime(good ? 528 : 300, t);
-      o.frequency.exponentialRampToValueAtTime(good ? 660 : 220, t + 0.35);
-      g.gain.setValueAtTime(0.001, t);
-      g.gain.exponentialRampToValueAtTime(0.08, t + 0.04);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 0.6);
-      o.connect(g); g.connect(audioCtx.destination);
-      o.start(t); o.stop(t + 0.65);
+      const ctx = getAudioCtx();
+      const t = ctx.currentTime;
+
+      if (tone === 'bell') {
+        const base = good ? 528 : 396;
+        [
+          { mult: 1, gain: 0.14, dur: 1.8 },
+          { mult: 2.0, gain: 0.06, dur: 1.1 },
+          { mult: 3.01, gain: 0.03, dur: 0.7 }
+        ].forEach(p => {
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(base * p.mult, t);
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.exponentialRampToValueAtTime(p.gain, t + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0008, t + p.dur);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(t); o.stop(t + p.dur + 0.05);
+        });
+      } else if (tone === 'alert') {
+        const f = good ? 880 : 620;
+        [0, 0.22, 0.44, 0.85, 1.07].forEach(offset => {
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = 'triangle';
+          o.frequency.setValueAtTime(f, t + offset);
+          g.gain.setValueAtTime(0.001, t + offset);
+          g.gain.exponentialRampToValueAtTime(0.14, t + offset + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.001, t + offset + 0.16);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(t + offset); o.stop(t + offset + 0.18);
+        });
+      } else {
+        const notes = good ? [523.25, 659.25] : [392, 329.63];
+        notes.forEach((freq, idx) => {
+          const st = t + idx * 0.22;
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(freq, st);
+          g.gain.setValueAtTime(0.001, st);
+          g.gain.exponentialRampToValueAtTime(0.09, st + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.0008, st + 0.65);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(st); o.stop(st + 0.7);
+        });
+      }
     } catch {}
+  }
+
+  function playChime(good) {
+    playAlarmTone(window.APP_STATE.alarmSound === 'mute' ? 'soft' : (window.APP_STATE.alarmSound || 'bell'), good);
   }
 
   return {
@@ -600,11 +672,14 @@ window.PanjikaEngine = (function () {
     getBrahmaStatus,
     toast,
     playChime,
+    playAlarmTone,
     exportAllData: () => ({
-      version: '1.0.0',
+      version: '1.1.0',
       location: window.APP_STATE.location,
       customLocation: window.APP_STATE.customLocation,
       reminders: window.APP_STATE.reminders,
+      alarmSound: window.APP_STATE.alarmSound,
+      customAlarms: window.APP_STATE.customAlarms,
       adjustYogas: window.APP_STATE.adjustYogas,
       lang: window.APP_STATE.lang,
       theme: window.APP_STATE.theme,

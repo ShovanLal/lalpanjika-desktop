@@ -128,155 +128,200 @@ window.PanjikaFeatures = (function () {
   }
 
   function sendNotification(title, body, opts = {}) {
+    const tone = opts.tone || window.APP_STATE.alarmSound || 'bell';
+    const isSilent = Boolean(opts.silent) || tone === 'mute';
+
     // 1. Electron native Windows toast notification (works even from System Tray!)
     if (isElectron()) {
       try {
-        window.electronAPI.notify(title, body, opts);
+        window.electronAPI.notify(title, body, Object.assign({}, opts, { silent: true }));
       } catch {}
     } else if ('Notification' in window && Notification.permission === 'granted') {
       try {
         const n = new Notification(title, {
           body,
           icon: 'lalpanjika-icon.svg',
-          silent: Boolean(opts.silent)
+          silent: true
         });
         n.onclick = () => { try { window.focus(); } catch {} };
       } catch {}
     }
-    // Always show a soft in-page toast as well so user sees it while focused
-    E.toast(`${title} — ${body}`, 6000);
-    if (window.APP_STATE.chime && !opts.silent) {
-      E.playChime(opts.good !== false);
+
+    // 2. Compact floating banner at top of app
+    E.toast(`${opts.badge || '⏰'} ${title} — ${body}`, 6500);
+
+    // 3. Always play chosen alarm tone (unless tone === 'mute')
+    if (!isSilent && typeof E.playAlarmTone === 'function') {
+      E.playAlarmTone(tone, opts.good !== false);
     }
   }
 
   function markFired(key) {
     const fired = window.APP_STATE.firedAlerts;
     fired[key] = Date.now();
-    // Prune entries older than 7 days to keep localStorage tiny
     const cutoff = Date.now() - 7 * 86400000;
     Object.keys(fired).forEach(k => { if (fired[k] < cutoff) delete fired[k]; });
     E.persist();
+  }
+
+  function fireOnce(key, title, body, opts = {}) {
+    const fired = window.APP_STATE.firedAlerts || (window.APP_STATE.firedAlerts = {});
+    if (fired[key]) return;
+    markFired(key);
+    sendNotification(title, body, opts);
+  }
+
+  function checkWindowRule(rule, segs, filterFn, activeMs, ruleId, labelBn, labelEn, isGood) {
+    if (!rule) return;
+    const beforeMin = Number(rule.beforeMin) || 0;
+    const atStart = Boolean(rule.atStart);
+    const atEnd = Boolean(rule.atEnd);
+    if (!beforeMin && !atStart && !atEnd) return;
+
+    const bn = window.APP_STATE.lang === 'bn';
+    const trigWindow = 65 * 1000;
+
+    segs.forEach(s => {
+      if (!filterFn(s)) return;
+
+      // Before start (e.g. 5/10/15/30 min before)
+      if (beforeMin > 0) {
+        const targetMs = s.start - beforeMin * 60000;
+        if (activeMs >= targetMs && activeMs - targetMs <= trigWindow) {
+          fireOnce(
+            `${ruleId}_pre_${beforeMin}_${s.start}`,
+            bn ? `${labelBn} শুরু হতে ${E.locNum(beforeMin)} মিনিট বাকি` : `${labelEn} in ${beforeMin} min`,
+            `${E.fmt12(s.start)} – ${E.fmt12(s.end)} (${E.fmtDur(s.end - s.start)})`,
+            { good: isGood, badge: isGood ? '✦' : '⚠' }
+          );
+        }
+      }
+
+      // Exact start
+      if (atStart && activeMs >= s.start && activeMs - s.start <= trigWindow) {
+        fireOnce(
+          `${ruleId}_start_${s.start}`,
+          bn ? `${labelBn} এখন শুরু হয়েছে` : `${labelEn} Started Now`,
+          `${E.fmt12(s.start)} – ${E.fmt12(s.end)} (${E.fmtDur(s.end - s.start)})`,
+          { good: isGood, badge: isGood ? '🔔' : '⚠' }
+        );
+      }
+
+      // Exact end
+      if (atEnd && activeMs >= s.end && activeMs - s.end <= trigWindow) {
+        fireOnce(
+          `${ruleId}_end_${s.end}`,
+          bn ? `${labelBn} শেষ হয়েছে` : `${labelEn} Ended`,
+          bn ? `${E.fmt12(s.start)} – ${E.fmt12(s.end)} সমাপ্ত` : `${E.fmt12(s.start)} – ${E.fmt12(s.end)} completed`,
+          { good: isGood, badge: '✓' }
+        );
+      }
+    });
   }
 
   function checkReminders(activeMs, isScrubbing) {
     if (isScrubbing) return;
     const rem = window.APP_STATE.reminders;
     if (!rem) return;
-    const fired = window.APP_STATE.firedAlerts || (window.APP_STATE.firedAlerts = {});
     const bn = window.APP_STATE.lang === 'bn';
     const segs = E.getResolvedSegments();
-    const windowMs = 90 * 1000; // 90s trigger window
+    const trigWindow = 65 * 1000;
 
-    // A) Amritayoga upcoming
-    if (rem.amritayoga && rem.amritayoga.enabled) {
-      const leadMs = (rem.amritayoga.leadMin || 10) * 60000;
-      const nextA = segs.find(s => s.status === 'amritayoga' && !s.isClash && s.start > activeMs && s.start - activeMs <= leadMs);
-      if (nextA && (leadMs - (nextA.start - activeMs)) <= windowMs) {
-        const key = `amr_${nextA.start}_${rem.amritayoga.leadMin}`;
-        if (!fired[key]) {
-          markFired(key);
-          sendNotification(
-            bn ? 'অমৃতযোগ শুরু হচ্ছে' : 'Amritayoga Starting Soon',
-            bn
-              ? `${E.fmt12(nextA.start)} – ${E.fmt12(nextA.end)} (${E.fmtDur(nextA.end - nextA.start)})`
-              : `${E.fmt12(nextA.start)} – ${E.fmt12(nextA.end)} (${E.fmtDur(nextA.end - nextA.start)})`,
-            { good: true }
-          );
-        }
-      }
-    }
+    // 1. Moment / Yoga windows (Before / Exact Start / Exact End)
+    checkWindowRule(rem.amritayoga, segs, s => s.status === 'amritayoga' && !s.isClash, activeMs, 'amr', 'নির্ভেজাল অমৃতযোগ', 'Amritayoga', true);
+    checkWindowRule(rem.mahendrayoga, segs, s => s.status === 'mahendrayoga' && !s.isClash, activeMs, 'mah', 'মাহেন্দ্রযোগ', 'Mahendrayoga', true);
+    checkWindowRule(rem.kalbela, segs, s => s.status === 'kalbela', activeMs, 'klb', 'কালবেলা', 'Kalbela', false);
+    checkWindowRule(rem.kalratri, segs, s => s.status === 'kalratri', activeMs, 'klr', 'কালরাত্রি', 'Kalratri', false);
 
-    // B) Kalbela warning
-    if (rem.kalbela && rem.kalbela.enabled) {
-      const leadMs = (rem.kalbela.leadMin || 10) * 60000;
-      const nextK = segs.find(s => s.status === 'kalbela' && s.start > activeMs && s.start - activeMs <= leadMs);
-      if (nextK && (leadMs - (nextK.start - activeMs)) <= windowMs) {
-        const key = `klb_${nextK.start}_${rem.kalbela.leadMin}`;
-        if (!fired[key]) {
-          markFired(key);
-          sendNotification(
-            bn ? 'কালবেলা শুরু হচ্ছে (সতর্কতা)' : 'Kalbela Warning',
-            bn
-              ? `${E.fmt12(nextK.start)} – ${E.fmt12(nextK.end)} বর্জনীয় সময়`
-              : `${E.fmt12(nextK.start)} – ${E.fmt12(nextK.end)} avoid window`,
-            { good: false }
-          );
-        }
-      }
-    }
-
-    // C) Brahma Muhurta upcoming
-    if (rem.brahma && rem.brahma.enabled) {
-      const leadMs = (rem.brahma.leadMin || 15) * 60000;
+    // 2. Brahma Muhurta (Before / Exact Start / Exact End)
+    if (rem.brahma) {
       const bm = E.getBrahmaStatus(activeMs);
-      if (!bm.active && bm.startMs > activeMs && bm.startMs - activeMs <= leadMs) {
-        const key = `bm_${Math.round(bm.startMs / 60000)}_${rem.brahma.leadMin}`;
-        if (!fired[key]) {
-          markFired(key);
-          const loc = E.getLocationMeta();
-          sendNotification(
-            bn ? 'ব্রহ্ম মুহূর্ত আসছে' : 'Brahma Muhurta Approaching',
-            bn
-              ? `${E.fmt12(bm.startMs)} – ${E.fmt12(bm.endMs)} (${loc.nameBn})`
-              : `${E.fmt12(bm.startMs)} – ${E.fmt12(bm.endMs)} (${loc.nameEn})`,
-            { good: true }
-          );
-        }
-      }
+      const bmSegs = [
+        { start: bm.todaySolar.brahmaStartMs, end: bm.todaySolar.brahmaEndMs },
+        { start: bm.tomorrowSolar.brahmaStartMs, end: bm.tomorrowSolar.brahmaEndMs }
+      ];
+      const loc = E.getLocationMeta();
+      const locLabel = bn ? loc.nameBn : loc.nameEn;
+      checkWindowRule(rem.brahma, bmSegs, () => true, activeMs, 'bm', `ব্রহ্ম মুহূর্ত (${locLabel})`, `Brahma Muhurta (${locLabel})`, true);
     }
 
-    // D) Amavasya / Purnima alert
-    if (rem.moon && rem.moon.enabled) {
-      const leadMs = (rem.moon.leadMin || 30) * 60000;
-      const { events } = E.getUpcomingMoonEvents(activeMs);
-      const upcoming = events.find(ev => ev.startMs > activeMs && ev.startMs - activeMs <= leadMs);
-      if (upcoming) {
-        const key = `moon_${upcoming.type}_${upcoming.startMs}`;
-        if (!fired[key]) {
-          markFired(key);
-          const label = upcoming.type === 'amavasya'
-            ? (bn ? 'অমাবস্যা তিথি শুরু' : 'Amavasya Beginning')
-            : (bn ? 'পূর্ণিমা তিথি শুরু' : 'Purnima Beginning');
-          sendNotification(label, `${E.fmtDateShort(upcoming.startMs)} ${E.fmt12(upcoming.startMs)}`, { good: true });
-        }
-      }
+    // 3. Amavasya & Purnima (Before / Exact Start / Exact End)
+    if (rem.moon) {
+      const { events } = E.getUpcomingMoonEvents(activeMs - 3600000);
+      events.forEach(ev => {
+        const lBn = ev.type === 'amavasya' ? 'অমাবস্যা' : 'পূর্ণিমা';
+        const lEn = ev.type === 'amavasya' ? 'Amavasya' : 'Purnima';
+        checkWindowRule(rem.moon, [{ start: ev.startMs, end: ev.endMs }], () => true, activeMs, `moon_${ev.type}`, lBn, lEn, true);
+      });
     }
 
-    // E) Ekadashi alert (evening before at ~18:00 or morning at sunrise)
-    if (rem.ekadashi && rem.ekadashi.enabled) {
+    // 4. Ekadashi (evening before / sunrise start)
+    if (rem.ekadashi) {
       const nextEk = getNextEkadashi(activeMs);
       if (nextEk) {
         const p = E.getBST(activeMs);
         const tomorrowKey = S.shiftDateStr(E.toDateKey(activeMs), 1);
-        if (nextEk.dateKey === tomorrowKey && p.h >= 18 && p.h <= 21) {
-          const key = `eka_eve_${nextEk.dateKey}`;
-          if (!fired[key]) {
-            markFired(key);
-            sendNotification(
-              bn ? 'আগামীকাল একাদশী' : 'Ekadashi Tomorrow',
-              `${nextEk.title} (${E.fmtDateShort(nextEk.startMs)})`,
-              { good: true }
-            );
-          }
+        const beforeMin = Number(rem.ekadashi.beforeMin) || 0;
+        if (beforeMin > 0 && nextEk.dateKey === tomorrowKey && p.h >= 18 && p.h <= 21) {
+          fireOnce(
+            `eka_eve_${nextEk.dateKey}`,
+            bn ? 'আগামীকাল একাদশী' : 'Ekadashi Tomorrow',
+            `${nextEk.title} (${E.fmtDateShort(nextEk.startMs)})`,
+            { good: true, badge: '✦' }
+          );
+        }
+        if (rem.ekadashi.atStart && activeMs >= nextEk.startMs && activeMs - nextEk.startMs <= trigWindow) {
+          fireOnce(
+            `eka_start_${nextEk.dateKey}`,
+            bn ? 'আজ একাদশী ব্রত শুরু' : 'Ekadashi Vrata Begins',
+            `${nextEk.title}${nextEk.parana ? ' · ' + nextEk.parana : ''}`,
+            { good: true, badge: '✦' }
+          );
+        }
+        if (rem.ekadashi.atEnd && activeMs >= nextEk.endMs && activeMs - nextEk.endMs <= trigWindow) {
+          fireOnce(
+            `eka_end_${nextEk.dateKey}`,
+            bn ? 'একাদশী শেষ (পারণ সময়)' : 'Ekadashi Ended (Parana)',
+            nextEk.parana || nextEk.title,
+            { good: true, badge: '✓' }
+          );
         }
       }
+    }
+
+    // 5. Custom daily clock-time alarms (HH:MM in BST +06:00)
+    const customAlarms = window.APP_STATE.customAlarms || [];
+    if (customAlarms.length) {
+      const p = E.getBST(activeMs);
+      const dayKey = E.toDateKey(activeMs);
+      const hhmm = `${E.pad2(p.h)}:${E.pad2(p.min)}`;
+      customAlarms.forEach(al => {
+        if (!al || al.enabled === false || al.time !== hhmm) return;
+        fireOnce(
+          `custom_${al.id || al.time}_${dayKey}`,
+          al.label || (bn ? 'কাস্টম অ্যালার্ম' : 'Custom Alarm'),
+          `${E.fmt12(activeMs)} · ${bn ? 'নির্ধারিত সময়' : 'Scheduled time'}`,
+          { good: true, badge: '⏰', tone: al.tone || window.APP_STATE.alarmSound }
+        );
+      });
     }
   }
 
   function hasAnyReminderEnabled() {
     const r = window.APP_STATE.reminders || {};
-    return Object.values(r).some(x => x && x.enabled);
+    const anyRule = Object.values(r).some(x => x && (Number(x.beforeMin) > 0 || x.atStart || x.atEnd));
+    const anyCustom = (window.APP_STATE.customAlarms || []).some(a => a && a.enabled !== false);
+    return anyRule || anyCustom;
   }
 
   function testNotification() {
     const bn = window.APP_STATE.lang === 'bn';
     sendNotification(
-      bn ? 'লালপঞ্জিকা রিমাইন্ডার টেস্ট' : 'Lalpanjika Alert Test',
+      bn ? 'লালপঞ্জিকা অ্যালার্ম টেস্ট' : 'Lalpanjika Alarm Test',
       bn
-        ? 'নোটিফিকেশন সঠিকভাবে কাজ করছে! সিস্টেম ট্রে থেকেও এটি দেখা যাবে।'
-        : 'Notifications are working properly — including from System Tray!',
-      { good: true }
+        ? 'সাউন্ড ও নোটিফিকেশন সঠিকভাবে কাজ করছে! ট্রেতে থাকলেও অ্যালার্ম বাজবে।'
+        : 'Sound & notifications are working — including from System Tray!',
+      { good: true, badge: '🔔', tone: window.APP_STATE.alarmSound === 'mute' ? 'bell' : window.APP_STATE.alarmSound }
     );
   }
 
@@ -845,6 +890,12 @@ window.PanjikaFeatures = (function () {
         if (Array.isArray(data.custom)) window.APP_STATE.customWindows = data.custom;
         if (data.reminders && typeof data.reminders === 'object') {
           window.APP_STATE.reminders = Object.assign({}, window.APP_STATE.reminders, data.reminders);
+        }
+        if (data.alarmSound && ['bell', 'soft', 'alert', 'mute'].includes(data.alarmSound)) {
+          window.APP_STATE.alarmSound = data.alarmSound;
+        }
+        if (Array.isArray(data.customAlarms)) {
+          window.APP_STATE.customAlarms = data.customAlarms;
         }
         if (data.customLocation && typeof data.customLocation.lat === 'number') {
           window.APP_STATE.customLocation = data.customLocation;

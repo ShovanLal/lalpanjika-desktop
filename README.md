@@ -9,8 +9,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ShovanLal/lalpanjika-desktop/releases/latest/download/Lalpanjika-Setup-1.0.0.exe">
-    <img src="https://img.shields.io/badge/Download_Windows_Installer-v1.0.0_(.exe)-10B981?style=for-the-badge&logo=windows" alt="Download Windows Installer" />
+  <a href="https://github.com/ShovanLal/lalpanjika-desktop/releases/latest/download/Lalpanjika-Setup-1.1.0.exe">
+    <img src="https://img.shields.io/badge/Download_Windows_Installer-v1.1.0_(.exe)-10B981?style=for-the-badge&logo=windows" alt="Download Windows Installer" />
   </a>
   <a href="https://github.com/ShovanLal/lalpanjika-desktop/releases/latest">
     <img src="https://img.shields.io/badge/All_Releases-Latest-1f2937?style=for-the-badge&logo=github" alt="All Releases" />
@@ -21,9 +21,9 @@
 
 ## ডাউনলোড ও ইনস্টল (খুবই সহজ — মাত্র ১টি ফাইল!)
 
-Windows ইউজারদের জন্য শুধু **`Lalpanjika-Setup-1.0.0.exe`** ফাইলটি ডাউনলোড করে ইনস্টল করলেই হবে:
+Windows ইউজারদের জন্য শুধু **`Lalpanjika-Setup-1.1.0.exe`** ফাইলটি ডাউনলোড করে ইনস্টল করলেই হবে:
 
-1. **[এখানে ক্লিক করে `Lalpanjika-Setup-1.0.0.exe` ডাউনলোড করুন](https://github.com/ShovanLal/lalpanjika-desktop/releases/latest/download/Lalpanjika-Setup-1.0.0.exe)** (অথবা [Releases পেজ](https://github.com/ShovanLal/lalpanjika-desktop/releases/latest) থেকে লেটেস্ট ভার্সন নিন)।
+1. **[এখানে ক্লিক করে `Lalpanjika-Setup-1.1.0.exe` ডাউনলোড করুন](https://github.com/ShovanLal/lalpanjika-desktop/releases/latest/download/Lalpanjika-Setup-1.1.0.exe)** (অথবা [Releases পেজ](https://github.com/ShovanLal/lalpanjika-desktop/releases/latest) থেকে লেটেস্ট ভার্সন নিন)।
 2. ডাউনলোড করা `.exe` ফাইলটিতে **ডাবল-ক্লিক** করে সাধারণ সফটওয়্যারের মতো `Next → Install → Finish` দিন।
    - *নোট:* এটি ব্যক্তিগত ফ্রি সফটওয়্যার (code-signed নয়), তাই প্রথমবার Windows SmartScreen দেখালে **"More info" → "Run anyway"** ক্লিক করুন।
 3. ইনস্টল শেষ হলে **ডেস্কটপ / Start Menu** থেকে **Lalpanjika** ওপেন করুন।
@@ -43,11 +43,11 @@ Windows ইউজারদের জন্য শুধু **`Lalpanjika-Setup-1
 
 - **৪টি ভিজ্যুয়াল ডায়াল ভিউ:** `12H Watch`, `24H Solar`, `☽ চন্দ্র / তিথি`, ও `✦ ব্রহ্ম মুহূর্ত`।
 - **সম্পূর্ণ ২০২৭ সালের অফলাইন ডাটা:** ২৮ ডিসেম্বর ২০২৬ – ১ জানুয়ারি ২০২৮ (৩৭০ দিন, ৩৭৬টি নিরবচ্ছিন্ন তিথি, ২৭টি একাদশী, অমাবস্যা/পূর্ণিমা, উৎসব, রাহুকাল ও অভিজিৎ মুহূর্ত)।
-- **স্মার্ট রিমাইন্ডার ও Windows নোটিফিকেশন (`⏰`):** ব্রহ্ম মুহূর্ত, নির্ভেজাল অমৃতযোগ, কালবেলা, অমাবস্যা/পূর্ণিমা ও একাদশীর আগে অ্যালার্ট (ট্রেতে থাকলেও কাজ করে)।
-- **শেয়ার ও ক্যালেন্ডার সিঙ্ক (`↗`):**
-  - এক ক্লিকে বাংলা/ইংরেজি পঞ্জিকা সারাংশ কপি
-  - অফলাইন **PNG শেয়ার কার্ড** ডাউনলোড (WhatsApp / Messenger-এর জন্য)
-  - **`.ics` ক্যালেন্ডার এক্সপোর্ট** (Google / Apple / Outlook Calendar)
+- **আপগ্রেডেড অ্যালার্ম ও সাউন্ড সিস্টেম (`⏰ অ্যালার্ম`):**
+  - **মুহূর্ত অনুযায়ী অ্যালার্ম:** ব্রহ্ম মুহূর্ত, নির্ভেজাল অমৃতযোগ, মাহেন্দ্রযোগ, কালবেলা, কালরাত্রি, অমাবস্যা/পূর্ণিমা ও একাদশী।
+  - **ট্রিগার অপশন:** ৫ / ১০ / ১৫ / ৩০ মিনিট **আগে**, একদম **শুরুতে**, অথবা **শেষে** (একসাথে একাধিক চালু রাখা যায়)।
+  - **নির্দিষ্ট সময়ের দৈনিক অ্যালার্ম:** নিজের মতো সময় ও নাম (যেমন: প্রাতঃ সাধনা) দিয়ে দৈনিক অ্যালার্ম যোগ করা যায়।
+  - **অ্যালার্ম সাউন্ড অপশন:** *মন্দির ঘণ্টা*, *নরম চাইম*, *স্পষ্ট অ্যালার্ম*, অথবা *নীরব* (+ টেস্ট বাটন)। ট্রেতে থাকলেও সাউন্ড ও Windows নোটিফিকেশন বাজবে।
 - **পরবর্তী একাদশী ও আসন্ন উৎসবের কার্ড** (পারণাসহ) ও সরাসরি **তারিখ পিকার**।
 - **অটো GPS লোকেশন ডিটেকশন (`⚙`):** নিজের অবস্থান অনুযায়ী সূর্যোদয়, সূর্যাস্ত, ব্রহ্ম মুহূর্ত ও যোগ সমন্বয় (+ ৪টি প্রিসেট অঞ্চল: ঢাকা, চট্টগ্রাম, ব্রাহ্মণবাড়িয়া, টাঙ্গাইল)।
 - **পিকচার-ইন-পিকচার (PiP):** Windows নেটিভ **Floating Mini** (সবসময় উপরে), Document PiP, Video PiP ও In-Page Mini।
