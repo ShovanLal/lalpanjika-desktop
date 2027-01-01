@@ -15,6 +15,8 @@ window.PanjikaApp = (function () {
   const HALF_TL_MS = 24 * 3600 * 1000;
   let lastTlAnchorKey = '';
   let lastStateKey = null;
+  let lastRashifalKey = '';
+  const expandedRashis = new Set();
 
   function getTimelineBounds() {
     const liveRef = E.getLiveRefMs();
@@ -44,7 +46,71 @@ window.PanjikaApp = (function () {
     document.getElementById('sub-context-info').classList.toggle('hidden', m === '12h');
     document.getElementById('btn-sub-settings').classList.toggle('hidden', m !== 'brahma' && m !== '24h');
 
+    // Sync mobile bottom nav tab highlight if dial mode changes directly
+    const curMob = document.body.dataset.mobileTab || 'clock';
+    if (curMob !== 'schedule') {
+      const targetMob = m === 'tithi' ? 'tithi' : m === 'brahma' ? 'brahma' : 'clock';
+      document.body.dataset.mobileTab = targetMob;
+      document.querySelectorAll('.mob-nav-btn[data-mob-tab]').forEach(b => {
+        b.classList.toggle('active', b.dataset.mobTab === targetMob);
+      });
+    }
+
     tick();
+  }
+
+  function setMobileTab(tab) {
+    const allowed = ['clock', 'tithi', 'brahma', 'schedule'];
+    const t = allowed.includes(tab) ? tab : 'clock';
+    document.body.dataset.mobileTab = t;
+    document.querySelectorAll('.mob-nav-btn[data-mob-tab]').forEach(b => {
+      b.classList.toggle('active', b.dataset.mobTab === t);
+    });
+    if (t === 'tithi' && state.dialMode !== 'tithi') {
+      setDialMode('tithi');
+    } else if (t === 'brahma' && state.dialMode !== 'brahma') {
+      setDialMode('brahma');
+    } else if (t === 'clock' && (state.dialMode === 'tithi' || state.dialMode === 'brahma')) {
+      setDialMode('12h');
+    } else if (t === 'schedule') {
+      renderDayChips(true);
+      renderBreakdown(state.scrubMode ? state.scrubMs : E.getLiveRefMs());
+      renderTimeline();
+    }
+    if (window.matchMedia && window.matchMedia('(max-width: 768px)').matches) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  function applyMobileI18n() {
+    const bn = state.lang === 'bn';
+    const labels = bn
+      ? { clock: 'ঘড়ি', tithi: 'তিথি', brahma: 'ব্রহ্ম', schedule: 'সময়সূচি', alarms: 'অ্যালার্ম' }
+      : { clock: 'Clock', tithi: 'Tithi', brahma: 'Brahma', schedule: 'Schedule', alarms: 'Alarms' };
+    document.querySelectorAll('[data-mob-i18n]').forEach(el => {
+      const k = el.dataset.mobI18n;
+      if (labels[k]) el.textContent = labels[k];
+    });
+    const instLbl = document.getElementById('install-lbl');
+    if (instLbl) instLbl.textContent = bn ? 'ইনস্টল' : 'Install';
+    const mibT = document.getElementById('mib-title');
+    if (mibT) mibT.textContent = bn ? 'ফোনে অ্যাপ হিসেবে ইনস্টল করুন' : 'Install Lalpanjika App';
+    const mibS = document.getElementById('mib-sub');
+    if (mibS) mibS.textContent = bn ? 'অফলাইন ব্যবহার, দ্রুত ওপেন ও নোটিফিকেশন' : 'Offline ready, quick launch & notifications';
+    const mibBtn = document.querySelector('#mobile-install-banner .pwa-install-btn');
+    if (mibBtn) mibBtn.textContent = bn ? 'ইনস্টল' : 'Install';
+    const wdlT = document.getElementById('web-dl-title');
+    if (wdlT) wdlT.textContent = bn ? 'লালপঞ্জিকা নেটিভ অ্যাপ' : 'Lalpanjika Native Apps';
+    const wdlS = document.getElementById('web-dl-sub');
+    if (wdlS) wdlS.textContent = bn ? 'সম্পূর্ণ অফলাইন ও বন্ধ অবস্থায়ও অ্যালার্মের জন্য' : '100% offline & closed-app exact alarms';
+  }
+
+  function syncAlarmDots() {
+    const active = F ? F.hasAnyReminderEnabled() : false;
+    const dot = document.getElementById('rem-dot');
+    if (dot) dot.classList.toggle('hidden', !active);
+    const mobDot = document.getElementById('mob-rem-dot');
+    if (mobDot) mobDot.classList.toggle('hidden', !active);
   }
 
   function renderSubContext(activeMs) {
@@ -115,6 +181,12 @@ window.PanjikaApp = (function () {
         </span>`;
     } else {
       nextStrip.innerHTML = '';
+    }
+
+    // TITHI-B: 7-Day Continuous Tithi Ribbon + Aligned 24H Clock Strip
+    const ribSvg = document.getElementById('tithi-ribbon-svg');
+    if (ribSvg && D.renderTithiRibbon) {
+      D.renderTithiRibbon(ribSvg, activeMs);
     }
 
     // Next Ekadashi card
@@ -208,6 +280,25 @@ window.PanjikaApp = (function () {
         </div>`;
     }
     document.getElementById('bm-schedule-table').innerHTML = rowsHtml;
+
+    // BRAHMA-C: Morning Routine Strip
+    const rWrap = document.getElementById('brahma-routine-wrap');
+    if (rWrap) {
+      const wakeMs = bm.startMs - 15 * 60000;
+      const items = [
+        { t: E.fmt12(wakeMs).replace(':00 ', ' '), n: bn ? 'ঘুম থেকে ওঠা' : 'Wake up', a: activeMs >= wakeMs && activeMs < bm.startMs },
+        { t: `${E.fmt12(bm.startMs).replace(/ [AP]M$/, '')}–${E.fmt12(bm.endMs).replace(/ [AP]M$/, '')}`, n: bn ? 'ব্রহ্ম: ধ্যান/পড়া' : 'Brahma: Focus', a: bm.active },
+        { t: `${E.fmt12(s.pratahStartMs).replace(/ [AP]M$/, '')}–${E.fmt12(s.sunriseMs).replace(/ [AP]M$/, '')}`, n: bn ? 'প্রাতঃসন্ধ্যা' : 'Pratah Sandhya', a: activeMs >= s.pratahStartMs && activeMs < s.sunriseMs },
+        { t: `${E.fmt12(s.abhijitStartMs).replace(/ [AP]M$/, '')}–${E.fmt12(s.abhijitEndMs).replace(/ [AP]M$/, '')}`, n: bn ? 'অভিজিৎ মুহূর্ত' : 'Abhijit Muhurta', a: activeMs >= s.abhijitStartMs && activeMs < s.abhijitEndMs }
+      ];
+      rWrap.innerHTML = items.map(x => `<div class="bm-r-chip ${x.a ? 'now' : ''}"><div class="bm-r-time">${x.t}</div><div class="bm-r-name">${x.a ? '● ' : ''}${x.n}</div></div>`).join('');
+    }
+
+    // BRAHMA-B: 15-Muhurta Night Breakdown + Fixed 96–48m Compare SVG
+    const bm15Svg = document.getElementById('brahma-15-svg');
+    if (bm15Svg && D.renderBrahmaBreakdownSvg) {
+      D.renderBrahmaBreakdownSvg(bm15Svg, activeMs);
+    }
   }
 
   function renderHeroTithiBox(activeMs) {
@@ -263,6 +354,213 @@ window.PanjikaApp = (function () {
     const festPill = document.getElementById('hm-fest');
     if (festPill) festPill.onclick = () => { setDialMode('tithi'); };
     document.getElementById('hm-open-tab').onclick = () => setDialMode('tithi');
+  }
+
+  function escapeHtml(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function renderHeroRashifalBox(force = false) {
+    const box = document.getElementById('hero-rashifal-box');
+    if (!box) return;
+    const data = E.getRashifalData ? E.getRashifalData() : window.RASHIFAL_DATA;
+    const validIds = data && Array.isArray(data.signs) ? new Set(data.signs.map(s => s.id)) : new Set();
+    const selected = (Array.isArray(state.selectedRashis) ? state.selectedRashis : []).filter(id => validIds.has(id));
+    if (!data || !selected.length) {
+      box.classList.add('hidden');
+      box.innerHTML = '';
+      lastRashifalKey = '';
+      return;
+    }
+
+    const period = ['daily', 'weekly', 'monthly'].includes(state.rashifalPeriod) ? state.rashifalPeriod : 'daily';
+    const key = `${state.lang}|${period}|${selected.join(',')}|${Array.from(expandedRashis).sort().join(',')}`;
+    if (!force && key === lastRashifalKey) return;
+    lastRashifalKey = key;
+
+    const bn = state.lang === 'bn';
+    const periodTitle = period === 'weekly'
+      ? (bn ? 'সাপ্তাহিক রাশিফল' : 'Weekly Rashifal')
+      : period === 'monthly'
+        ? (bn ? 'মাসিক রাশিফল' : 'Monthly Rashifal')
+        : (bn ? 'আজকের রাশিফল' : 'Daily Rashifal');
+    const subDate = period === 'weekly'
+      ? ((data.meta && data.meta.weeklyTitle) || '')
+      : period === 'monthly'
+        ? ((data.meta && data.meta.monthlyTitle) || '')
+        : ((data.meta && (data.meta.dateLabel || data.meta.dateIso)) || '');
+
+    const signMap = {};
+    data.signs.forEach(s => { signMap[s.id] = s; });
+
+    const cardsHtml = selected.map(id => {
+      const s = signMap[id];
+      let headline = '';
+      let text = '';
+      if (period === 'daily') {
+        const entry = (data.daily && data.daily[id]) || {};
+        headline = entry.headline || '';
+        text = entry.prediction || '';
+      } else if (period === 'weekly') {
+        text = (data.weekly && data.weekly[id]) || '';
+      } else {
+        text = (data.monthly && data.monthly[id]) || '';
+      }
+      const isLong = text.length > 260;
+      const isExp = expandedRashis.has(id) || !isLong;
+      const shownText = isExp ? text : (text.slice(0, 240).trim() + '…');
+      const dispName = bn ? `${s.nameBn} রাশি` : `${s.nameEn} (${s.nameBn})`;
+      return `
+        <div class="rf-item">
+          <div class="rf-item-top">
+            <div class="rf-item-name">
+              <span class="rf-symbol" aria-hidden="true">${s.symbol}\uFE0E</span>
+              <strong>${escapeHtml(dispName)}</strong>
+            </div>
+            ${headline ? `<span class="rf-headline-pill">${escapeHtml(headline)}</span>` : `<span class="rf-date-tiny">${escapeHtml(bn ? s.rangeBn : s.rangeEn)}</span>`}
+          </div>
+          <div class="rf-item-body">${escapeHtml(shownText)}</div>
+          ${isLong ? `<button type="button" class="rf-more-btn" data-rf-toggle="${s.id}">${isExp ? (bn ? 'সংক্ষেপে ▲' : 'Show less ▲') : (bn ? 'আরও পড়ুন ▼' : 'Read more ▼')}</button>` : ''}
+        </div>`;
+    }).join('');
+
+    box.classList.remove('hidden');
+    box.innerHTML = `
+      <div class="rf-box-hdr">
+        <div style="min-width:0;">
+          <div class="rf-box-title">✦ ${periodTitle}</div>
+          ${subDate ? `<div class="rf-box-sub">${escapeHtml(subDate)}</div>` : ''}
+        </div>
+        <div class="rf-box-controls">
+          <div class="rf-mini-tabs" role="tablist">
+            <button type="button" class="rf-mini-tab ${period === 'daily' ? 'active' : ''}" data-rf-p="daily">${bn ? 'দৈনিক' : 'Day'}</button>
+            <button type="button" class="rf-mini-tab ${period === 'weekly' ? 'active' : ''}" data-rf-p="weekly">${bn ? 'সাপ্তাহিক' : 'Week'}</button>
+            <button type="button" class="rf-mini-tab ${period === 'monthly' ? 'active' : ''}" data-rf-p="monthly">${bn ? 'মাসিক' : 'Month'}</button>
+          </div>
+          <button type="button" class="rf-edit-btn" id="btn-rf-edit" title="${bn ? 'রাশি পরিবর্তন করুন' : 'Change zodiac signs'}">⚙ ${bn ? 'পরিবর্তন' : 'Edit'}</button>
+        </div>
+      </div>
+      <div class="rf-items-list">${cardsHtml}</div>
+      <div class="rf-box-ftr">
+        <span>${bn ? 'সূত্র:' : 'Source:'} ${escapeHtml((data.meta && data.meta.sourceName) || 'banglapanjika.com')}</span>
+        <span>${bn ? `নির্বাচিত: ${E.locNum(selected.length)}টি` : `Selected: ${selected.length}`}</span>
+      </div>`;
+
+    box.querySelectorAll('[data-rf-p]').forEach(btn => {
+      btn.onclick = () => {
+        state.rashifalPeriod = btn.dataset.rfP;
+        E.persist();
+        renderHeroRashifalBox(true);
+      };
+    });
+    box.querySelectorAll('[data-rf-toggle]').forEach(btn => {
+      btn.onclick = () => {
+        const sid = btn.dataset.rfToggle;
+        if (expandedRashis.has(sid)) expandedRashis.delete(sid);
+        else expandedRashis.add(sid);
+        renderHeroRashifalBox(true);
+      };
+    });
+    const editBtn = document.getElementById('btn-rf-edit');
+    if (editBtn) editBtn.onclick = () => openSettings('rashifal');
+  }
+
+  function renderSettingsRashifal() {
+    const data = E.getRashifalData ? E.getRashifalData() : window.RASHIFAL_DATA;
+    const sec = document.getElementById('settings-rashifal-section');
+    if (!sec) return;
+    if (!data || !Array.isArray(data.signs)) {
+      sec.classList.add('hidden');
+      return;
+    }
+    sec.classList.remove('hidden');
+
+    const bn = state.lang === 'bn';
+    const selected = new Set(Array.isArray(state.selectedRashis) ? state.selectedRashis : []);
+    const period = ['daily', 'weekly', 'monthly'].includes(state.rashifalPeriod) ? state.rashifalPeriod : 'daily';
+
+    const hEl = document.getElementById('rf-set-heading');
+    if (hEl) hEl.textContent = bn ? 'আমার রাশিফল নির্বাচন করুন' : 'Select My Rashifal (Zodiac)';
+    const sEl = document.getElementById('rf-set-sub');
+    if (sEl) sEl.textContent = bn
+      ? '১টি, ২টি বা একাধিক রাশি বেছে নিন — সেভ করলেই মেইন স্ক্রিনে শুধু সেগুলোই দেখাবে'
+      : 'Pick 1, 2, or multiple signs — only selected ones will appear on the main screen';
+    const cEl = document.getElementById('rf-set-count');
+    if (cEl) cEl.textContent = bn ? `${E.locNum(selected.size)}টি নির্বাচিত` : `${selected.size} selected`;
+    const allBtn = document.getElementById('btn-rf-select-all');
+    if (allBtn) {
+      allBtn.textContent = bn ? 'সব' : 'All';
+      allBtn.onclick = () => {
+        state.selectedRashis = data.signs.map(s => s.id);
+        E.persist();
+        renderSettingsRashifal();
+        renderHeroRashifalBox(true);
+      };
+    }
+    const clrBtn = document.getElementById('btn-rf-clear-all');
+    if (clrBtn) {
+      clrBtn.textContent = bn ? 'মুছুন' : 'Clear';
+      clrBtn.onclick = () => {
+        state.selectedRashis = [];
+        E.persist();
+        renderSettingsRashifal();
+        renderHeroRashifalBox(true);
+      };
+    }
+
+    const pLbl = document.getElementById('rf-period-lbl');
+    if (pLbl) pLbl.textContent = bn ? 'ধরন:' : 'Period:';
+    const pNames = bn
+      ? { daily: 'দৈনিক', weekly: 'সাপ্তাহিক', monthly: 'মাসিক' }
+      : { daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly' };
+    document.querySelectorAll('#rf-set-period-row [data-rf-period]').forEach(btn => {
+      const p = btn.dataset.rfPeriod;
+      btn.textContent = pNames[p];
+      btn.classList.toggle('active', p === period);
+      btn.onclick = () => {
+        state.rashifalPeriod = p;
+        E.persist();
+        renderSettingsRashifal();
+        renderHeroRashifalBox(true);
+      };
+    });
+
+    const grid = document.getElementById('settings-rashi-grid');
+    grid.innerHTML = '';
+    data.signs.forEach(s => {
+      const isOn = selected.has(s.id);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `rashi-card ${isOn ? 'active' : ''}`;
+      b.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+      b.innerHTML = `
+        <div class="rashi-card-top">
+          <span><span class="rf-symbol">${s.symbol}\uFE0E</span> ${bn ? s.nameBn : s.nameEn}</span>
+          <span class="rashi-chk">${isOn ? '✓' : ''}</span>
+        </div>
+        <div class="rashi-card-sub">${bn ? s.rangeBn : s.rangeEn}</div>`;
+      b.onclick = () => {
+        const curList = Array.isArray(state.selectedRashis) ? [...state.selectedRashis] : [];
+        const idx = curList.indexOf(s.id);
+        if (idx >= 0) curList.splice(idx, 1);
+        else curList.push(s.id);
+        // Keep canonical zodiac order
+        const order = data.signs.map(x => x.id);
+        curList.sort((a, z) => order.indexOf(a) - order.indexOf(z));
+        state.selectedRashis = curList;
+        E.persist();
+        renderSettingsRashifal();
+        renderHeroRashifalBox(true);
+      };
+      grid.appendChild(b);
+    });
+
+    const srcEl = document.getElementById('rf-set-source');
+    if (srcEl && data.meta) {
+      srcEl.textContent = bn
+        ? `রাশিফল সূত্র: ${data.meta.sourceName} (${data.meta.dateLabel || data.meta.dateIso})। নোট: ponjika.com, bangladatetoday.com ও drik.ponjika.com-এ ভবিষ্যদ্বাণী রাশিফল নেই।`
+        : `Rashifal source: banglapanjika.com (${data.meta.dateIso}). Note: ponjika.com, bangladatetoday.com & drik.ponjika.com do not publish daily horoscope predictions.`;
+    }
   }
 
   function getMonthLabel(ym) {
@@ -499,6 +797,26 @@ window.PanjikaApp = (function () {
     }
     renderSubContext(activeMs);
 
+    // BONUS-4: 24H Sun & Moon Sky-Elevation Sine Wave
+    const waveSvg = document.getElementById('sky-wave-svg');
+    if (waveSvg && D.renderSkyWaveSvg) {
+      const wt = document.getElementById('wave-title');
+      const ws = document.getElementById('wave-sub');
+      const ls = document.getElementById('wave-leg-sun');
+      const lm = document.getElementById('wave-leg-moon');
+      const lb = document.getElementById('wave-leg-bm');
+      const la = document.getElementById('wave-leg-ab');
+      if (wt) wt.textContent = bn ? '২৪ ঘণ্টার সূর্য ও চন্দ্র উচ্চতা তরঙ্গ' : '24H Sun & Moon Sky-Elevation Curve';
+      if (ws) ws.textContent = bn
+        ? 'দিগন্তের উপরে সূর্য (হলুদ) ও চাঁদ (নীল) • নিচে একই স্কেলে শুভ/অশুভ যোগ, ব্রহ্ম ও অভিজিৎ মুহূর্ত'
+        : 'Sun (amber) & Moon (blue) paths relative to horizon • Aligned with Yogas, Brahma & Abhijit';
+      if (ls) ls.textContent = bn ? 'সূর্য পথ' : 'Sun path';
+      if (lm) lm.textContent = bn ? 'চন্দ্র পথ' : 'Moon path';
+      if (lb) lb.textContent = bn ? 'ব্রহ্ম' : 'Brahma';
+      if (la) la.textContent = bn ? 'অভিজিৎ' : 'Abhijit';
+      D.renderSkyWaveSvg(waveSvg, activeMs);
+    }
+
     const col = cur ? (cur.status === 'neutral' ? '#64748b' : E.COLORS[cur.status]) : '#64748b';
     const cd = cur ? E.fmtCountdown(cur.end - activeMs) : '--:--:--';
     document.getElementById('dial-date').textContent = E.fmtDateShort(activeMs);
@@ -506,7 +824,7 @@ window.PanjikaApp = (function () {
     const dSt = document.getElementById('dial-status');
     dSt.textContent = E.segTitle(cur);
     dSt.setAttribute('fill', col);
-    document.getElementById('dial-cd').textContent = cur ? `${bn ? 'বাকি' : 'Left'} ${cd}` : '';
+    document.getElementById('dial-cd').textContent = cur ? `${bn ? 'বাকি' : 'Left'} ${cd} → ${E.fmt12(cur.end).replace(/ [AP]M$/, '')}` : '';
 
     // Hero card
     const pill = document.getElementById('hero-pill');
@@ -533,6 +851,9 @@ window.PanjikaApp = (function () {
 
     // Compact Tithi / Next Tithi / Amavasya / Purnima box on Hero Card
     renderHeroTithiBox(activeMs);
+
+    // Selected Rashifal Card on Main Interface (cached by selection/period/lang)
+    renderHeroRashifalBox(false);
 
     const nextGood = segs.find(s => s.status === 'amritayoga' && !s.isClash && s.start > activeMs);
     document.getElementById('next-time').textContent = nextGood
@@ -564,8 +885,7 @@ window.PanjikaApp = (function () {
     // Reminder check (only in live mode)
     if (F) {
       F.checkReminders(activeMs, state.scrubMode);
-      const dot = document.getElementById('rem-dot');
-      if (dot) dot.classList.toggle('hidden', !F.hasAnyReminderEnabled());
+      syncAlarmDots();
     }
 
     // Keep Electron system tray tooltip synced cleanly every 10s
@@ -663,6 +983,9 @@ window.PanjikaApp = (function () {
 
     document.getElementById('chk-adjust-yogas').checked = state.adjustYogas;
 
+    // Multi-select Rashifal Picker inside Settings
+    renderSettingsRashifal();
+
     // Show Desktop version / update button only inside Electron
     const deskBox = document.getElementById('desktop-info-box');
     if (deskBox && window.electronAPI && typeof window.electronAPI.getAppVersion === 'function') {
@@ -702,7 +1025,9 @@ window.PanjikaApp = (function () {
       permText.textContent = bn ? '⚠ ফোনের Settings থেকে Notification অনুমতি চালু করুন' : '⚠ Enable Notification permission in phone Settings';
       permBtn.classList.remove('hidden');
     } else if (perm === 'granted') {
-      permText.textContent = bn ? '✓ ব্রাউজার নোটিফিকেশন চালু আছে' : '✓ Browser notifications enabled';
+      permText.textContent = (window.PanjikaWebPWA && window.PanjikaWebPWA.isMobileViewport())
+        ? (bn ? '✓ ফোনে নোটিফিকেশন ও ভাইব্রেশন চালু আছে (অ্যাপ খোলা/ব্যাকগ্রাউন্ডে বাজবে)' : '✓ Mobile notifications & vibration enabled (active while open/backgrounded)')
+        : (bn ? '✓ ব্রাউজার নোটিফিকেশন চালু আছে (সাউন্ড + পপআপ)' : '✓ Browser notifications enabled (sound + popup)');
       permBtn.classList.add('hidden');
     } else if (perm === 'denied') {
       permText.textContent = bn ? '⚠ ব্রাউজারে নোটিফিকেশন ব্লক — শুধু সাউন্ড ও টোস্ট দেখাবে' : '⚠ Notifications blocked — using sound & toast';
@@ -774,8 +1099,7 @@ window.PanjikaApp = (function () {
     });
 
     const syncRuleVisual = (key) => {
-      const dot = document.getElementById('rem-dot');
-      if (dot) dot.classList.toggle('hidden', !F.hasAnyReminderEnabled());
+      syncAlarmDots();
       renderRemindersModal();
     };
 
@@ -825,15 +1149,13 @@ window.PanjikaApp = (function () {
         row.querySelector('input').onchange = (e) => {
           al.enabled = e.target.checked;
           E.persist();
-          const dot = document.getElementById('rem-dot');
-          if (dot) dot.classList.toggle('hidden', !F.hasAnyReminderEnabled());
+          syncAlarmDots();
           renderRemindersModal();
         };
         row.querySelector('button').onclick = () => {
           state.customAlarms.splice(idx, 1);
           E.persist();
-          const dot = document.getElementById('rem-dot');
-          if (dot) dot.classList.toggle('hidden', !F.hasAnyReminderEnabled());
+          syncAlarmDots();
           renderRemindersModal();
         };
         caList.appendChild(row);
@@ -849,9 +1171,13 @@ window.PanjikaApp = (function () {
     }
   }
 
-  function openSettings() {
+  function openSettings(focusSection = '') {
     renderSettingsModal();
     document.getElementById('settings-modal').classList.remove('hidden');
+    if (focusSection === 'rashifal') {
+      const sec = document.getElementById('settings-rashifal-section');
+      if (sec) setTimeout(() => sec.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+    }
   }
 
   // MANUAL EDITOR MODAL
@@ -930,14 +1256,18 @@ window.PanjikaApp = (function () {
 
     document.getElementById('btn-theme').onclick = () => {
       state.theme = state.theme === 'dark' ? 'light' : 'dark'; E.persist();
-      document.documentElement.setAttribute('data-theme', state.theme); E.applyStaticI18n(); tick();
+      document.documentElement.setAttribute('data-theme', state.theme);
+      E.applyStaticI18n();
+      if (window.PanjikaWebPWA) window.PanjikaWebPWA.syncThemeColorMeta();
+      tick();
     };
     document.getElementById('btn-lang').onclick = () => {
       state.lang = state.lang === 'bn' ? 'en' : 'bn'; E.persist();
       E.applyStaticI18n();
+      applyMobileI18n();
       const remLbl = document.getElementById('rem-lbl');
       if (remLbl) remLbl.textContent = state.lang === 'bn' ? 'অ্যালার্ম' : 'Alarms';
-      renderMonthSelect(); renderDayChips(false); renderBreakdown(state.scrubMode ? state.scrubMs : E.getLiveRefMs()); renderTimeline(); tick();
+      renderMonthSelect(); renderDayChips(false); renderBreakdown(state.scrubMode ? state.scrubMs : E.getLiveRefMs()); renderTimeline(); renderHeroRashifalBox(true); tick();
     };
     // Chime button persist state
     document.getElementById('btn-chime').onclick = () => {
@@ -959,6 +1289,7 @@ window.PanjikaApp = (function () {
       if (!f) return;
       F.importBackupFile(f, () => {
         renderSettingsModal();
+        renderHeroRashifalBox(true);
         renderBreakdown(state.scrubMode ? state.scrubMs : E.getLiveRefMs());
         renderTimeline();
         tick();
@@ -995,6 +1326,13 @@ window.PanjikaApp = (function () {
       state.adjustYogas = e.target.checked; E.persist();
       E.refreshData(); renderBreakdown(state.scrubMode ? state.scrubMs : E.getLiveRefMs()); renderTimeline(); tick();
     };
+
+    // Mobile Bottom Nav bindings (<= 768px)
+    document.querySelectorAll('.mob-nav-btn[data-mob-tab]').forEach(btn => {
+      btn.onclick = () => setMobileTab(btn.dataset.mobTab);
+    });
+    const mobAlarmsBtn = document.getElementById('mob-btn-alarms');
+    if (mobAlarmsBtn) mobAlarmsBtn.onclick = openRemindersModal;
 
     // Alarms & Reminders Modal
     document.getElementById('btn-reminders').onclick = openRemindersModal;
@@ -1130,6 +1468,8 @@ window.PanjikaApp = (function () {
     });
 
     setDialMode(state.dialMode);
+    applyMobileI18n();
+    syncAlarmDots();
     renderDayChips(true);
     renderBreakdown(liveRef);
     renderTimeline();
@@ -1139,5 +1479,5 @@ window.PanjikaApp = (function () {
 
   window.addEventListener('load', init);
 
-  return { setDialMode, openSettings, jumpToTime };
+  return { setDialMode, setMobileTab, openSettings, jumpToTime };
 })();

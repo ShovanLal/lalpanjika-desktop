@@ -122,9 +122,14 @@ window.PanjikaFeatures = (function () {
     return Notification.permission;
   }
 
+  function isWebPWA() {
+    return Boolean(window.PanjikaWebPWA && window.PanjikaWebPWA.isWebApp());
+  }
+
   async function requestNotificationPermission() {
     if (isElectron()) return 'granted';
     if (isNativeMobile()) return await window.PanjikaMobile.requestPermissions();
+    if (isWebPWA()) return await window.PanjikaWebPWA.requestPermission();
     if (!('Notification' in window)) return 'unsupported';
     try {
       return await Notification.requestPermission();
@@ -145,6 +150,13 @@ window.PanjikaFeatures = (function () {
     } else if (isNativeMobile()) {
       // On Android APK, real background exact alarms are pre-scheduled natively
       // by PanjikaMobile. Only show toast + tone when app is open here.
+    } else if (isWebPWA()) {
+      // On Web/Mobile browsers, use ServiceWorkerRegistration.showNotification()
+      // so Android Chrome fires rich system notifications with vibration!
+      window.PanjikaWebPWA.showNotification(title, body, {
+        tag: opts.tag || `lalpanjika-${Date.now()}`,
+        silent: isSilent
+      });
     } else if ('Notification' in window && Notification.permission === 'granted') {
       try {
         const n = new Notification(title, {
@@ -328,7 +340,9 @@ window.PanjikaFeatures = (function () {
     const title = bn ? 'লালপঞ্জিকা অ্যালার্ম টেস্ট' : 'Lalpanjika Alarm Test';
     const body = isNativeMobile()
       ? (bn ? 'অ্যান্ড্রয়েড ব্যাকগ্রাউন্ড অ্যালার্ম সক্রিয়! অ্যাপ বন্ধ থাকলেও বাজবে।' : 'Android background alarms active — rings even when app is closed!')
-      : (bn ? 'সাউন্ড ও নোটিফিকেশন সঠিকভাবে কাজ করছে! ট্রেতে থাকলেও অ্যালার্ম বাজবে।' : 'Sound & notifications are working — including from System Tray!');
+      : isElectron()
+        ? (bn ? 'সাউন্ড ও নোটিফিকেশন সঠিকভাবে কাজ করছে! ট্রেতে থাকলেও অ্যালার্ম বাজবে।' : 'Sound & notifications are working — including from System Tray!')
+        : (bn ? 'ওয়েব/ফোন নোটিফিকেশন ও সাউন্ড সঠিকভাবে কাজ করছে!' : 'Web/mobile notification & alarm sound are working!');
     const tone = window.APP_STATE.alarmSound === 'mute' ? 'bell' : window.APP_STATE.alarmSound;
     if (isNativeMobile()) {
       window.PanjikaMobile.sendNativeTestNotification(title, body, tone);
@@ -931,6 +945,12 @@ window.PanjikaFeatures = (function () {
         }
         if (Array.isArray(data.customAlarms)) {
           window.APP_STATE.customAlarms = data.customAlarms;
+        }
+        if (Array.isArray(data.selectedRashis)) {
+          window.APP_STATE.selectedRashis = data.selectedRashis;
+        }
+        if (['daily', 'weekly', 'monthly'].includes(data.rashifalPeriod)) {
+          window.APP_STATE.rashifalPeriod = data.rashifalPeriod;
         }
         if (data.customLocation && typeof data.customLocation.lat === 'number') {
           window.APP_STATE.customLocation = data.customLocation;

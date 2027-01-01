@@ -18,7 +18,9 @@
     "release:check": "electron-builder --win nsis --publish never",
     "android:prepare": "node scripts/prepare-www.js",
     "android:sounds": "node scripts/generate-alarm-sounds.js",
-    "android:sync": "node scripts/prepare-www.js && node scripts/generate-alarm-sounds.js && npx cap sync android"
+    "android:sync": "node scripts/prepare-www.js && node scripts/generate-alarm-sounds.js && npx cap sync android",
+    "web:icons": "node scripts/generate-pwa-icons.js",
+    "web:build": "node scripts/prepare-web.js"
   },
   "dependencies": {
     "@capacitor/android": "^8.7.2",

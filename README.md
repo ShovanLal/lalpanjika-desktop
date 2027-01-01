@@ -5,10 +5,13 @@
 <h1 align="center">লালপঞ্জিকা (Lalpanjika) — ২০২৭ পূর্ণবর্ষ</h1>
 
 <p align="center">
-  সম্পূর্ণ অফলাইন ও ওপেন-সোর্স বাংলা সূর্যসিদ্ধান্ত পঞ্জিকা ভিজ্যুয়াল ক্রনোগ্রাফ — এখন <strong>Windows ডেস্কটপ (.exe)</strong> ও <strong>Android ফোন (.apk)</strong> উভয়ের জন্য!
+  সম্পূর্ণ অফলাইন ও ওপেন-সোর্স বাংলা সূর্যসিদ্ধান্ত পঞ্জিকা ভিজ্যুয়াল ক্রনোগ্রাফ — এখন <strong>ওয়েব অ্যাপ (PWA)</strong>, <strong>Windows ডেস্কটপ (.exe)</strong> ও <strong>Android ফোন (.apk)</strong> সবকিছুর জন্য!
 </p>
 
 <p align="center">
+  <a href="https://lalpanjika.netlify.app">
+    <img src="https://img.shields.io/badge/Open_Web_App-lalpanjika.netlify.app-D6242C?style=for-the-badge&logo=netlify&logoColor=white" alt="Open Web App" />
+  </a>
   <a href="https://github.com/ShovanLal/lalpanjika-desktop/releases/latest/download/Lalpanjika-Setup-1.1.0.exe">
     <img src="https://img.shields.io/badge/Download_Windows-v1.1.0_(.exe)-0ea5e9?style=for-the-badge&logo=windows&logoColor=white" alt="Download Windows Installer" />
   </a>
@@ -26,6 +29,7 @@
 
 | প্ল্যাটফর্ম | ফাইল | ডাউনলোড লিংক | ইন্টারনেট প্রয়োজন? |
 | :--- | :--- | :--- | :---: |
+| **ওয়েব অ্যাপ (PWA)** | ফোন ও পিসি রেসপন্সিভ ওয়েব | **[lalpanjika.netlify.app খুলুন](https://lalpanjika.netlify.app)** | প্রথম লোডের পর অফলাইন |
 | **Android ফোন** | `Lalpanjika-Android-v1.1.0.apk` (~5 MB) | **[সরাসরি APK ডাউনলোড করুন](https://github.com/ShovanLal/lalpanjika-desktop/releases/latest/download/Lalpanjika-Android-v1.1.0.apk)** | না (১০০% অফলাইন) |
 | **Windows পিসি** | `Lalpanjika-Setup-1.1.0.exe` (~80 MB) | **[সরাসরি EXE ডাউনলোড করুন](https://github.com/ShovanLal/lalpanjika-desktop/releases/latest/download/Lalpanjika-Setup-1.1.0.exe)** | না (১০০% অফলাইন) |
 | **যেকোনো ব্রাউজার** | `index.html` (সোর্স ফাইল) | ইনস্টল ছাড়াই Chrome/Edge/Brave-এ খুলুন | না (১০০% অফলাইন) |

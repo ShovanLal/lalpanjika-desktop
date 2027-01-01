@@ -3,13 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0d12" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="লালপঞ্জিকা" />
+  <meta name="description" content="সম্পূর্ণ অফলাইন বাংলা সূর্যসিদ্ধান্ত পঞ্জিকা ক্রনোগ্রাফ — লাইভ যোগ, তিথি, চন্দ্রকলা, ব্রহ্ম মুহূর্ত ও অ্যালার্ম।" />
   <title>লালপঞ্জিকা (Lalpanjika) • Full Year 2027</title>
+  <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="lalpanjika-icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
   <link rel="icon" type="image/x-icon" href="lalpanjika.ico" />
-  <link rel="apple-touch-icon" href="lalpanjika-icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
-<body>
+<body data-mobile-tab="clock">
   <div id="toasts"></div>
   <canvas id="pip-canvas" width="600" height="740" class="hidden"></canvas>
   <video id="pip-video" muted playsinline autoplay class="hidden"></video>
@@ -51,11 +59,29 @@
         <button id="btn-reminders" class="btn" title="অ্যালার্ম ও রিমাইন্ডার" aria-label="Alarms" style="position:relative;">
           <span>⏰</span><span id="rem-lbl">অ্যালার্ম</span><span id="rem-dot" class="dot-badge hidden"></span>
         </button>
+        <button id="btn-install-pwa" class="btn pwa-install-btn hidden" title="অ্যাপ হিসেবে ইনস্টল করুন" aria-label="Install App">
+          <span>📲</span><span id="install-lbl">ইনস্টল</span>
+        </button>
         <button id="btn-settings" class="btn btn-icon" title="সেটিংস / লোকেশন" aria-label="Settings">⚙</button>
         <button id="btn-lang" class="btn mono">EN</button>
         <button id="btn-theme" class="btn"><span id="theme-icon">☀️</span><span id="theme-lbl" data-i18n="lightTheme">পেপার</span></button>
       </div>
     </header>
+
+    <!-- MOBILE PWA INSTALL BANNER -->
+    <div id="mobile-install-banner" class="install-banner hidden">
+      <div class="install-banner-left">
+        <img src="icons/icon-192.png" alt="লালপঞ্জিকা" width="32" height="32" style="border-radius:8px;flex-shrink:0;" />
+        <div>
+          <div id="mib-title" style="font-size:12px;font-weight:700;">ফোনে অ্যাপ হিসেবে ইনস্টল করুন</div>
+          <div id="mib-sub" style="font-size:10.5px;color:var(--text-muted);">অফলাইন ব্যবহার, দ্রুত ওপেন ও নোটিফিকেশন</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button type="button" class="btn btn-primary btn-sm pwa-install-btn">ইনস্টল</button>
+        <button type="button" id="btn-dismiss-install" class="btn btn-sm" aria-label="Dismiss" style="padding:5px 7px;">✕</button>
+      </div>
+    </div>
 
     <!-- PREVIEW BANNER -->
     <div id="preview-banner" class="banner hidden">
@@ -124,18 +150,18 @@
               </pattern>
             </defs>
             <circle cx="210" cy="210" r="199" fill="var(--dial-face)" stroke="var(--border-strong)" stroke-width="1.5"/>
-            <circle cx="210" cy="210" r="168" fill="none" stroke="var(--dial-track)" stroke-width="24"/>
-            <circle id="opp-bg" cx="210" cy="210" r="142" fill="none" stroke="var(--dial-track)" stroke-width="9"/>
+            <circle id="main-track-bg" cx="210" cy="210" r="154" fill="none" stroke="var(--dial-track)" stroke-width="24"/>
+            <circle id="opp-bg" cx="210" cy="210" r="128" fill="none" stroke="var(--dial-track)" stroke-width="8"/>
             <g id="layer-main-arcs"></g>
             <g id="layer-opp-arcs"></g>
             <g id="layer-ticks"></g>
             <g id="layer-sun-markers"></g>
-            <circle cx="210" cy="210" r="118" fill="var(--panel)" stroke="var(--border)" stroke-width="1"/>
-            <circle id="center-ring" cx="210" cy="210" r="112" fill="none" stroke="var(--border)" stroke-width="2" opacity="0.8"/>
-            <text id="dial-date" x="210" y="156" text-anchor="middle" font-size="11" fill="var(--text-muted)" class="mono">--</text>
-            <text id="dial-time" x="210" y="254" text-anchor="middle" font-size="22" font-weight="700" fill="var(--text)" class="mono">--:--:--</text>
-            <text id="dial-status" x="210" y="274" text-anchor="middle" font-size="10.5" font-weight="700">--</text>
-            <text id="dial-cd" x="210" y="291" text-anchor="middle" font-size="10" fill="var(--text-muted)" class="mono">--</text>
+            <circle id="center-disc" cx="210" cy="210" r="106" fill="var(--panel)" stroke="var(--border)" stroke-width="1"/>
+            <circle id="center-ring" cx="210" cy="210" r="101" fill="none" stroke="var(--border)" stroke-width="2" opacity="0.85"/>
+            <text id="dial-date" x="210" y="160" text-anchor="middle" font-size="10.5" fill="var(--text-muted)" class="mono">--</text>
+            <text id="dial-time" x="210" y="250" text-anchor="middle" font-size="20" font-weight="700" fill="var(--text)" class="mono">--:--:--</text>
+            <text id="dial-status" x="210" y="269" text-anchor="middle" font-size="10.5" font-weight="700">--</text>
+            <text id="dial-cd" x="210" y="285" text-anchor="middle" font-size="9.5" fill="var(--text-muted)" class="mono">--</text>
             <g id="layer-hands"></g>
           </svg>
         </div>
@@ -145,9 +171,9 @@
           <svg id="tithi-svg" viewBox="0 0 420 420"></svg>
         </div>
 
-        <!-- VIEW 4: BRAHMA MUHURTA VISUAL DAWN DIAL -->
-        <div id="view-brahma" class="watch-wrap hidden">
-          <svg id="brahma-svg" viewBox="0 0 420 420"></svg>
+        <!-- VIEW 4: BRAHMA MUHURTA FOCUS GAUGE (BRAHMA-C) -->
+        <div id="view-brahma" class="watch-wrap brahma-wrap hidden">
+          <svg id="brahma-svg" viewBox="0 0 420 282"></svg>
         </div>
 
         <!-- FOOTER FOR WATCH MODE -->
@@ -163,17 +189,24 @@
           </div>
         </div>
 
-        <!-- FOOTER FOR TITHI / LUNAR MODE -->
+        <!-- FOOTER FOR TITHI / LUNAR MODE (TITHI-B Ribbon + Lunar Cards) -->
         <div id="footer-tithi" class="view-footer hidden">
-          <div class="lunar-strip" id="lunar-cards-strip"></div>
+          <div class="viz-subcard" id="tithi-ribbon-wrap">
+            <svg id="tithi-ribbon-svg" viewBox="0 0 420 190" style="width:100%;height:auto;display:block;"></svg>
+          </div>
+          <div class="lunar-strip" id="lunar-cards-strip" style="margin-top:8px;"></div>
           <div id="ekadashi-card-wrap" style="margin-top:8px;"></div>
           <div id="tithi-next-strip" style="margin-top:8px;padding:8px 11px;border-radius:10px;background:var(--panel-elev);border:1px solid var(--border);font-size:11.5px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"></div>
           <div id="upcoming-fest-wrap" style="margin-top:8px;"></div>
         </div>
 
-        <!-- FOOTER FOR BRAHMA MUHURTA MODE -->
+        <!-- FOOTER FOR BRAHMA MUHURTA MODE (BRAHMA-C Routine + BRAHMA-B 15-Muhurta) -->
         <div id="footer-brahma" class="view-footer hidden">
-          <div class="bm-stats" id="bm-stats-grid"></div>
+          <div id="brahma-routine-wrap" class="bm-routine-row"></div>
+          <div class="viz-subcard" id="brahma-15-wrap" style="margin-top:8px;">
+            <svg id="brahma-15-svg" viewBox="0 0 420 218" style="width:100%;height:auto;display:block;"></svg>
+          </div>
+          <div class="bm-stats" id="bm-stats-grid" style="margin-top:8px;"></div>
           <div class="bm-table" id="bm-schedule-table"></div>
         </div>
       </section>
@@ -199,6 +232,9 @@
 
           <!-- NEW COMPACT SIDE CARD FOR TITHI, NEXT TITHI, AMAVASYA & PURNIMA -->
           <div class="hero-tithi-box" id="hero-tithi-box"></div>
+
+          <!-- SELECTED RASHIFAL CARD (Shown only when user picks 1+ signs in Settings) -->
+          <div class="hero-rashifal-box hidden" id="hero-rashifal-box"></div>
 
           <div class="next-card">
             <div>
@@ -252,6 +288,25 @@
       </div>
     </div>
 
+    <!-- BONUS-4: 24H SUN & MOON SKY-ELEVATION SINE WAVE -->
+    <section id="wave-panel" class="panel wave-panel">
+      <div class="wave-head">
+        <div>
+          <h2 id="wave-title" style="font-size:14px;font-weight:700;">২৪ ঘণ্টার সূর্য ও চন্দ্র উচ্চতা তরঙ্গ</h2>
+          <p id="wave-sub" style="font-size:11px;color:var(--text-dim);">দিগন্তের উপরে সূর্য (হলুদ) ও চাঁদ (নীল) • নিচে একই স্কেলে শুভ/অশুভ যোগ, ব্রহ্ম ও অভিজিৎ মুহূর্ত</p>
+        </div>
+        <div class="wave-leg">
+          <span class="leg-item"><i class="swatch" style="background:#FBBF24;border-radius:99px;"></i><span id="wave-leg-sun">সূর্য পথ</span></span>
+          <span class="leg-item"><i class="swatch" style="background:#93C5FD;border-radius:99px;"></i><span id="wave-leg-moon">চন্দ্র পথ</span></span>
+          <span class="leg-item"><i class="swatch" style="background:#A78BFA;"></i><span id="wave-leg-bm">ব্রহ্ম</span></span>
+          <span class="leg-item"><i class="swatch" style="background:#10B981;"></i><span id="wave-leg-ab">অভিজিৎ</span></span>
+        </div>
+      </div>
+      <div class="wave-scroll-wrap">
+        <svg id="sky-wave-svg" viewBox="0 0 960 226" style="width:100%;min-width:640px;height:auto;display:block;"></svg>
+      </div>
+    </section>
+
     <!-- CONTINUOUS TIMELINE SCRUBBER -->
     <section class="panel tl-panel">
       <div class="tl-head">
@@ -281,6 +336,30 @@
       </div>
     </section>
   </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR (Phones <= 768px only; hidden on PC desktop) -->
+  <nav id="mobile-bottom-nav" class="mobile-bottom-nav" aria-label="Mobile Navigation">
+    <button type="button" class="mob-nav-btn active" data-mob-tab="clock" aria-label="Clock">
+      <span class="mob-nav-ico">◷</span>
+      <span class="mob-nav-lbl" data-mob-i18n="clock">ঘড়ি</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-mob-tab="tithi" aria-label="Tithi">
+      <span class="mob-nav-ico">☽</span>
+      <span class="mob-nav-lbl" data-mob-i18n="tithi">তিথি</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-mob-tab="brahma" aria-label="Brahma">
+      <span class="mob-nav-ico">✦</span>
+      <span class="mob-nav-lbl" data-mob-i18n="brahma">ব্রহ্ম</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-mob-tab="schedule" aria-label="Schedule">
+      <span class="mob-nav-ico">☰</span>
+      <span class="mob-nav-lbl" data-mob-i18n="schedule">সময়সূচি</span>
+    </button>
+    <button type="button" class="mob-nav-btn" id="mob-btn-alarms" aria-label="Alarms">
+      <span class="mob-nav-ico" style="position:relative;">⏰<span id="mob-rem-dot" class="mob-dot-badge hidden"></span></span>
+      <span class="mob-nav-lbl" data-mob-i18n="alarms">অ্যালার্ম</span>
+    </button>
+  </nav>
 
   <!-- TOOLTIP -->
   <div id="tooltip">
@@ -337,9 +416,46 @@
           <input id="chk-adjust-yogas" type="checkbox" style="width:17px;height:17px;accent-color:var(--amrita);" />
         </label>
 
+        <!-- RASHIFAL MULTI-SELECT PICKER -->
+        <div id="settings-rashifal-section" class="rf-settings-section">
+          <div class="rf-settings-hdr">
+            <div>
+              <div id="rf-set-heading" style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.04em;">আমার রাশিফল নির্বাচন করুন</div>
+              <div id="rf-set-sub" style="font-size:10.5px;color:var(--text-dim);margin-top:2px;">১টি, ২টি বা একাধিক রাশি বেছে নিন — মেইন স্ক্রিনে শুধু সেগুলোই দেখা যাবে</div>
+            </div>
+            <div class="rf-settings-actions">
+              <span id="rf-set-count" class="rf-count-pill">০টি নির্বাচিত</span>
+              <button type="button" id="btn-rf-select-all" class="btn btn-sm" style="padding:4px 8px;font-size:10.5px;">সব</button>
+              <button type="button" id="btn-rf-clear-all" class="btn btn-sm" style="padding:4px 8px;font-size:10.5px;">মুছুন</button>
+            </div>
+          </div>
+
+          <div class="rf-period-row" id="rf-set-period-row">
+            <span id="rf-period-lbl" style="font-size:10.5px;color:var(--text-muted);font-weight:600;">ধরন:</span>
+            <button type="button" class="rf-period-pill" data-rf-period="daily">দৈনিক</button>
+            <button type="button" class="rf-period-pill" data-rf-period="weekly">সাপ্তাহিক</button>
+            <button type="button" class="rf-period-pill" data-rf-period="monthly">মাসিক</button>
+          </div>
+
+          <div class="rashi-picker-grid" id="settings-rashi-grid"></div>
+
+          <div id="rf-set-source" style="font-size:10px;color:var(--text-dim);line-height:1.45;"></div>
+        </div>
+
         <div style="font-size:11px;color:var(--text-dim);background:var(--panel-elev);border:1px solid var(--border);border-radius:10px;padding:10px 12px;line-height:1.5;">
           <strong style="color:var(--text);" data-i18n="srcInfoTitle">তথ্য সূত্র:</strong>
           <span data-i18n="srcInfoBody">২৯ ডিসে – ৫ জানু: মুদ্রিত পঞ্জিকা (পৃ. ৪৭৯–৪৮৫)। ১ জানু – ৩১ ডিসে ২০২৭: ponjika.com (সূর্যসিদ্ধান্ত) ও bangladatetoday.com (দৃক্ পঞ্চাঙ্গ ও ব্রহ্ম মুহূর্ত)।</span>
+        </div>
+
+        <div id="web-downloads-box" class="hidden" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:var(--panel-elev);border:1px solid var(--border);border-radius:10px;font-size:11.5px;flex-wrap:wrap;">
+          <div>
+            <strong style="color:var(--text);" id="web-dl-title">লালপঞ্জিকা নেটিভ অ্যাপ</strong>
+            <div style="font-size:10.5px;color:var(--text-dim);" id="web-dl-sub">সম্পূর্ণ অফলাইন ও বন্ধ অবস্থায়ও অ্যালার্মের জন্য</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <a class="btn btn-sm" style="text-decoration:none;" href="https://github.com/ShovanLal/lalpanjika-desktop/releases/latest/download/Lalpanjika-Android-v1.1.0.apk" target="_blank" rel="noopener">Android APK</a>
+            <a class="btn btn-sm" style="text-decoration:none;" href="https://github.com/ShovanLal/lalpanjika-desktop/releases/latest/download/Lalpanjika-Setup-1.1.0.exe" target="_blank" rel="noopener">Windows EXE</a>
+          </div>
         </div>
 
         <div id="desktop-info-box" class="hidden" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:var(--panel-elev);border:1px solid var(--border);border-radius:10px;font-size:11.5px;flex-wrap:wrap;">
@@ -416,9 +532,11 @@
   <script src="js/data-locations.js"></script>
   <script src="js/data-printed.js"></script>
   <script src="js/data-extended.js"></script>
+  <script src="js/data-rashifal.js"></script>
   <script src="js/solar.js"></script>
   <script src="js/engine.js"></script>
   <script src="js/mobile-bridge.js"></script>
+  <script src="js/web-pwa.js"></script>
   <script src="js/features.js"></script>
   <script src="js/dial.js"></script>
   <script src="js/pip.js"></script>
