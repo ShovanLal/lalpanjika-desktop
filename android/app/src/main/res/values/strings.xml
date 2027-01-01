@@ -16,4 +16,7 @@
 
     <string name="widget_compact_label">লালপঞ্জিকা • কমপ্যাক্ট ঘড়ি (2×2)</string>
     <string name="widget_compact_desc">হোম স্ক্রিনের জন্য ছোট 12H ক্রনোগ্রাফ ঘড়ি ও চলমান স্ট্যাটাস</string>
+
+    <string name="widget_gantt_label">লালপঞ্জিকা • অ্যানালগ + জুম রুলার (4×4)</string>
+    <string name="widget_gantt_desc">12H-A ঘড়ি, −২ঘ/+৪ঘ জুমড টাইম রুলার (Gantt), ২৪ঘ বার, তিথি ও সূর্যাস্ত/সূর্যোদয়</string>
 </resources>

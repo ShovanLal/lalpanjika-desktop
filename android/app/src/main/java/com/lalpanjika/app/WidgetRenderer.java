@@ -229,13 +229,15 @@ public class WidgetRenderer {
         updateProvider(context, mgr, WidgetRibbonProvider.class, st, 1);
         updateProvider(context, mgr, WidgetCalendarProvider.class, st, 2);
         updateProvider(context, mgr, WidgetCompactProvider.class, st, 3);
+        updateProvider(context, mgr, WidgetGanttProvider.class, st, 4);
 
         // Schedule next refresh ONLY if at least one widget is placed on home screen
         boolean anyActive =
                 mgr.getAppWidgetIds(new ComponentName(context, LalpanjikaWidgetProvider.class)).length > 0 ||
                 mgr.getAppWidgetIds(new ComponentName(context, WidgetRibbonProvider.class)).length > 0 ||
                 mgr.getAppWidgetIds(new ComponentName(context, WidgetCalendarProvider.class)).length > 0 ||
-                mgr.getAppWidgetIds(new ComponentName(context, WidgetCompactProvider.class)).length > 0;
+                mgr.getAppWidgetIds(new ComponentName(context, WidgetCompactProvider.class)).length > 0 ||
+                mgr.getAppWidgetIds(new ComponentName(context, WidgetGanttProvider.class)).length > 0;
 
         if (anyActive) {
             long now = System.currentTimeMillis();
@@ -254,6 +256,7 @@ public class WidgetRenderer {
             if (kind == 1) rv = WidgetRibbonProvider.buildViews(ctx, st);
             else if (kind == 2) rv = WidgetCalendarProvider.buildViews(ctx, st);
             else if (kind == 3) rv = WidgetCompactProvider.buildViews(ctx, st);
+            else if (kind == 4) rv = WidgetGanttProvider.buildViews(ctx, st);
             else rv = LalpanjikaWidgetProvider.buildViews(ctx, st);
             mgr.updateAppWidget(id, rv);
         }
@@ -369,22 +372,56 @@ public class WidgetRenderer {
         arcP.setStrokeWidth(strokeW);
         arcP.setStrokeCap(Paint.Cap.BUTT);
 
+        int dividerCol = st.dark ? Color.parseColor("#F8FAFC") : Color.parseColor("#0F172A");
         for (Seg sg : st.segs) {
             if ("neutral".equals(sg.st)) continue;
             if (sg.e <= s0 || sg.s >= e0) continue;
             long a = Math.max(s0, sg.s);
             long b = Math.min(e0, sg.e);
-            float startDeg = ((float) (a - s0) / (float) (e0 - s0)) * 360f - 90f;
-            float sweepDeg = ((float) (b - a) / (float) (e0 - s0)) * 360f;
-            if (sweepDeg < 0.8f) continue;
+            float rawStart = ((float) (a - s0) / (float) (e0 - s0)) * 360f;
+            float rawSweep = ((float) (b - a) / (float) (e0 - s0)) * 360f;
+            if (rawSweep < 0.9f) continue;
+            float gap = Math.min(1.3f, rawSweep * 0.14f);
+            float startDeg = rawStart + gap - 90f;
+            float sweepDeg = Math.max(0.6f, rawSweep - 2f * gap);
+            boolean isPast = (b <= st.nowMs);
+            boolean isActive = (st.nowMs >= a && st.nowMs < b);
+
+            arcP.setStrokeWidth(isActive ? strokeW + 2.6f * scale : strokeW);
             if (sg.clash) {
                 arcP.setShader(makeClashShader(sg.color));
             } else {
                 arcP.setShader(null);
                 arcP.setColor(sg.color);
             }
+            arcP.setAlpha(isPast ? 78 : (isActive ? 255 : 225));
             c.drawArc(oval, startDeg, sweepDeg, false, arcP);
+
+            // 12H-A crisp radial divider at segment start
+            if (a > s0 + 30000L) {
+                float[] d1 = polar(cx, cy, R - strokeW / 2f - 1.5f * scale, rawStart);
+                float[] d2 = polar(cx, cy, R + strokeW / 2f + 1.8f * scale, rawStart);
+                p.setStyle(Paint.Style.STROKE);
+                p.setColor(dividerCol);
+                p.setStrokeWidth((isActive ? 1.8f : 1.0f) * scale);
+                p.setAlpha(isPast ? 80 : 190);
+                c.drawLine(d1[0], d1[1], d2[0], d2[1], p);
+            }
+
+            // Active outer bracket arc
+            if (isActive) {
+                float brR = R + strokeW / 2f + 4.2f * scale;
+                RectF brOval = new RectF(cx - brR, cy - brR, cx + brR, cy + brR);
+                Paint bp = new Paint(Paint.ANTI_ALIAS_FLAG);
+                bp.setStyle(Paint.Style.STROKE);
+                bp.setStrokeWidth(2.1f * scale);
+                bp.setStrokeCap(Paint.Cap.ROUND);
+                bp.setColor(sg.color);
+                c.drawArc(brOval, startDeg, sweepDeg, false, bp);
+            }
         }
+        arcP.setAlpha(255);
+        p.setAlpha(255);
 
         // Sunrise / Sunset marker dots on outer edge
         if (st.sunriseMs >= s0 && st.sunriseMs < e0) {
@@ -546,6 +583,199 @@ public class WidgetRenderer {
         p.setStrokeWidth(Math.max(3f, heightPx * 0.22f));
         p.setStrokeCap(Paint.Cap.ROUND);
         c.drawLine(nx, 1f, nx, heightPx - 1f, p);
+        return bmp;
+    }
+
+    /** 12H-C (4x4 Widget): Zoomed 6-Hour Gantt Time Ruler (-2h | NOW | +4h) */
+    public static Bitmap renderZoomGanttRuler(State st, int widthPx, int heightPx) {
+        Bitmap bmp = Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(bmp);
+        float s = widthPx / 820f;
+
+        long winStart = st.nowMs - 2L * 3600L * 1000L;
+        long winEnd = st.nowMs + 4L * 3600L * 1000L;
+        float span = (float) (winEnd - winStart);
+
+        float padX = 14f * s;
+        float w = widthPx - 2f * padX;
+        float barTop = heightPx * 0.28f;
+        float barBot = heightPx * 0.72f;
+        float barH = barBot - barTop;
+
+        int trackCol = st.dark ? Color.parseColor("#1B2435") : Color.parseColor("#E2E8F0");
+        int brdCol = st.dark ? Color.parseColor("#2B374D") : Color.parseColor("#CBD5E1");
+        int fg = st.dark ? Color.parseColor("#F3F4F6") : Color.parseColor("#0F172A");
+        int mut = st.dark ? Color.parseColor("#94A3B8") : Color.parseColor("#475569");
+        int dim = st.dark ? Color.parseColor("#64748B") : Color.parseColor("#64748B");
+
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        // Track background
+        RectF trackRect = new RectF(padX, barTop, padX + w, barBot);
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(trackCol);
+        c.drawRoundRect(trackRect, 14f * s, 14f * s, p);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(1.8f * s);
+        p.setColor(brdCol);
+        c.drawRoundRect(trackRect, 14f * s, 14f * s, p);
+
+        Paint tp = new Paint(Paint.ANTI_ALIAS_FLAG);
+        tp.setTextAlign(Paint.Align.CENTER);
+        tp.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+
+        Paint mp = new Paint(Paint.ANTI_ALIAS_FLAG);
+        mp.setTextAlign(Paint.Align.CENTER);
+        mp.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.BOLD));
+
+        // Segments inside the 6-hour zoom window
+        for (Seg sg : st.segs) {
+            if (sg.e <= winStart || sg.s >= winEnd) continue;
+            long a = Math.max(winStart, sg.s);
+            long b = Math.min(winEnd, sg.e);
+            float x1 = padX + ((float) (a - winStart) / span) * w;
+            float x2 = padX + ((float) (b - winStart) / span) * w;
+            float segW = x2 - x1;
+            if (segW < 3f * s) continue;
+
+            boolean isPast = (b <= st.nowMs);
+            boolean isNeutral = "neutral".equals(sg.st);
+            p.setStyle(Paint.Style.FILL);
+            if (sg.clash) {
+                p.setShader(makeClashShader(sg.color));
+            } else {
+                p.setShader(null);
+                p.setColor(isNeutral ? (st.dark ? Color.parseColor("#334155") : Color.parseColor("#CBD5E1")) : sg.color);
+            }
+            p.setAlpha(isPast ? 95 : (isNeutral ? 130 : 242));
+            c.drawRoundRect(new RectF(x1 + 2f * s, barTop + 3f * s, Math.max(x1 + 4f * s, x2 - 2f * s), barBot - 3f * s), 9f * s, 9f * s, p);
+            p.setShader(null);
+            p.setAlpha(255);
+
+            // Label & range inside wide enough blocks
+            if (segW > 95f * s) {
+                String nm = sg.shortTitle;
+                if (nm.length() > 9) nm = nm.substring(0, 9);
+                tp.setTextSize(17.5f * s);
+                tp.setColor(isNeutral && !st.dark ? Color.parseColor("#0F172A") : Color.WHITE);
+                c.drawText(nm, (x1 + x2) / 2f, barTop + barH * 0.44f, tp);
+
+                mp.setTextSize(13.5f * s);
+                mp.setColor(isNeutral && !st.dark ? Color.parseColor("#334155") : Color.argb(230, 255, 255, 255));
+                c.drawText(fmtShort(sg.s, st.bn) + "–" + fmtShort(sg.e, st.bn), (x1 + x2) / 2f, barTop + barH * 0.77f, mp);
+            }
+
+            // Boundary dashed divider + start-time pin label underneath
+            if (sg.s > winStart + 5L * 60L * 1000L && sg.s < winEnd - 5L * 60L * 1000L) {
+                p.setStyle(Paint.Style.STROKE);
+                p.setColor(fg);
+                p.setAlpha(155);
+                p.setStrokeWidth(1.6f * s);
+                c.drawLine(x1, barTop - 8f * s, x1, barBot + 10f * s, p);
+                p.setAlpha(255);
+                mp.setTextSize(15f * s);
+                mp.setColor(mut);
+                c.drawText(fmtShort(sg.s, st.bn), Math.max(padX + 26f * s, Math.min(padX + w - 26f * s, x1)), barBot + 31f * s, mp);
+            }
+        }
+
+        // Hourly ticks along top
+        long firstHr = ((winStart / 3600000L) + 1L) * 3600000L;
+        for (long t = firstHr; t <= winEnd; t += 3600000L) {
+            float tx = padX + ((float) (t - winStart) / span) * w;
+            if (tx < padX + 20f * s || tx > padX + w - 20f * s) continue;
+            p.setStyle(Paint.Style.STROKE);
+            p.setColor(dim);
+            p.setStrokeWidth(1.4f * s);
+            c.drawLine(tx, barTop - 8f * s, tx, barTop - 1f * s, p);
+            Calendar hc = Calendar.getInstance(TimeZone.getTimeZone("GMT+06:00"));
+            hc.setTimeInMillis(t);
+            int h24 = hc.get(Calendar.HOUR_OF_DAY);
+            int h12 = h24 % 12 == 0 ? 12 : h24 % 12;
+            String lbl = (st.bn ? toBnDigits(String.valueOf(h12)) : String.valueOf(h12)) + (h24 >= 12 ? "P" : "A");
+            mp.setTextSize(14.5f * s);
+            mp.setColor(dim);
+            c.drawText(lbl, tx, barTop - 14f * s, mp);
+        }
+
+        // Vertical NOW playhead + pill badge
+        float nx = padX + ((float) (st.nowMs - winStart) / span) * w;
+        p.setStyle(Paint.Style.STROKE);
+        p.setColor(st.dark ? Color.WHITE : Color.parseColor("#0F172A"));
+        p.setStrokeWidth(4.5f * s);
+        c.drawLine(nx, barTop - 14f * s, nx, barBot + 12f * s, p);
+
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(st.accent);
+        RectF pill = new RectF(nx - 34f * s, barTop - 38f * s, nx + 34f * s, barTop - 11f * s);
+        c.drawRoundRect(pill, 9f * s, 9f * s, p);
+        tp.setTextSize(15f * s);
+        tp.setColor(Color.WHITE);
+        c.drawText(st.bn ? "এখন" : "NOW", nx, barTop - 19f * s, tp);
+
+        return bmp;
+    }
+
+    /** 12H-C (4x4 Widget): Full 24H Day Context Mini-Bar with 6H Zoom Frame */
+    public static Bitmap render24hContextBar(State st, int widthPx, int heightPx) {
+        Bitmap bmp = Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(bmp);
+        float s = widthPx / 820f;
+        float padX = 14f * s;
+        float w = widthPx - 2f * padX;
+        float barTop = 6f * s;
+        float barBot = heightPx * 0.56f;
+
+        Calendar cal = Calendar.getInstance(TimeZone.getTimeZone("GMT+06:00"));
+        cal.setTimeInMillis(st.nowMs);
+        cal.set(Calendar.HOUR_OF_DAY, 0);
+        cal.set(Calendar.MINUTE, 0);
+        cal.set(Calendar.SECOND, 0);
+        cal.set(Calendar.MILLISECOND, 0);
+        long d0 = cal.getTimeInMillis();
+        long d1 = d0 + 86400000L;
+
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(st.dark ? Color.parseColor("#1B2435") : Color.parseColor("#E2E8F0"));
+        c.drawRoundRect(new RectF(padX, barTop, padX + w, barBot), 8f * s, 8f * s, p);
+
+        for (Seg sg : st.segs) {
+            if (sg.e <= d0 || sg.s >= d1) continue;
+            long a = Math.max(d0, sg.s);
+            long b = Math.min(d1, sg.e);
+            float x1 = padX + ((float) (a - d0) / 86400000f) * w;
+            float x2 = padX + ((float) (b - d0) / 86400000f) * w;
+            if (sg.clash) p.setShader(makeClashShader(sg.color));
+            else {
+                p.setShader(null);
+                boolean isN = "neutral".equals(sg.st);
+                p.setColor(isN ? (st.dark ? Color.parseColor("#334155") : Color.parseColor("#CBD5E1")) : sg.color);
+                p.setAlpha(isN ? 110 : 225);
+            }
+            c.drawRect(x1, barTop + 2f * s, Math.max(x1 + 2f * s, x2), barBot - 2f * s, p);
+        }
+        p.setShader(null);
+        p.setAlpha(255);
+
+        // Zoom bracket [-2h, +4h]
+        float zx1 = padX + Math.max(0f, ((float) (st.nowMs - 2L * 3600000L - d0) / 86400000f)) * w;
+        float zx2 = padX + Math.min(1f, ((float) (st.nowMs + 4L * 3600000L - d0) / 86400000f)) * w;
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(3f * s);
+        p.setColor(st.dark ? Color.WHITE : Color.parseColor("#0F172A"));
+        c.drawRoundRect(new RectF(zx1, barTop - 2f * s, Math.max(zx1 + 12f * s, zx2), barBot + 2f * s), 6f * s, 6f * s, p);
+
+        // Axis labels
+        Paint mp = new Paint(Paint.ANTI_ALIAS_FLAG);
+        mp.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.BOLD));
+        mp.setTextSize(14f * s);
+        mp.setColor(st.dark ? Color.parseColor("#64748B") : Color.parseColor("#64748B"));
+        String[] lbs = {"12AM", "6AM", "12PM", "6PM", "12AM"};
+        for (int i = 0; i < 5; i++) {
+            float lx = padX + (i / 4f) * w;
+            mp.setTextAlign(i == 0 ? Paint.Align.LEFT : (i == 4 ? Paint.Align.RIGHT : Paint.Align.CENTER));
+            c.drawText(lbs[i], lx, heightPx - 4f * s, mp);
+        }
         return bmp;
     }
 

@@ -1,0 +1,2362 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>লালপঞ্জিকা — ৪টি ঘড়ির নতুন ভিজুয়ালাইজেশন ড্রাফট ও আইডিয়া</title>
+  <style>
+    :root {
+      --bg: #070a10;
+      --surface: #0d121b;
+      --card: #121722;
+      --card-elev: #182030;
+      --border: #253044;
+      --border-strong: #374763;
+      --text: #f3f4f6;
+      --muted: #9ca8bd;
+      --dim: #66758f;
+      --dial-face: #0d111a;
+      --dial-track: #1b2435;
+      --amrita: #10B981;
+      --mahendra: #14B8A6;
+      --kulik: #F59E0B;
+      --barbela: #F97316;
+      --kalbela: #EF4444;
+      --kalratri: #BE123C;
+      --neutral: #334155;
+      --tithi: #FBBF24;
+      --krishna: #818CF8;
+      --brahma: #A78BFA;
+      --dawn: #FB923C;
+      --sky-blue: #38BDF8;
+      --shadow: 0 20px 44px -18px rgba(0, 0, 0, 0.85);
+      --radius: 18px;
+      --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Noto Sans Bengali", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --card: #ffffff;
+      --card-elev: #f1f5f9;
+      --border: #cbd5e1;
+      --border-strong: #94a3b8;
+      --text: #0f172a;
+      --muted: #475569;
+      --dim: #64748b;
+      --dial-face: #f8fafc;
+      --dial-track: #e2e8f0;
+      --neutral: #CBD5E1;
+      --tithi: #B45309;
+      --krishna: #4338CA;
+      --brahma: #6D28D9;
+      --dawn: #C2410C;
+      --sky-blue: #0284C7;
+      --shadow: 0 14px 32px -16px rgba(15, 23, 42, 0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      color: var(--text);
+      background:
+        radial-gradient(900px 420px at 10% -6%, rgba(16,185,129,0.12), transparent 60%),
+        radial-gradient(800px 420px at 90% -4%, rgba(167,139,250,0.12), transparent 55%),
+        var(--bg);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding-bottom: 110px;
+      overflow-x: hidden;
+    }
+
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    /* Sticky Top Control Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(11, 15, 24, 0.90);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+    }
+    html[data-theme="light"] .topbar {
+      background: rgba(255, 255, 255, 0.92);
+    }
+    .topbar-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-dot {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fb7185, #be123c 65%, #4c0519);
+      box-shadow: 0 0 0 2px rgba(251,113,133,0.3);
+      display: grid; place-items: center; font-size: 16px; color: #fff; flex-shrink: 0;
+    }
+    .brand h1 { font-size: 16.5px; font-weight: 800; letter-spacing: -0.01em; }
+    .brand p { font-size: 11px; color: var(--muted); }
+
+    .controls-grp { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 11px; border-radius: 99px;
+      font-size: 11.5px; font-weight: 700; font-family: inherit;
+      background: var(--card-elev); border: 1px solid var(--border);
+      color: var(--text); cursor: pointer; transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { border-color: var(--amrita); transform: translateY(-1px); }
+    .btn.active { background: var(--amrita); border-color: var(--amrita); color: #fff; }
+    .btn-purple.active { background: var(--brahma); border-color: var(--brahma); color: #0f172a; }
+    .btn-amber.active { background: #F59E0B; border-color: #F59E0B; color: #0f172a; }
+
+    /* Scrubber row */
+    .scrubber-row {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .scrubber-wrap {
+      display: flex; align-items: center; gap: 10px; flex: 1; min-width: 240px;
+      background: var(--card-elev); border: 1px solid var(--border);
+      border-radius: 12px; padding: 5px 12px;
+    }
+    .scrubber-wrap input[type="range"] {
+      flex: 1; accent-color: var(--amrita); cursor: pointer; height: 5px;
+    }
+    .clock-readout {
+      font-family: var(--mono); font-size: 13.5px; font-weight: 800;
+      min-width: 98px; text-align: center; color: var(--text);
+    }
+    .status-pill {
+      font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 99px;
+      white-space: nowrap;
+    }
+    .presets { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .preset-btn {
+      font-size: 10.5px; padding: 3px 8px; border-radius: 8px;
+      border: 1px solid var(--border); background: transparent;
+      color: var(--muted); cursor: pointer; font-family: inherit; font-weight: 600;
+      transition: all 0.14s;
+    }
+    .preset-btn:hover { color: var(--text); border-color: var(--border-strong); background: var(--card-elev); }
+
+    /* Section Tabs */
+    .nav-tabs {
+      max-width: 1380px; margin: 16px auto 0; padding: 0 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .tab-group {
+      display: inline-flex; gap: 4px; padding: 4px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; flex-wrap: wrap;
+    }
+    .tab-btn {
+      border: none; background: transparent; color: var(--muted);
+      padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700;
+      cursor: pointer; font-family: inherit; transition: all 0.15s;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { background: var(--card-elev); color: var(--text); box-shadow: inset 0 0 0 1px var(--border-strong); }
+
+    .legend {
+      display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 11px; color: var(--muted);
+    }
+    .leg-item { display: inline-flex; align-items: center; gap: 5px; }
+    .swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+    .sw-clash {
+      background: repeating-linear-gradient(45deg, #EF4444, #EF4444 3px, #10B981 3px, #10B981 5px);
+    }
+    .sw-kr {
+      background: repeating-linear-gradient(-45deg, #BE123C, #BE123C 3px, #881337 3px, #881337 5px);
+    }
+
+    /* Main Container */
+    .main {
+      max-width: 1380px; margin: 14px auto 0; padding: 0 18px;
+      display: flex; flex-direction: column; gap: 28px;
+    }
+
+    .sec-head {
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .sec-title { display: flex; flex-direction: column; gap: 3px; }
+    .sec-title h2 { font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .sec-badge {
+      font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px;
+      background: var(--card-elev); border: 1px solid var(--border); color: var(--muted);
+    }
+    .sec-title p { font-size: 12.5px; color: var(--muted); max-width: 780px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+    @media (max-width: 560px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      position: relative;
+    }
+    .card.picked {
+      border-color: var(--amrita);
+      box-shadow: 0 0 0 1px var(--amrita), var(--shadow);
+    }
+    .card.wide { grid-column: 1 / -1; }
+    .card-top {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+    }
+    .opt-tag {
+      display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: 0.04em;
+      padding: 2px 8px; border-radius: 99px; margin-bottom: 5px;
+      text-transform: uppercase;
+    }
+    .tag-old { background: rgba(239,68,68,0.14); color: #fb7185; border: 1px solid rgba(239,68,68,0.35); }
+    .tag-rec { background: rgba(16,185,129,0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.45); }
+    .tag-alt { background: rgba(56,189,248,0.15); color: #38bdf8; border: 1px solid rgba(56,189,248,0.38); }
+    .tag-pur { background: rgba(167,139,250,0.16); color: #c4b5fd; border: 1px solid rgba(167,139,250,0.42); }
+    .tag-amb { background: rgba(251,191,36,0.15); color: #fbbf24; border: 1px solid rgba(251,191,36,0.38); }
+    html[data-theme="light"] .tag-rec { color: #047857; }
+    html[data-theme="light"] .tag-alt { color: #0369a1; }
+    html[data-theme="light"] .tag-pur { color: #6d28d9; }
+    html[data-theme="light"] .tag-amb { color: #b45309; }
+    html[data-theme="light"] .tag-old { color: #be123c; }
+
+    .card h3 { font-size: 15px; font-weight: 800; line-height: 1.3; }
+    .card-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    .pick-btn {
+      flex-shrink: 0; font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--card-elev); color: var(--muted);
+      cursor: pointer; font-family: inherit; transition: all 0.15s;
+    }
+    .pick-btn:hover { color: var(--text); border-color: var(--amrita); }
+    .card.picked .pick-btn { background: var(--amrita); border-color: var(--amrita); color: #fff; }
+
+    .viz-box {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 300px;
+    }
+    .viz-box svg { width: 100%; height: auto; display: block; user-select: none; }
+    .viz-box.compact { min-height: 180px; }
+
+    /* Now -> Next Ribbon */
+    .flow-ribbon {
+      width: 100%; display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: stretch;
+      margin-top: 8px;
+    }
+    @media (max-width: 520px) {
+      .flow-ribbon { grid-template-columns: 1fr; }
+      .flow-arrow { transform: rotate(90deg); justify-self: center; }
+    }
+    .flow-pill {
+      background: var(--card-elev); border: 1px solid var(--border);
+      border-radius: 10px; padding: 7px 10px; font-size: 11px;
+    }
+    .flow-pill-lbl { font-size: 9.5px; color: var(--dim); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+    .flow-pill-name { font-size: 12.5px; font-weight: 800; display: flex; align-items: center; gap: 5px; margin-top: 1px; }
+    .flow-pill-time { font-family: var(--mono); font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+    .flow-arrow { display: grid; place-items: center; color: var(--dim); font-size: 16px; font-weight: 800; }
+
+    /* Prose / Pros footer */
+    .card-note {
+      background: var(--card-elev); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 11px; font-size: 11.5px; color: var(--muted);
+      line-height: 1.5;
+    }
+    .card-note strong { color: var(--text); }
+
+    /* Tithi 30-matrix */
+    .paksha-grid-wrap { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+    .paksha-label { font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; }
+    .tithi-grid {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px;
+    }
+    .t-cell {
+      border: 1px solid var(--border); border-radius: 9px; padding: 6px 4px;
+      background: var(--card-elev); text-align: center; position: relative; overflow: hidden;
+      font-size: 10px; transition: transform 0.12s;
+    }
+    .t-cell.past { opacity: 0.42; }
+    .t-cell.special { border-color: rgba(20,184,166,0.55); }
+    .t-cell.purnima { border-color: rgba(251,191,36,0.8); background: rgba(251,191,36,0.12); }
+    .t-cell.amavasya { border-color: rgba(129,140,248,0.85); background: rgba(129,140,248,0.14); }
+    .t-cell.active {
+      border-width: 2px; border-color: var(--tithi);
+      box-shadow: 0 0 12px rgba(251,191,36,0.28);
+      opacity: 1 !important;
+    }
+    .t-cell.next { border-color: var(--sky-blue); border-style: dashed; }
+    .t-cell-bar {
+      position: absolute; left: 0; bottom: 0; height: 3px; background: var(--tithi);
+    }
+    .t-num { font-family: var(--mono); font-size: 9px; color: var(--dim); }
+    .t-nm { font-weight: 700; font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .t-dt { font-family: var(--mono); font-size: 8.5px; color: var(--muted); }
+
+    /* Routine chips for Brahma C */
+    .routine-row {
+      width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 8px;
+    }
+    @media (max-width: 560px) { .routine-row { grid-template-columns: repeat(2, 1fr); } }
+    .r-chip {
+      padding: 7px 8px; border-radius: 10px; background: var(--card-elev);
+      border: 1px solid var(--border); font-size: 10.5px;
+    }
+    .r-chip.now { border-color: var(--brahma); background: rgba(167,139,250,0.14); }
+    .r-chip .rt { font-family: var(--mono); font-weight: 700; font-size: 10px; color: var(--muted); }
+    .r-chip .rn { font-weight: 800; margin-top: 2px; font-size: 11px; }
+
+    /* Problem callout box */
+    .diag-box {
+      background: rgba(251,191,36,0.08);
+      border: 1px solid rgba(251,191,36,0.32);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: var(--text);
+      display: flex; gap: 10px; align-items: flex-start;
+      margin-bottom: 14px;
+    }
+    .diag-box b { color: #fbbf24; }
+    html[data-theme="light"] .diag-box b { color: #b45309; }
+
+    /* Heatmap */
+    .hm-scroll { width: 100%; overflow-x: auto; }
+
+    /* Bottom Selection Bar */
+    .pick-tray {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
+      backdrop-filter: blur(14px);
+      background: rgba(11, 15, 24, 0.94);
+      border-top: 1px solid var(--border-strong);
+      padding: 10px 18px;
+      box-shadow: 0 -10px 30px rgba(0,0,0,0.45);
+    }
+    html[data-theme="light"] .pick-tray {
+      background: rgba(255,255,255,0.95);
+    }
+    .pick-tray-inner {
+      max-width: 1380px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .pick-list { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .pick-chip {
+      background: rgba(16,185,129,0.18); border: 1px solid rgba(16,185,129,0.5);
+      color: #34d399; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700;
+    }
+    html[data-theme="light"] .pick-chip { color: #047857; }
+
+    /* Tooltip */
+    #tooltip {
+      position: fixed; z-index: 90; pointer-events: none;
+      background: rgba(10, 14, 22, 0.96); color: #f8fafc;
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 10px; padding: 8px 11px; font-size: 11.5px;
+      max-width: 270px; box-shadow: 0 12px 28px rgba(0,0,0,0.55);
+      transform: translate(-50%, -105%); opacity: 0; transition: opacity 0.12s;
+    }
+    #tooltip.show { opacity: 1; }
+    #tt-title { font-weight: 800; font-size: 12px; margin-bottom: 2px; }
+    #tt-time { font-family: var(--mono); font-size: 10.5px; color: #38bdf8; }
+    #tt-desc { font-size: 10.5px; color: #cbd5e1; margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <div id="tooltip">
+    <div id="tt-title"></div>
+    <div id="tt-time"></div>
+    <div id="tt-desc"></div>
+  </div>
+
+  <!-- STICKY HEADER & GLOBAL TIME SCRUBBER -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="top-row">
+        <div class="brand">
+          <div class="brand-dot">প</div>
+          <div>
+            <h1>লালপঞ্জিকা — ৪টি ঘড়ির রিডিজাইন ও ভিজুয়ালাইজেশন ড্রাফট</h1>
+            <p>আসল ডেটা: ১ জানুয়ারি ২০২৭ (শুক্রবার · ১৬/১৭ পৌষ · নবমী→দশমী · ঢাকা) • নিচে টাইম স্লাইডার নাড়িয়ে সব ডায়াগ্রাম একসাথে টেস্ট করুন</p>
+          </div>
+        </div>
+        <div class="controls-grp">
+          <button id="btn-play" class="btn">▶ অটো প্লে</button>
+          <button id="btn-theme" class="btn">☀️ পেপার থিম</button>
+        </div>
+      </div>
+
+      <div class="scrubber-row">
+        <div class="scrubber-wrap">
+          <span style="font-size:11px;color:var(--dim);font-weight:700;">সময়</span>
+          <input id="time-slider" type="range" min="0" max="1439" value="818" step="1" />
+          <span id="clock-readout" class="clock-readout">01:38 PM</span>
+          <span id="cur-status-pill" class="status-pill" style="background:rgba(16,185,129,0.2);color:#34d399;">অমৃতযোগ</span>
+        </div>
+        <div class="presets">
+          <button class="preset-btn" data-min="310">ভোর ৫:১০ (ব্রহ্ম মুহূর্ত)</button>
+          <button class="preset-btn" data-min="412">সকাল ৬:৫২ (সূর্যোদয়)</button>
+          <button class="preset-btn" data-min="600">সকাল ১০:০০ (বারবেলা)</button>
+          <button class="preset-btn" data-min="818">দুপুর ১:৩৮ (এখন)</button>
+          <button class="preset-btn" data-min="1040">বিকাল ৫:২০ (তিথি বদল)</button>
+          <button class="preset-btn" data-min="1275">রাত ৯:১৫ (কালরাত্রি সংঘর্ষ)</button>
+          <button class="preset-btn" data-min="75">রাত ১:১৫ (রাত্রিশেষ)</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- SECTION FILTER TABS & LEGEND -->
+  <div class="nav-tabs">
+    <div class="tab-group" id="section-tabs">
+      <button class="tab-btn active" data-sec="all">সব একসাথে</button>
+      <button class="tab-btn" data-sec="sec-12h">12H Watch (৩ অপশন)</button>
+      <button class="tab-btn" data-sec="sec-24h">24H Solar (২ অপশন)</button>
+      <button class="tab-btn" data-sec="sec-tithi">চন্দ্র / তিথি (৩ অপশন)</button>
+      <button class="tab-btn" data-sec="sec-brahma">ব্রহ্ম মুহূর্ত (৩ অপশন)</button>
+      <button class="tab-btn" data-sec="sec-bonus">অতিরিক্ত আইডিয়া (৫টি)</button>
+    </div>
+    <div class="legend">
+      <span class="leg-item"><i class="swatch" style="background:#10B981"></i>অমৃতযোগ</span>
+      <span class="leg-item"><i class="swatch" style="background:#14B8A6"></i>মাহেন্দ্রযোগ</span>
+      <span class="leg-item"><i class="swatch" style="background:#F59E0B"></i>কুলিক</span>
+      <span class="leg-item"><i class="swatch" style="background:#F97316"></i>বারবেলা</span>
+      <span class="leg-item"><i class="swatch" style="background:#EF4444"></i>কালবেলা</span>
+      <span class="leg-item"><i class="swatch sw-kr"></i>কালরাত্রি</span>
+      <span class="leg-item"><i class="swatch sw-clash"></i>সংঘর্ষ</span>
+      <span class="leg-item"><i class="swatch" style="background:#334155"></i>সাধারণ</span>
+    </div>
+  </div>
+
+  <main class="main">
+    <!-- ============================================================ -->
+    <!-- SECTION 1: 12-HOUR WATCH REDESIGN                            -->
+    <!-- ============================================================ -->
+    <section id="sec-12h" class="draft-section">
+      <div class="sec-head">
+        <div class="sec-title">
+          <h2>① 12-Hour Watch — রিডিজাইন অপশন <span class="sec-badge">আগের বনাম ৩ নতুন ধারণা</span></h2>
+          <p>আসল সমস্যা ছিল: কখন কোন যোগ <b>শুরু</b> হলো, কোথায় <b>ভাগ</b> হলো, আর <b>পরবর্তী</b> সময়টা কখন আসবে — সেটা এক নজরে বোঝা যেত না। নিচে সরাসরি আগের ডিজাইনের সাথে ৩টি নতুন সমাধান তুলনা করুন।</p>
+        </div>
+      </div>
+
+      <div class="diag-box">
+        <span>💡</span>
+        <div><b>মূল সমাধান:</b> (১) প্রতিটা সেগমেন্টের মাঝে স্পষ্ট গ্যাপ/ডিভাইডার লাইন, (২) চলে যাওয়া সময় হালকা/ফিকে করে বর্তমান সেগমেন্ট উজ্জ্বল করা, (৩) <b>"পরবর্তী"</b> সেগমেন্টের শুরুতে সরাসরি ঘড়ির কাঁটার পাশে টাইম লেবেল (যেমন <code>৩:২৪ PM</code>) ও একটি স্পষ্ট <b>১২টা AM↔PM হ্যান্ডঅফ চিহ্ন</b>।</div>
+      </div>
+
+      <div class="grid-2">
+        <!-- CURRENT 12H (Before) -->
+        <article class="card" data-pick="12H-OLD: আগের ডিজাইন (তুলনা)">
+          <div class="card-top">
+            <div>
+              <span class="opt-tag tag-old">তুলনা • বর্তমান ডিজাইন</span>
+              <h3>আগের 12H Watch (কেন কনফিউজিং লাগছে)</h3>
+              <p class="card-sub">টানা রঙের রিং — কোনো ভাগ-চিহ্ন নেই, শুরু-শেষের সময় নেই, অতীত/ভবিষ্যৎ আলাদা নয়</p>
+            </div>
+            <button class="pick-btn" onclick="togglePick(this)">☆ পছন্দ</button>
+          </div>
+          <div class="viz-box">
+            <svg id="svg-12h-old" viewBox="0 0 420 390"></svg>
+          </div>
+          <div class="card-note">
+            <strong>সমস্যা:</strong> এখানে <code>12:09</code>-এ কালবেলা শেষ হয়ে সাধারণ শুরু হলো, তারপর <code>12:36</code>-এ অমৃতযোগ শুরু হলো — কিন্তু রিংয়ে শুধু রঙ বদলেছে, কোনো সীমানা বা সময় লেখা নেই। ভেতরের বিপরীত রিংটাও কোন অর্ধেকের তা বোঝা কঠিন।
+          </div>
+        </article>
+
+        <!-- OPTION A: Segmented Chronograph -->
+        <article class="card" data-pick="12H-A: সেগমেন্টেড ক্রনোগ্রাফ (গ্যাপ + পিন + পরবর্তী ট্যাগ)">
+          <div class="card-top">
+            <div>
+              <span class="opt-tag tag-rec">★ সুপারিশকৃত • অপশন A</span>
+              <h3>Segmented Chronograph (ভাগ-চিহ্ন + শুরু-সময়ের পিন)</h3>
+              <p class="card-sub">প্রতিটি যোগ আলাদা ব্লকে ভাগ, চলে যাওয়া অংশ ফিকে, বর্তমানটা উজ্জ্বল, পরেরটার শুরু লেখা</p>
+            </div>
+            <button class="pick-btn" onclick="togglePick(this)">☆ পছন্দ</button>
+          </div>
+          <div class="viz-box">
+            <svg id="svg-12h-a" viewBox="0 0 460 400"></svg>
+          </div>
+          <div class="card-note">
+            <strong>কেন ভালো:</strong> চেনা ১২ ঘণ্টার ঘড়ির অনুভূতি ঠিক রেখেই প্রতিটা পরিবর্তনের পয়েন্টে <b>সাদা/কালো ডিভাইডার + ছোট টাইম-পিন</b> (যেমন <code>12:36</code>, <code>3:24</code>, <code>4:07</code>) বসানো। ফলে এক সেকেন্ডেই দেখা যায় <b>এখন কোথায় আছি</b> আর <b>পরের ধাপ ঠিক কোথা থেকে শুরু</b>।
+          </div>
+        </article>
+
+        <!-- OPTION B: Split Ring + Now/Next Flow -->
+        <article class="card" data-pick="12H-B: স্পষ্ট ডুয়াল-ট্র্যাক + এখন→পরবর্তী কার্ড">
+          <div class="card-top">
+            <div>
+              <span class="opt-tag tag-alt">অপশন B</span>
+              <h3>Labeled Dual-Track + "এখন → পরবর্তী" ট্রানজিশন বার</h3>
+              <p class="card-sub">বাইরের রিং (বর্তমান ১২ঘ) ও ভেতরের রিং (পরবর্তী ১২ঘ) স্পষ্ট লেবেলসহ + নিচে সরাসরি সময়রেখা</p>
+            </div>
+            <button class="pick-btn" onclick="togglePick(this)">☆ পছন্দ</button>
+          </div>
+          <div class="viz-box">
+            <svg id="svg-12h-b" viewBox="0 0 460 365"></svg>
+            <div id="flow-12h-b" class="flow-ribbon"></div>
+          </div>
+          <div class="card-note">
+            <strong>কেন ভালো:</strong> ১২টার মাথায় স্পষ্ট <b>PM / AM ট্যাগ</b> থাকায় বিপরীত রিং নিয়ে কোনো ধোঁয়াশা থাকে না। নিচের "এখন → পরবর্তী → তারপর" কার্ড পড়লে ঘড়ির কাঁটা না মেলালেও পরের পরিবর্তনের সময়টা সাথে সাথে মাথায় ঢুকে যায়।
+          </div>
+        </article>
+
+        <!-- OPTION C: Analog + Zoomed Horizontal Ruler -->
+        <article class="card" data-pick="12H-C: অ্যানালগ + ৬ ঘণ্টার জুম রুলার (Gantt)">
+          <div class="card-top">
+            <div>
+              <span class="opt-tag tag-pur">অপশন C • সবচেয়ে নির্ভুল ডেটা ভিউ</span>
+              <h3>Compact Dial + ±৩ ঘণ্টার জুমড টাইম রুলার</h3>
+              <p class="card-sub">গোল ঘড়ির কনফিউশন এড়াতে নিচে সোজা লাইনে প্রতিটি মিনিটের স্পষ্ট ভাগ ও কাউন্টডাউন</p>
+            </div>
+            <button class="pick-btn" onclick="togglePick(this)">☆ পছন্দ</button>
+          </div>
+          <div class="viz-box">
+            <svg id="svg-12h-c" viewBox="0 0 500 375"></svg>
+          </div>
+          <div class="card-note">
+            <strong>কেন ভালো:</strong> গোল ঘড়িতে ছোট ১৫–৪০ মিনিটের সেগমেন্ট চোখে ধাঁধা লাগায়। নিচের <b>রৈখিক জুম বার</b> বর্তমান সময়ের ২ ঘণ্টা আগে ও ৪ ঘণ্টা পরে বড় করে দেখায়—ঠিক কখন শুরু ও কখন শেষ তা একদম ক্যালেন্ডারের মতো পরিষ্কার।
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 2: 24-HOUR SOLAR WATCH                               -->
+    <!-- ============================================================ -->
+    <section id="sec-24h" class="draft-section">
+      <div class="sec-head">
+        <div class="sec-title">
+          <h2>② 24-Hour Solar Watch — আরও পরিষ্কার অপশন <span class="sec-badge">২টি ধারণা</span></h2>
+          <p>সূর্যোদয় থেকে পরবর্তী সূর্যোদয় পর্যন্ত পুরো ২৪ ঘণ্টা — দিন/রাতের ৮ ভাগের নিয়ম (বেলা ও রাত্রি অষ্টমাংশ) এবং আকাশের আসল অবস্থান একসাথে দেখাতে পারলে অনেক সহজ হয়।</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <article class="card" data-pick="24H-A: আসল আকাশের দিন/রাত + ৮ ভাগ গ্রিড">
+          <div class="card-top">
+            <div>
+              <span class="opt-tag tag-rec">★ সুপারিশকৃত • অপশন A</span>
+              <h3>True-Sky Horizon 24H (পূর্ব বামে → মধ্যাহ্ন উপরে → পশ্চিম ডানে)</h3>
+              <p class="card-sub">সূর্য বামদিক থেকে উঠে উপরে দিয়ে ডানদিকে অস্ত যায় — ভেতরে দিন/রাতের ৮ ভাগের মৃদু গ্রিডলাইন</p>
+            </div>
+            <button class="pick-btn" onclick="togglePick(this)">☆ পছন্দ</button>
+          </div>
+          <div class="viz-box">
+            <svg id="svg-24h-a" viewBox="0 0 460 400"></svg>
+          </div>
+          <div class="card-note">
+            <strong>কেন ভালো:</strong> পঞ্জিকার কালবেলা, বারবেলা ও কালরাত্রি আসলে দিন/রাতকে <b>সমান ৮ ভাগে</b> ভাগ করেই বের করা হয়। সেই ৮ ভাগের দাগগুলো হালকা করে দেখালে বোঝা যায় কেন সবসময় প্রায় ১ ঘণ্টা ২০ মিনিট করে অশুভ সময় আসে!
+          </div>
+        </article>
+
+        <article class="card" data-pick="24H-B: ৩-স্তরের সোলার ডায়াল (যোগ + তিথি + ব্রহ্ম)">
+          <div class="card-top">
+            <div>
+              <span class="opt-tag tag-alt">অপশন B</span>
+              <h3>Multi-Band 24H (বাইরে যোগ + মাঝে তিথি বদল + ভেতরে ব্রহ্ম/অভিজিৎ)</h3>
+              <p class="card-sub">একটি ২৪ ঘণ্টার ঘড়ির মধ্যেই যোগ, তিথির পরিবর্তন ও বিশেষ মুহূর্তের সমন্বয়</p>
+            </div>
+            <button class="pick-btn" onclick="togglePick(this)">☆ পছন্দ</button>
+          </div>
+          <div class="viz-box">
+            <svg id="svg-24h-b" viewBox="0 0 460 400"></svg>
+          </div>
+          <div class="card-note">
+            <strong>কেন ভালো:</strong> আলাদা ট্যাবে না গিয়েও এক নজরে দেখা যায় <b>বিকাল ৫:২০-এ তিথি বদল</b>, <b>দুপুর ১১:৪০-এ অভিজিৎ</b>, এবং <b>ভোর ৪:৫৪-এ ব্রহ্ম মুহূর্ত</b> আজকের যোগগুলোর ঠিক কোথায় পড়েছে।
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 3: CHANDRA / TITHI REDESIGN                          -->
+    <!-- ============================================================ -->
+    <section id="sec-tithi" class="draft-section">
+      <div class="sec-head">
+        <div class="sec-title">
+          <h2>③ চন্দ্র / তিথি (Chandra Tithi) — ঘড়ির সাথে মেলানো অপশন <span class="sec-badge">৩টি নতুন ধারণা</span></h2>
+          <p>আসল সমস্যা ছিল: আগের তিথি ডায়ালে ৩০ দিনের চন্দ্রমাসকে ঘড়ির মতো গোল করে দেখানো হতো — ফলে <b>"নবমী শেষ বিকাল ৫:২০ PM"</b> কথাটা ঘড়ির সময়ের সাথে মেলাতে অসুবিধা হতো।</p>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <!-- Tithi Option A: Dual-Layer Clock-Matched -->
+        <article class="card" data-pick="TITHI-A: দ্বৈত রিং (বাইরে আজকের ২৪ঘ ঘড়ি + ভেতরে ৩০ তিথি চক্র)">
+          <div class="card-top">
+            <div>
+              <span class="opt-tag tag-rec">★ সুপারিশকৃত • অপশন A</span>
+              <h3>Clock-Matched Dual Ring (ঘড়ির সাথে মেলানো তিথি)</h3>
+              <p class="card-sub">বাইরের রিং = <b>আজকের ২৪ ঘণ্টার ঘড়ি</b> (৫:২০ PM-এ নবমী→দশমী!), ভেতরের রিং = ৩০ তিথির চন্দ্র চক্র</p>
+            </div>
+            <button class="pick-btn" onclick="togglePick(this)">☆ পছন্দ</button>
+          </div>
+          <div class="viz-box">
+            <svg id="svg-tithi-a" viewBox="0 0 440 410"></svg>
+          </div>
+          <div class="card-note">
+            <strong>কেন ভালো:</strong> এবার তিথি ডায়ালটা সরাসরি <b>ঘড়ির সময়ের সাথে যুক্ত</b>! বাইরে ঘড়ির কাঁটা ঘুরতে ঘুরতে দেখায় কখন চন্দ্রাস্ত (<code>12:34 PM</code>), কখন নবমী শেষ (<code>5:20 PM</code>), আর কখন চন্দ্রোদয় (<code>1:56 AM</code>)। ভেতরে ছোট করে ৩০ দিনের পক্ষ-চক্রও থাকে।
+          </div>
+        </article>
+
+        <!-- Tithi Option B: Linear Ribbon + 24H Overlap -->
+        <article class="card" data-pick="TITHI-B: ৭-দিনের তিথি রিবন + আজকের ২৪ঘ ক্লক বার">
+          <div class="card-top">
+            <div>
+              <span class="opt-tag tag-alt">অপশন B • সবচেয়ে অর্গানাইজড</span>
+              <h3>Linear Tithi Ribbon + Aligned 24H Clock Strip</h3>
+              <p class="card-sub">উপরে ৭ দিনের ধারাবাহিক তিথি লাইন, নিচে আজকের ২৪ ঘণ্টার ঘড়ির সাথে সরাসরি মিলিয়ে দেখানো</p>
+            </div>
+            <button class="pick-btn" onclick="togglePick(this)">☆ পছন্দ</button>
+          </div>
+          <div class="viz-box">
+            <svg id="svg-tithi-b" viewBox="0 0 460 390"></svg>
+          </div>
+          <div class="card-note">
+            <strong>কেন ভালো:</strong> প্রতিটি তিথি যে ২৪ ঘণ্টার সমান নয় (কোনোটা ২১ ঘণ্টা, কোনোটা ২৬ ঘণ্টা) — সোজা টাইমলাইনে সেটা অসাধারণ পরিষ্কার বোঝা যায়। নিচের জুমড বারে আজকের <b>নবমী → দশমী বদল</b> আর <b>চন্দ্রোদয়/চন্দ্রাস্ত</b> একদম ঘড়ির দাগের সাথে মিলানো।
+          </div>
+        </article>
+
+        <!-- Tithi Option C: 15+15 Paksha Matrix + Moon Altitude -->
+        <article class="card" data-pick="TITHI-C: ১৫+১৫ পক্ষ ম্যাট্রিক্স + চন্দ্রের আকাশ-পথ">
+          <div class="card-top">
+            <div>
+              <span class="opt-tag tag-amb">অপশন C • ক্যালেন্ডার স্টাইল</span>
+              <h3>15+15 Paksha Matrix + 24H Moon Visibility Arc</h3>
+              <p class="card-sub">শুক্ল ও কৃষ্ণপক্ষের ৩০ তিথি সুন্দর গ্রিডে + নিচে আজ আকাশে চাঁদ কখন দেখা যাবে তার গ্রাফ</p>
+            </div>
+            <button class="pick-btn" onclick="togglePick(this)">☆ পছন্দ</button>
+          </div>
+          <div class="viz-box" style="justify-content:space-between;gap:12px;">
+            <div id="tithi-matrix-c" class="paksha-grid-wrap"></div>
+            <svg id="svg-tithi-c-arc" viewBox="0 0 440 150"></svg>
+          </div>
+          <div class="card-note">
+            <strong>কেন ভালো:</strong> এক নজরে দেখা যায় <b>পূর্ণিমা/একাদশী/অমাবস্যা</b> আর কত ঘর দূরে আছে, কোনটা পার হয়ে গেছে, আর কোনটা চলছে (প্রগ্রেস বারসহ)। নিচের গ্রাফ দেখায় আজ <b>চাঁদ দিগন্তের উপরে কখন</b> আর নিচে কখন।
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 4: BRAHMA MUHURTA REDESIGN                           -->
+    <!-- ============================================================ -->
+    <section id="sec-brahma" class="draft-section">
+      <div class="sec-head">
+        <div class="sec-title">
+          <h2>④ ব্রহ্ম মুহূর্ত (Brahma Muhurta) — ভোর-কেন্দ্রিক রিডিজাইন <span class="sec-badge">৩টি নতুন ধারণা</span></h2>
+          <p>আগের ২৪ ঘণ্টার গোল ডায়ালে ব্রহ্ম মুহূর্ত ছিল মাত্র ১২° কোণের ছোট্ট একটা বেগুনি দাগ (৯৫% জায়গা ফাঁকা!)। নিচে ৩টি জুম করা ও তথ্যসমৃদ্ধ অপশন দেখুন।</p>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <!-- Brahma Option A: Horizon Dawn Arch -->
+        <article class="card" data-pick="BRAHMA-A: দিগন্ত-উষা অর্ধবৃত্ত (Horizon Dawn Arch)">
+          <div class="card-top">
+            <div>
+              <span class="opt-tag tag-rec">★ সুপারিশকৃত • অপশন A</span>
+              <h3>Horizon Dawn Arch (ভোর ৩:০০ → ৮:০০ উষার দিগন্ত)</h3>
+              <p class="card-sub">রাতের অন্ধকার → বেগুনি ব্রহ্ম মুহূর্ত → সোনালী প্রাতঃসন্ধ্যা → সূর্যোদয় (আকাশের রঙের সাথে)</p>
+            </div>
+            <button class="pick-btn" onclick="togglePick(this)">☆ পছন্দ</button>
+          </div>
+          <div class="viz-box">
+            <svg id="svg-brahma-a" viewBox="0 0 440 340"></svg>
+          </div>
+          <div class="card-note">
+            <strong>কেন ভালো:</strong> ৯৫% ফাঁকা ২৪ ঘণ্টার বৃত্ত বাদ দিয়ে পুরো ডায়ালটা <b>শুধু ভোর ৩:০০–৮:০০</b> সময়টাকে বড় করে দেখায়। সূর্য দিগন্তের নিচে কতদূর আছে এবং আর কত মিনিট পর উষা/সূর্যোদয় হবে — একদম চোখের সামনে জীবন্ত মনে হয়।
+          </div>
+        </article>
+
+        <!-- Brahma Option B: 15-Muhurta Night Division -->
+        <article class="card" data-pick="BRAHMA-B: রাত্রির ১৫ মুহূর্ত বিভাজন + ৯৬মি তুলনা">
+          <div class="card-top">
+            <div>
+              <span class="opt-tag tag-pur">অপশন B • সবচেয়ে শিক্ষামূলক</span>
+              <h3>Night 15-Muhurta Breakdown (কেন ৪:৫৪–৫:৪৭?)</h3>
+              <p class="card-sub">সন্ধ্যা থেকে ভোরের পুরো রাতকে সমান ১৫ ব্লকে ভাগ করে ১৪তম মুহূর্ত = ব্রহ্ম মুহূর্ত দেখানো</p>
+            </div>
+            <button class="pick-btn" onclick="togglePick(this)">☆ পছন্দ</button>
+          </div>
+          <div class="viz-box">
+            <svg id="svg-brahma-b" viewBox="0 0 440 340"></svg>
+          </div>
+          <div class="card-note">
+            <strong>কেন ভালো:</strong> অনেকেই ভাবেন ব্রহ্ম মুহূর্ত মানে সূর্যোদয়ের আগে ফিক্সড ৯৬ মিনিট। এখানে <b>দৃকপঞ্চাঙ্গের ১৫ মুহূর্তের হিসাব</b> বনাম <b>ফিক্সড ৯৬মি–৪৮মি</b> পাশাপাশি দেখিয়ে দেয়—ফলে শীতে ও গ্রীষ্মে সময় বদলানোর কারণটা একদম পরিষ্কার হয়।
+          </div>
+        </article>
+
+        <!-- Brahma Option C: Magnified Dawn Bezel + Routine -->
+        <article class="card" data-pick="BRAHMA-C: ভোরের জুম বেজেল + সকালের রুটিন টাইমলাইন">
+          <div class="card-top">
+            <div>
+              <span class="opt-tag tag-alt">অপশন C • ব্যবহারিক রুটিন ভিউ</span>
+              <h3>Dawn Focus Gauge + Morning Routine Strip</h3>
+              <p class="card-sub">বড় কাউন্টডাউন গেজ + ঘুম→ধ্যান→সন্ধ্যা→সূর্যোদয় প্র্যাকটিক্যাল রুটিন ও অভিজিৎ ব্যাজ</p>
+            </div>
+            <button class="pick-btn" onclick="togglePick(this)">☆ পছন্দ</button>
+          </div>
+          <div class="viz-box">
+            <svg id="svg-brahma-c" viewBox="0 0 440 245"></svg>
+            <div id="brahma-routine-c" class="routine-row"></div>
+          </div>
+          <div class="card-note">
+            <strong>কেন ভালো:</strong> যারা প্রতিদিন ভোরে ওঠেন তাদের জন্য শুধু অ্যাস্ট্রোনমিক্যাল গ্রাফ নয়, সরাসরি <b>কখন অ্যালার্ম দেবেন, কখন ধ্যান শুরু, কখন শেষ</b> — সেই কাজের টাইমলাইনটাই সামনে থাকে।
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 5: BONUS DATA-VIZ IDEAS                              -->
+    <!-- ============================================================ -->
+    <section id="sec-bonus" class="draft-section">
+      <div class="sec-head">
+        <div class="sec-title">
+          <h2>⑤ আরও কিছু দারুণ ভিজুয়ালাইজেশন আইডিয়া <span class="sec-badge">৫টি অতিরিক্ত ডায়াগ্রাম</span></h2>
+          <p>অ্যাপের মূল লক্ষ্য যেহেতু <b>প্রপার ভিজুয়ালাইজেশন অফ ডেটা</b>, তাই এই ৪টি ঘড়ির বাইরেও নিচের যেকোনো ডায়াগ্রাম যোগ করলে অ্যাপটা অনন্য হয়ে উঠবে।</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Bonus 1: Multi-Layer Panjika Astrolabe / Radar -->
+        <article class="card" data-pick="BONUS-1: সমন্বিত পঞ্জিকা অ্যাস্ট্রোল্যাব (এক চক্রে সব ডেটা)">
+          <div class="card-top">
+            <div>
+              <span class="opt-tag tag-pur">বোনাস আইডিয়া ১</span>
+              <h3>Unified Panjika Astrolabe (এক নজরে সব স্তর)</h3>
+              <p class="card-sub">৪টি কনসেন্ট্রিক রিং: (১) যোগ/অশুভ, (২) বেলা ৮-ভাগ, (৩) তিথি বদল, (৪) সূর্য/চন্দ্র ও ব্রহ্ম মুহূর্ত</p>
+            </div>
+            <button class="pick-btn" onclick="togglePick(this)">☆ পছন্দ</button>
+          </div>
+          <div class="viz-box">
+            <svg id="svg-bonus-astrolabe" viewBox="0 0 440 390"></svg>
+          </div>
+          <div class="card-note">
+            <strong>ব্যবহার:</strong> যারা পুরো অ্যাপের সব ডেটা <b>একটা প্রিমিয়াম ঘড়ির ডায়ালেই</b> দেখতে চান (যেমন অ্যাপল ওয়াচ বা যন্ত্রপাতির ক্রনোগ্রাফ)।
+          </div>
+        </article>
+
+        <!-- Bonus 2: Overlap / Conflict Waterfall -->
+        <article class="card" data-pick="BONUS-2: সংঘর্ষ ও কাটছাঁট ওয়াটারফল (কেন অমৃত বাদ যায়)">
+          <div class="card-top">
+            <div>
+              <span class="opt-tag tag-old">বোনাস আইডিয়া ২ • খুব জরুরি</span>
+              <h3>Clash Waterfall (সংঘর্ষ ও কাটছাঁট ডায়াগ্রাম)</h3>
+              <p class="card-sub">কাঁচা অমৃতযোগ, কুলিক, বারবেলা, কালবেলা ও কালরাত্রি আলাদা স্তরে রেখে → নিচে ফাইনাল ফল দেখানো</p>
+            </div>
+            <button class="pick-btn" onclick="togglePick(this)">☆ পছন্দ</button>
+          </div>
+          <div class="viz-box">
+            <svg id="svg-bonus-waterfall" viewBox="0 0 500 320"></svg>
+          </div>
+          <div class="card-note">
+            <strong>ব্যবহার:</strong> আজ ১ জানুয়ারি রাতে <code>৬:৩০–১০:০০ PM</code> অমৃতযোগ ছিল — কিন্তু <b>কুলিকরাত্রি (৭:১৪–৮:০৮)</b> আর <b>কালরাত্রি (৮:৪৮–১০:২৯)</b> সেটার মাঝখান কেটে দিয়েছে! এই ডায়াগ্রামে সেই কাটাছেঁড়া ১ সেকেন্ডেই বোঝা যায়।
+          </div>
+        </article>
+
+        <!-- Bonus 3: 7-Day Weekly Heatmap -->
+        <article class="card wide" data-pick="BONUS-3: ৭-দিনের শুভ/অশুভ হিটম্যাপ ম্যাট্রিক্স">
+          <div class="card-top">
+            <div>
+              <span class="opt-tag tag-rec">বোনাস আইডিয়া ৩ • প্ল্যানিংয়ের জন্য সেরা</span>
+              <h3>7-Day Shubha/Ashubha Heatmap (পুরো সপ্তাহের তাপমানচিত্র · ২৯ ডিসে – ৪ জানু ২০২৭)</h3>
+              <p class="card-sub">কোন দিনের কোন ঘণ্টায় নির্ভেজাল সবুজ সময় পাওয়া যাবে — মিটিং, পরীক্ষা, যাত্রা বা অনুষ্ঠানের সেরা স্লট এক সেকেন্ডে খুঁজুন</p>
+            </div>
+            <button class="pick-btn" onclick="togglePick(this)">☆ পছন্দ</button>
+          </div>
+          <div class="viz-box compact">
+            <div class="hm-scroll">
+              <svg id="svg-bonus-heatmap" viewBox="0 0 980 285" style="min-width:740px;"></svg>
+            </div>
+          </div>
+          <div class="card-note">
+            <strong>ব্যবহার:</strong> শুধু "এখন কী চলছে" নয়, <b>"আগামী ৭ দিনে কখন কাজ শুরু করব?"</b> — এই প্রশ্নের সেরা ভিজুয়াল উত্তর। (আসল প্রিন্টেড পঞ্জিকার ৭ দিনের ডেটা দিয়ে তৈরি!)
+          </div>
+        </article>
+
+        <!-- Bonus 4: Sun & Moon Elevation Wave -->
+        <article class="card" data-pick="BONUS-4: ২৪ ঘণ্টার সূর্য ও চন্দ্র উচ্চতা তরঙ্গ (Sine Wave)">
+          <div class="card-top">
+            <div>
+              <span class="opt-tag tag-alt">বোনাস আইডিয়া ৪</span>
+              <h3>Sun &amp; Moon Sky-Elevation Curve (আকাশে সূর্য-চন্দ্রের পথ)</h3>
+              <p class="card-sub">দিগন্ত লাইনের উপরে-নিচে সূর্য (হলুদ) ও চাঁদ (নীল) — নিচে একই স্কেলে শুভ/অশুভ ব্যান্ড</p>
+            </div>
+            <button class="pick-btn" onclick="togglePick(this)">☆ পছন্দ</button>
+          </div>
+          <div class="viz-box compact">
+            <svg id="svg-bonus-wave" viewBox="0 0 500 265"></svg>
+          </div>
+          <div class="card-note">
+            <strong>ব্যবহার:</strong> এক নজরে দিন-রাতের দৈর্ঘ্য, মধ্যাহ্নের উচ্চতা, ব্রহ্ম মুহূর্ত (সূর্যোদয়ের ঠিক আগে), আর চাঁদ আকাশে কখন থাকবে তা বোঝা যায়।
+          </div>
+        </article>
+
+        <!-- Bonus 5: Yearly Brahma & Sunrise Drift Curve -->
+        <article class="card" data-pick="BONUS-5: বার্ষিক সূর্যোদয় ও ব্রহ্ম মুহূর্ত পরিবর্তন গ্রাফ">
+          <div class="card-top">
+            <div>
+              <span class="opt-tag tag-amb">বোনাস আইডিয়া ৫</span>
+              <h3>Yearly Seasonal Drift (২০২৭ জুড়ে ব্রহ্ম মুহূর্ত, সূর্যোদয় ও সূর্যাস্তের ওঠানামা)</h3>
+              <p class="card-sub">জানুয়ারি থেকে ডিসেম্বর (ঢাকা) — কীভাবে শীতে ও গ্রীষ্মে ব্রহ্ম মুহূর্ত ও দিনের দৈর্ঘ্য বদলায়</p>
+            </div>
+            <button class="pick-btn" onclick="togglePick(this)">☆ পছন্দ</button>
+          </div>
+          <div class="viz-box compact">
+            <svg id="svg-bonus-yearly" viewBox="0 0 500 265"></svg>
+          </div>
+          <div class="card-note">
+            <strong>ব্যবহার:</strong> জুনে ঢাকার ব্রহ্ম মুহূর্ত নামে <b>ভোর ৩:৪৭ AM</b> পর্যন্ত, আর জানুয়ারিতে ওঠে <b>ভোর ৪:৫৫ AM</b>-এ! এই বার্ষিক ডেটা ভিজুয়ালাইজেশন অ্যাপে অসাধারণ গভীরতা আনবে।
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- STICKY BOTTOM FAVORITES TRAY -->
+  <div class="pick-tray">
+    <div class="pick-tray-inner">
+      <div class="pick-list" id="pick-list">
+        <span><b>পছন্দ করা অপশন:</b> এখনও কিছু সিলেক্ট করেননি — প্রতিটি কার্ডের <b>"☆ পছন্দ"</b> বাটনে ক্লিক করুন।</span>
+      </div>
+      <div class="controls-grp">
+        <button id="btn-copy-picks" class="btn active">📋 পছন্দ কপি করুন</button>
+        <button id="btn-clear-picks" class="btn">রিসেট</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /***********************************************************************
+     * AUTHENTIC PANJIKA DATASET (Jan 1, 2027 + Week + Year | Dhaka BST +06)
+     * Source: js/data-printed.js, js/data-extended.js, js/solar.js
+     ***********************************************************************/
+    const BN_DIG = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+    const bn = s => String(s).replace(/\d/g, d => BN_DIG[d]);
+    const pad2 = n => String(n).padStart(2, '0');
+    const parseBST = iso => new Date(iso + '+06:00').getTime();
+
+    const DAY_KEY = '2027-01-01';
+    const DAY_START_MS = parseBST('2027-01-01T00:00:00');
+    const DAY_END_MS = parseBST('2027-01-02T00:00:00');
+
+    // Solar Dhaka NOAA (exact from SolarEngine.getDaySolar('2027-01-01','dhaka'))
+    const SOLAR = {
+      prevSunsetMs: parseBST('2026-12-31T17:21:52'),
+      sunriseMs: parseBST('2027-01-01T06:40:56'),
+      sunsetMs: parseBST('2027-01-01T17:22:44'),
+      nextSunriseMs: parseBST('2027-01-02T06:41:14'),
+      brahmaStartMs: parseBST('2027-01-01T04:54:24'),
+      brahmaEndMs: parseBST('2027-01-01T05:47:40'),
+      bmFixedStartMs: parseBST('2027-01-01T05:04:56'),
+      bmFixedEndMs: parseBST('2027-01-01T05:52:56'),
+      abhijitStartMs: parseBST('2027-01-01T11:40:27'),
+      abhijitEndMs: parseBST('2027-01-01T12:23:14'),
+      pratahStartMs: parseBST('2027-01-01T05:52:56'),
+      pratahEndMs: parseBST('2027-01-01T07:04:56'),
+      moonSetMs: parseBST('2027-01-01T12:34:00'),
+      moonRiseNextMs: parseBST('2027-01-02T01:56:00')
+    };
+
+    // Printed Panjika raw layers covering full 2027-01-01 (00:00–24:00) + tail
+    const RAW_JAN1 = {
+      sunrise: '2027-01-01T06:51:53',
+      sunset: '2027-01-01T17:27:30',
+      nextSunrise: '2027-01-02T06:52:08',
+      kalratri: [['2027-01-01T00:09:13','2027-01-01T01:49:49'], ['2027-01-01T20:48:36','2027-01-01T22:29:09']],
+      kalbela: [['2027-01-01T10:50:14','2027-01-01T12:09:42']],
+      barbela: [['2027-01-01T09:30:47','2027-01-01T10:50:14']],
+      kulikbela: [['2027-01-01T08:59:00','2027-01-01T09:41:23']],
+      kulikratri: [['2027-01-01T19:14:45','2027-01-01T20:08:23']],
+      mahendrayoga: [],
+      amritayoga: [
+        ['2027-01-01T00:41:00','2027-01-01T04:14:00'],
+        ['2027-01-01T05:08:00','2027-01-01T06:51:53'],
+        ['2027-01-01T06:51:53','2027-01-01T07:36:00'],
+        ['2027-01-01T08:20:00','2027-01-01T10:26:00'],
+        ['2027-01-01T12:36:00','2027-01-01T15:24:00'],
+        ['2027-01-01T16:07:00','2027-01-01T17:19:00'],
+        ['2027-01-01T18:30:00','2027-01-01T22:00:00'],
+        ['2027-01-02T01:00:00','2027-01-02T04:14:00'],
+        ['2027-01-02T05:07:00','2027-01-02T06:52:08']
+      ]
+    };
+
+    const WEEK_DATA = [
+      { k:'2026-12-29', lbl:'মঙ্গল ২৯ ডিসে', sr:'2026-12-29T06:51:09', ss:'2026-12-29T17:25:21', nsr:'2026-12-30T06:51:24', kb:[['2026-12-29T13:27:31','2026-12-29T14:46:48']], bb:[['2026-12-29T08:10:25','2026-12-29T09:29:42']], ku:[['2026-12-29T13:11:40','2026-12-29T13:53:57']], kur:[['2026-12-30T00:35:07','2026-12-30T01:28:50']], kr:[['2026-12-29T19:06:05','2026-12-29T20:46:48']], ma:[['2026-12-29T17:25:21','2026-12-29T20:11:00']], am:[['2026-12-29T06:51:09','2026-12-29T07:36:00'],['2026-12-29T08:18:00','2026-12-29T11:52:00'],['2026-12-29T20:11:00','2026-12-29T21:05:00'],['2026-12-29T21:58:00','2026-12-30T00:39:00'],['2026-12-30T02:26:00','2026-12-30T04:13:00'],['2026-12-30T06:00:00','2026-12-30T06:51:00']] },
+      { k:'2026-12-30', lbl:'বুধ ৩০ ডিসে', sr:'2026-12-30T06:51:24', ss:'2026-12-30T17:26:04', nsr:'2026-12-31T06:51:38', kb:[['2026-12-30T09:30:05','2026-12-30T10:49:25']], bb:[['2026-12-30T12:08:45','2026-12-30T13:28:05']], ku:[['2026-12-30T11:47:35','2026-12-30T12:29:54']], kur:[['2026-12-30T22:48:12','2026-12-30T23:41:53']], kr:[['2026-12-31T03:30:05','2026-12-31T05:10:40']], ma:[['2026-12-30T07:36:00','2026-12-30T08:18:00'],['2026-12-30T14:00:00','2026-12-30T16:08:00']], am:[['2026-12-30T06:51:24','2026-12-30T07:36:00'],['2026-12-30T08:18:00','2026-12-30T09:01:00'],['2026-12-30T11:09:00','2026-12-30T15:17:00'],['2026-12-30T18:27:00','2026-12-30T19:20:00'],['2026-12-30T21:07:00','2026-12-31T04:13:00']] },
+      { k:'2026-12-31', lbl:'বৃহ ৩১ ডিসে', sr:'2026-12-31T06:51:38', ss:'2026-12-31T17:26:47', nsr:'2027-01-01T06:51:53', kb:[['2026-12-31T14:48:00','2026-12-31T16:07:23']], bb:[['2026-12-31T16:07:23','2026-12-31T17:26:47']], ku:[['2026-12-31T10:23:21','2026-12-31T11:05:42']], kur:[['2026-12-31T21:01:24','2026-12-31T21:55:04']], kr:[['2027-01-01T00:09:13','2027-01-01T01:49:49']], ma:[], am:[['2026-12-31T06:51:38','2026-12-31T08:20:00'],['2026-12-31T14:01:00','2026-12-31T15:27:00'],['2026-12-31T18:28:00','2026-12-31T22:01:00'],['2027-01-01T00:41:00','2027-01-01T04:14:00'],['2027-01-01T05:08:00','2027-01-01T06:51:53']] },
+      { k:'2027-01-01', lbl:'শুক্র ১ জানু ★', sr:'2027-01-01T06:51:53', ss:'2027-01-01T17:27:30', nsr:'2027-01-02T06:52:08', kb:[['2027-01-01T10:50:14','2027-01-01T12:09:42']], bb:[['2027-01-01T09:30:47','2027-01-01T10:50:14']], ku:[['2027-01-01T08:59:00','2027-01-01T09:41:23']], kur:[['2027-01-01T19:14:45','2027-01-01T20:08:23']], kr:[['2027-01-01T20:48:36','2027-01-01T22:29:09']], ma:[], am:[['2027-01-01T06:51:53','2027-01-01T07:36:00'],['2027-01-01T08:20:00','2027-01-01T10:26:00'],['2027-01-01T12:36:00','2027-01-01T15:24:00'],['2027-01-01T16:07:00','2027-01-01T17:19:00'],['2027-01-01T18:30:00','2027-01-01T22:00:00'],['2027-01-02T01:00:00','2027-01-02T04:14:00'],['2027-01-02T05:07:00','2027-01-02T06:52:08']], today:true },
+      { k:'2027-01-02', lbl:'শনি ২ জানু', sr:'2027-01-02T06:52:08', ss:'2027-01-02T17:28:14', nsr:'2027-01-03T06:52:22', kb:[['2027-01-02T06:52:08','2027-01-02T08:11:39'],['2027-01-02T16:08:43','2027-01-02T17:28:14']], bb:[['2027-01-02T13:29:42','2027-01-02T14:49:13']], ku:[['2027-01-02T07:34:32','2027-01-02T08:16:57']], kur:[['2027-01-02T17:28:14','2027-01-02T18:21:50']], kr:[['2027-01-02T17:28:14','2027-01-02T19:08:43'],['2027-01-03T05:11:39','2027-01-03T06:52:22']], ma:[['2027-01-03T03:20:00','2027-01-03T04:14:00']], am:[['2027-01-02T06:52:08','2027-01-02T07:36:00'],['2027-01-02T08:19:00','2027-01-02T10:20:00'],['2027-01-02T12:35:00','2027-01-02T15:26:00'],['2027-01-02T16:08:00','2027-01-02T17:28:14'],['2027-01-03T01:34:00','2027-01-03T03:20:00']] },
+      { k:'2027-01-03', lbl:'রবি ৩ জানু (একাদশী)', sr:'2027-01-03T06:52:22', ss:'2027-01-03T17:28:56', nsr:'2027-01-04T06:52:36', kb:[['2027-01-03T12:10:39','2027-01-03T13:30:14']], bb:[['2027-01-03T10:51:05','2027-01-03T12:10:39']], ku:[['2027-01-03T16:04:03','2027-01-03T16:46:30']], kur:[['2027-01-04T04:11:40','2027-01-04T05:05:14']], kr:[['2027-01-04T01:51:05','2027-01-04T03:31:30']], ma:[['2027-01-03T16:06:00','2027-01-03T16:39:00']], am:[['2027-01-03T07:35:00','2027-01-03T09:43:00'],['2027-01-03T12:30:00','2027-01-03T15:14:00'],['2027-01-03T20:22:00','2027-01-03T21:58:00'],['2027-01-04T00:39:00','2027-01-04T02:25:00'],['2027-01-04T03:19:00','2027-01-04T06:52:36']] },
+      { k:'2027-01-04', lbl:'সোম ৪ জানু', sr:'2027-01-04T06:52:36', ss:'2027-01-04T17:29:39', nsr:'2027-01-05T06:52:49', kb:[['2027-01-04T08:12:15','2027-01-04T09:31:50']], bb:[['2027-01-04T14:50:23','2027-01-04T16:10:01']], ku:[['2027-01-04T14:39:46','2027-01-04T15:22:14']], kur:[['2027-01-05T02:24:57','2027-01-05T03:18:29']], kr:[['2027-01-04T22:30:46','2027-01-05T00:11:09']], ma:[], am:[['2027-01-04T06:52:36','2027-01-04T08:19:00'],['2027-01-04T09:44:00','2027-01-04T11:52:00'],['2027-01-04T20:13:00','2027-01-04T23:47:00'],['2027-01-05T03:20:00','2027-01-05T04:13:00']] }
+    ];
+
+    const TITHIS = [
+      { name:'সপ্তমী', pk:'krishna', num:22, start:'2026-12-29T19:45:32', end:'2026-12-30T18:30:05' },
+      { name:'অষ্টমী', pk:'krishna', num:23, start:'2026-12-30T18:30:05', end:'2026-12-31T17:40:36' },
+      { name:'নবমী', pk:'krishna', num:24, start:'2026-12-31T17:40:36', end:'2027-01-01T17:20:14' },
+      { name:'দশমী', pk:'krishna', num:25, start:'2027-01-01T17:20:14', end:'2027-01-02T17:31:00' },
+      { name:'একাদশী', pk:'krishna', num:26, start:'2027-01-02T17:31:00', end:'2027-01-03T18:13:19', eka:true },
+      { name:'দ্বাদশী', pk:'krishna', num:27, start:'2027-01-03T18:13:19', end:'2027-01-04T19:25:34' },
+      { name:'ত্রয়োদশী', pk:'krishna', num:28, start:'2027-01-04T19:25:34', end:'2027-01-05T21:03:46' },
+      { name:'চতুর্দশী', pk:'krishna', num:29, start:'2027-01-05T21:03:46', end:'2027-01-06T23:01:29' },
+      { name:'অমাবস্যা', pk:'krishna', num:30, start:'2027-01-06T23:01:29', end:'2027-01-08T01:10:14', ama:true }
+    ].map(t => ({ ...t, startMs: parseBST(t.start), endMs: parseBST(t.end) }));
+
+    const YEAR_DATA = [
+      { m:1, mn:'জানু', sr:6.72, ss:17.53, bmS:4.95, bmE:5.83 },
+      { m:2, mn:'ফেব্রু', sr:6.52, ss:17.88, bmS:4.83, bmE:5.68 },
+      { m:3, mn:'মার্চ', sr:6.13, ss:18.12, bmS:4.52, bmE:5.32 },
+      { m:4, mn:'এপ্রি', sr:5.62, ss:18.32, bmS:4.12, bmE:4.87 },
+      { m:5, mn:'মে', sr:5.27, ss:18.55, bmS:3.83, bmE:4.55 },
+      { m:6, mn:'জুন', sr:5.17, ss:18.77, bmS:3.78, bmE:4.48 },
+      { m:7, mn:'জুলাই', sr:5.32, ss:18.80, bmS:3.92, bmE:4.62 },
+      { m:8, mn:'আগস্ট', sr:5.55, ss:18.53, bmS:4.08, bmE:4.82 },
+      { m:9, mn:'সেপ্টে', sr:5.73, ss:18.03, bmS:4.18, bmE:4.95 },
+      { m:10, mn:'অক্টো', sr:5.92, ss:17.53, bmS:4.27, bmE:5.08 },
+      { m:11, mn:'নভে', sr:6.20, ss:17.20, bmS:4.47, bmE:5.33 },
+      { m:12, mn:'ডিসে', sr:6.53, ss:17.22, bmS:4.77, bmE:5.65 }
+    ];
+
+    const COLORS = {
+      amritayoga: '#10B981', mahendrayoga: '#14B8A6', kulikbela: '#F59E0B',
+      kulikratri: '#F59E0B', barbela: '#F97316', kalbela: '#EF4444',
+      kalratri: '#BE123C', neutral: '#334155'
+    };
+    const NAMES = {
+      amritayoga: 'অমৃতযোগ', mahendrayoga: 'মাহেন্দ্রযোগ', kulikbela: 'কুলিকবেলা',
+      kulikratri: 'কুলিকরাত্রি', barbela: 'বারবেলা', kalbela: 'কালবেলা',
+      kalratri: 'কালরাত্রি', neutral: 'সাধারণ সময়'
+    };
+
+    function resolveDaySegments(rawObj, rangeStart, rangeEnd) {
+      const types = ['kalratri','kalbela','barbela','kulikbela','kulikratri','mahendrayoga','amritayoga'];
+      const pts = new Set([rangeStart, rangeEnd]);
+      const parsed = {};
+      types.forEach(t => {
+        parsed[t] = (rawObj[t] || rawObj[{kalratri:'kr',kalbela:'kb',barbela:'bb',kulikbela:'ku',kulikratri:'kur',mahendrayoga:'ma',amritayoga:'am'}[t]] || [])
+          .map(([a,b]) => [parseBST(a), parseBST(b)]);
+        parsed[t].forEach(([a,b]) => {
+          if (a > rangeStart && a < rangeEnd) pts.add(a);
+          if (b > rangeStart && b < rangeEnd) pts.add(b);
+        });
+      });
+      const arr = Array.from(pts).sort((a,b) => a-b);
+      const segs = [];
+      for (let i = 0; i < arr.length - 1; i++) {
+        const s = arr[i], e = arr[i+1];
+        if (e - s < 1000) continue;
+        const mid = (s + e) / 2;
+        const active = types.filter(t => parsed[t].some(([a,b]) => mid >= a && mid < b));
+        const bad = active.find(t => ['kalratri','kalbela','barbela','kulikbela','kulikratri'].includes(t));
+        const good = active.find(t => ['mahendrayoga','amritayoga'].includes(t));
+        const status = bad || good || 'neutral';
+        const clash = Boolean(bad && good);
+        const seg = { start: s, end: e, status, clash, bad, good };
+        const prev = segs[segs.length - 1];
+        if (prev && prev.status === seg.status && prev.clash === seg.clash && Math.abs(prev.end - seg.start) < 2000) {
+          prev.end = seg.end;
+        } else {
+          segs.push(seg);
+        }
+      }
+      return segs;
+    }
+
+    const SEGS_FULL = resolveDaySegments(RAW_JAN1, DAY_START_MS, parseBST('2027-01-02T07:00:00'));
+    const SEGS_24H_SOLAR = resolveDaySegments(RAW_JAN1, parseBST(RAW_JAN1.sunrise), parseBST(RAW_JAN1.nextSunrise));
+
+    // Helpers
+    const svgEl = (tag, attrs = {}) => {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+      return el;
+    };
+    const polar = (cx, cy, r, deg) => {
+      const rad = (deg - 90) * Math.PI / 180;
+      return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+    };
+    const arcD = (cx, cy, r, sDeg, eDeg) => {
+      let sweep = eDeg - sDeg;
+      if (sweep <= 0.01) return '';
+      if (sweep >= 359.95) sweep = 359.9;
+      const [x1, y1] = polar(cx, cy, r, sDeg);
+      const [x2, y2] = polar(cx, cy, r, sDeg + sweep);
+      return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${sweep > 180 ? 1 : 0} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+    };
+    const getBST = ms => {
+      const d = new Date(ms + 6 * 3600000);
+      return { h: d.getUTCHours(), min: d.getUTCMinutes(), s: d.getUTCSeconds(), d: d.getUTCDate() };
+    };
+    const fmt12 = (ms, showAP = true) => {
+      const p = getBST(ms);
+      const h12 = p.h % 12 || 12;
+      const ap = p.h >= 12 ? ' PM' : ' AM';
+      return `${h12}:${pad2(p.min)}${showAP ? ap : ''}`;
+    };
+    const fmt12Bn = (ms, showAP = true) => {
+      const p = getBST(ms);
+      const h12 = p.h % 12 || 12;
+      const ap = p.h >= 12 ? ' PM' : ' AM';
+      return `${bn(h12)}:${bn(pad2(p.min))}${showAP ? ap : ''}`;
+    };
+    const fmtDur = ms => {
+      const m = Math.max(0, Math.round(ms / 60000));
+      const h = Math.floor(m / 60), rm = m % 60;
+      return h > 0 ? `${bn(h)}ঘ ${bn(rm)}মি` : `${bn(rm)}মি`;
+    };
+    const msToDeg12 = ms => {
+      const p = getBST(ms);
+      return (((p.h % 12) + p.min / 60 + p.s / 3600) / 12) * 360;
+    };
+    const msToDeg24NoonTop = ms => {
+      const p = getBST(ms);
+      const hrs = p.h + p.min / 60 + p.s / 3600;
+      return (((hrs - 12 + 24) % 24) / 24) * 360;
+    };
+    const degDiff = (a, b) => {
+      let d = (b - a + 360) % 360;
+      return d;
+    };
+    const isLight = () => document.documentElement.getAttribute('data-theme') === 'light';
+
+    function makeSharedDefs(idPrefix) {
+      const defs = svgEl('defs');
+      const pClash = svgEl('pattern', { id: `${idPrefix}-clash`, width: 8, height: 8, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' });
+      pClash.appendChild(svgEl('rect', { width: 8, height: 8, fill: '#EF4444' }));
+      pClash.appendChild(svgEl('line', { x1: 0, y1: 0, x2: 0, y2: 8, stroke: '#10B981', 'stroke-width': 2.6, 'stroke-dasharray': '3,2' }));
+      defs.appendChild(pClash);
+
+      const pKr = svgEl('pattern', { id: `${idPrefix}-kr`, width: 8, height: 8, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(-45)' });
+      pKr.appendChild(svgEl('rect', { width: 8, height: 8, fill: '#BE123C' }));
+      pKr.appendChild(svgEl('line', { x1: 0, y1: 0, x2: 0, y2: 8, stroke: '#881337', 'stroke-width': 3 }));
+      defs.appendChild(pKr);
+
+      const pKrClash = svgEl('pattern', { id: `${idPrefix}-krc`, width: 8, height: 8, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' });
+      pKrClash.appendChild(svgEl('rect', { width: 8, height: 8, fill: '#BE123C' }));
+      pKrClash.appendChild(svgEl('line', { x1: 0, y1: 0, x2: 0, y2: 8, stroke: '#10B981', 'stroke-width': 2.5, 'stroke-dasharray': '3,2' }));
+      defs.appendChild(pKrClash);
+
+      const pKbClash = svgEl('pattern', { id: `${idPrefix}-kbc`, width: 8, height: 8, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' });
+      pKbClash.appendChild(svgEl('rect', { width: 8, height: 8, fill: '#F97316' }));
+      pKbClash.appendChild(svgEl('line', { x1: 0, y1: 0, x2: 0, y2: 8, stroke: '#10B981', 'stroke-width': 2.5, 'stroke-dasharray': '3,2' }));
+      defs.appendChild(pKbClash);
+
+      const pKuClash = svgEl('pattern', { id: `${idPrefix}-kuc`, width: 8, height: 8, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' });
+      pKuClash.appendChild(svgEl('rect', { width: 8, height: 8, fill: '#F59E0B' }));
+      pKuClash.appendChild(svgEl('line', { x1: 0, y1: 0, x2: 0, y2: 8, stroke: '#10B981', 'stroke-width': 2.5, 'stroke-dasharray': '3,2' }));
+      defs.appendChild(pKuClash);
+
+      const moonGrad = svgEl('radialGradient', { id: `${idPrefix}-moon`, cx: '36%', cy: '35%', r: '66%' });
+      moonGrad.appendChild(svgEl('stop', { offset: '0%', 'stop-color': '#FFFBEB' }));
+      moonGrad.appendChild(svgEl('stop', { offset: '60%', 'stop-color': '#FDE68A' }));
+      moonGrad.appendChild(svgEl('stop', { offset: '100%', 'stop-color': '#D97706' }));
+      defs.appendChild(moonGrad);
+      return defs;
+    }
+
+    function segFill(seg, idPrefix) {
+      if (seg.clash) {
+        if (seg.status === 'kalratri') return `url(#${idPrefix}-krc)`;
+        if (seg.status === 'barbela') return `url(#${idPrefix}-kbc)`;
+        if (seg.status === 'kulikbela' || seg.status === 'kulikratri') return `url(#${idPrefix}-kuc)`;
+        return `url(#${idPrefix}-clash)`;
+      }
+      if (seg.status === 'kalratri') return `url(#${idPrefix}-kr)`;
+      return COLORS[seg.status];
+    }
+
+    function showTT(ev, title, time, desc) {
+      const el = document.getElementById('tooltip');
+      document.getElementById('tt-title').textContent = title;
+      document.getElementById('tt-time').textContent = time;
+      document.getElementById('tt-desc').textContent = desc || '';
+      el.style.left = `${Math.min(window.innerWidth - 140, Math.max(140, ev.clientX))}px`;
+      el.style.top = `${Math.max(85, ev.clientY - 12)}px`;
+      el.classList.add('show');
+    }
+    const hideTT = () => document.getElementById('tooltip').classList.remove('show');
+    function bindTT(node, seg) {
+      node.style.cursor = 'pointer';
+      node.addEventListener('mousemove', ev => showTT(
+        ev,
+        `${NAMES[seg.status]}${seg.clash ? ' (সংঘর্ষ!)' : ''}`,
+        `${fmt12(seg.start)} → ${fmt12(seg.end)} (${fmtDur(seg.end - seg.start)})`,
+        seg.clash ? 'অমৃতযোগের ওপর অশুভ বেলা পড়েছে — সতর্ক থাকুন।' : (seg.status === 'amritayoga' ? 'নির্ভেজাল শুভ সময়।' : '')
+      ));
+      node.addEventListener('mouseleave', hideTT);
+    }
+
+    function getHalfBounds(nowMs) {
+      const p = getBST(nowMs);
+      const isPM = p.h >= 12;
+      const a = isPM ? parseBST('2027-01-01T12:00:00') : parseBST('2027-01-01T00:00:00');
+      const b = isPM ? parseBST('2027-01-02T00:00:00') : parseBST('2027-01-01T12:00:00');
+      return { isPM, a, b, oa: isPM ? DAY_START_MS : DAY_START_MS + 12*3600000, ob: isPM ? DAY_START_MS + 12*3600000 : DAY_END_MS };
+    }
+
+    function getCurNext(nowMs) {
+      const curIdx = SEGS_FULL.findIndex(s => nowMs >= s.start && nowMs < s.end);
+      const cur = curIdx >= 0 ? SEGS_FULL[curIdx] : SEGS_FULL[0];
+      const next = curIdx >= 0 && curIdx + 1 < SEGS_FULL.length ? SEGS_FULL[curIdx + 1] : null;
+      const after = curIdx >= 0 && curIdx + 2 < SEGS_FULL.length ? SEGS_FULL[curIdx + 2] : null;
+      return { cur, next, after };
+    }
+
+    function getTithiAt(ms) {
+      return TITHIS.find(t => ms >= t.startMs && ms < t.endMs) || TITHIS[2];
+    }
+
+    function addText(parent, x, y, txt, attrs = {}) {
+      const t = svgEl('text', { x, y, ...attrs });
+      t.textContent = txt;
+      parent.appendChild(t);
+      return t;
+    }
+
+    function drawClockHands(svg, cx, cy, nowMs, mode, accent, rHour, rMin, rSec) {
+      const p = getBST(nowMs);
+      const hAng = mode === '12h'
+        ? (((p.h % 12) + p.min / 60) / 12) * 360
+        : (((p.h + p.min / 60 - 12 + 24) % 24) / 24) * 360;
+      const [hx, hy] = polar(cx, cy, rHour, hAng);
+      const [mx, my] = polar(cx, cy, rMin, ((p.min + p.s / 60) / 60) * 360);
+      svg.appendChild(svgEl('line', { x1: cx, y1: cy, x2: hx, y2: hy, stroke: 'var(--text)', 'stroke-width': 4.6, 'stroke-linecap': 'round' }));
+      if (mode === '12h') {
+        svg.appendChild(svgEl('line', { x1: cx, y1: cy, x2: mx, y2: my, stroke: 'var(--text)', 'stroke-width': 2.8, 'stroke-linecap': 'round', opacity: 0.9 }));
+      }
+      if (rSec) {
+        const [sx, sy] = polar(cx, cy, rSec, hAng);
+        svg.appendChild(svgEl('line', { x1: cx, y1: cy, x2: sx, y2: sy, stroke: accent, 'stroke-width': 1.8, 'stroke-dasharray': '2,2', opacity: 0.85 }));
+      }
+      svg.appendChild(svgEl('circle', { cx, cy, r: 5.5, fill: accent, stroke: 'var(--card)', 'stroke-width': 2 }));
+    }
+
+    /***********************************************************************
+     * 1. 12H WATCH RENDERERS (OLD vs A vs B vs C)
+     ***********************************************************************/
+    function render12hOld(nowMs) {
+      const svg = document.getElementById('svg-12h-old');
+      svg.innerHTML = '';
+      svg.appendChild(makeSharedDefs('o12'));
+      const cx = 210, cy = 195, r = 148, sw = 24;
+      const { a, b, oa, ob } = getHalfBounds(nowMs);
+      const { cur } = getCurNext(nowMs);
+
+      svg.appendChild(svgEl('circle', { cx, cy, r: 180, fill: 'var(--dial-face)', stroke: 'var(--border-strong)', 'stroke-width': 1.3 }));
+      svg.appendChild(svgEl('circle', { cx, cy, r, fill: 'none', stroke: 'var(--dial-track)', 'stroke-width': sw }));
+      svg.appendChild(svgEl('circle', { cx, cy, r: 122, fill: 'none', stroke: 'var(--dial-track)', 'stroke-width': 8 }));
+
+      // Continuous touching flat arcs (exact old problem!)
+      SEGS_FULL.forEach(s => {
+        if (s.end > a && s.start < b) {
+          const sd = msToDeg12(Math.max(a, s.start)), ed = msToDeg12(Math.min(b, s.end));
+          const sweep = ed <= sd ? ed + 360 : ed;
+          const p = svgEl('path', { d: arcD(cx, cy, r, sd, sweep), fill: 'none', stroke: segFill(s, 'o12'), 'stroke-width': sw, opacity: s.status === 'neutral' ? 0.34 : 0.95 });
+          bindTT(p, s); svg.appendChild(p);
+        }
+        if (s.end > oa && s.start < ob) {
+          const sd = msToDeg12(Math.max(oa, s.start)), ed = msToDeg12(Math.min(ob, s.end));
+          const sweep = ed <= sd ? ed + 360 : ed;
+          svg.appendChild(svgEl('path', { d: arcD(cx, cy, 122, sd, sweep), fill: 'none', stroke: segFill(s, 'o12'), 'stroke-width': 8, opacity: 0.42 }));
+        }
+      });
+
+      for (let i = 0; i < 12; i++) {
+        const [x, y] = polar(cx, cy, 169, i * 30);
+        addText(svg, x, y + 3.5, i === 0 ? '12' : String(i), { 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 700, fill: 'var(--text)', class: 'mono' });
+      }
+      svg.appendChild(svgEl('circle', { cx, cy, r: 100, fill: 'var(--card)', stroke: 'var(--border)' }));
+      addText(svg, cx, cy - 30, 'আগের ভার্সন', { 'text-anchor': 'middle', 'font-size': 10, fill: '#fb7185', 'font-weight': 700 });
+      addText(svg, cx, cy + 36, fmt12(nowMs), { 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 800, fill: 'var(--text)', class: 'mono' });
+      addText(svg, cx, cy + 54, NAMES[cur.status], { 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': 700, fill: COLORS[cur.status] });
+      drawClockHands(svg, cx, cy, nowMs, '12h', COLORS[cur.status], 62, 88);
+    }
+
+    function render12hA(nowMs) {
+      const svg = document.getElementById('svg-12h-a');
+      svg.innerHTML = '';
+      svg.appendChild(makeSharedDefs('a12'));
+      const cx = 230, cy = 200, r = 136, sw = 26;
+      const { isPM, a, b } = getHalfBounds(nowMs);
+      const { cur, next } = getCurNext(nowMs);
+      const accent = COLORS[cur.status];
+
+      svg.appendChild(svgEl('circle', { cx, cy, r: 170, fill: 'var(--dial-face)', stroke: 'var(--border-strong)', 'stroke-width': 1.2 }));
+      svg.appendChild(svgEl('circle', { cx, cy, r, fill: 'none', stroke: 'var(--dial-track)', 'stroke-width': sw }));
+
+      const visible = SEGS_FULL.filter(s => s.end > a && s.start < b).map(s => ({
+        ...s, cs: Math.max(a, s.start), ce: Math.min(b, s.end)
+      }));
+
+      // Draw arcs with explicit GAP, PAST dimming, ACTIVE glow
+      visible.forEach(s => {
+        let sd = msToDeg12(s.cs), ed = msToDeg12(s.ce);
+        if (ed <= sd) ed += 360;
+        const gap = Math.min(1.4, (ed - sd) * 0.14);
+        const isPast = s.ce <= nowMs;
+        const isActive = nowMs >= s.cs && nowMs < s.ce;
+        const isNext = next && s.start === next.start;
+
+        const path = svgEl('path', {
+          d: arcD(cx, cy, r, sd + gap, ed - gap),
+          fill: 'none', stroke: segFill(s, 'a12'),
+          'stroke-width': isActive ? sw + 6 : (isNext ? sw + 2 : sw - 2),
+          opacity: isPast ? 0.24 : (isActive ? 1 : (s.status === 'neutral' ? 0.35 : 0.85)),
+          style: isActive ? `filter: drop-shadow(0 0 8px ${accent})` : ''
+        });
+        bindTT(path, s); svg.appendChild(path);
+
+        // Crisp white/dark radial boundary divider line
+        const [dx1, dy1] = polar(cx, cy, r - sw/2 - 3, sd);
+        const [dx2, dy2] = polar(cx, cy, r + sw/2 + 4, sd);
+        svg.appendChild(svgEl('line', { x1: dx1, y1: dy1, x2: dx2, y2: dy2, stroke: isLight() ? '#0f172a' : '#f8fafc', 'stroke-width': isActive || isNext ? 2 : 1.1, opacity: isPast ? 0.3 : 0.78 }));
+
+        // Highlight active bracket arc
+        if (isActive) {
+          svg.appendChild(svgEl('path', {
+            d: arcD(cx, cy, r + sw/2 + 8, sd + 0.8, ed - 0.8),
+            fill: 'none', stroke: accent, 'stroke-width': 2.5, 'stroke-linecap': 'round'
+          }));
+        }
+      });
+
+      // Smart non-overlapping boundary time pins (show current end + next starts)
+      const pinTimes = new Map();
+      visible.forEach(s => {
+        if (s.cs > a + 60000 && (s.status !== 'neutral' || (next && s.start === next.start) || s.start === cur.start)) {
+          pinTimes.set(s.cs, s);
+        }
+      });
+      if (cur && cur.end > a && cur.end <= b) pinTimes.set(cur.end, { start: cur.end, status: next ? next.status : 'neutral', isNextPin: true });
+
+      const usedDegs = [];
+      Array.from(pinTimes.entries()).sort((x, y) => x[0] - y[0]).forEach(([ts, info]) => {
+        const d = msToDeg12(ts);
+        if (usedDegs.some(ud => Math.min(Math.abs(d - ud), 360 - Math.abs(d - ud)) < 22) && !info.isNextPin && ts !== cur.start) return;
+        usedDegs.push(d);
+        const isKey = info.isNextPin || ts === cur.start;
+        const [px1, py1] = polar(cx, cy, r + sw/2 + 3, d);
+        const [px2, py2] = polar(cx, cy, r + sw/2 + (isKey ? 24 : 17), d);
+        const [lx, ly] = polar(cx, cy, r + sw/2 + (isKey ? 40 : 30), d);
+        svg.appendChild(svgEl('line', { x1: px1, y1: py1, x2: px2, y2: py2, stroke: info.isNextPin ? '#38bdf8' : 'var(--dim)', 'stroke-width': isKey ? 1.6 : 1 }));
+        svg.appendChild(svgEl('circle', { cx: px1, cy: py1, r: isKey ? 3.2 : 2, fill: info.isNextPin ? '#38bdf8' : 'var(--text)' }));
+
+        if (isKey) {
+          svg.appendChild(svgEl('rect', { x: lx - 24, y: ly - 9, width: 48, height: 18, rx: 5, fill: info.isNextPin ? '#0284c7' : 'var(--card-elev)', stroke: info.isNextPin ? '#38bdf8' : 'var(--border-strong)', 'stroke-width': 1 }));
+          addText(svg, lx, ly + 3.5, fmt12(ts, false), { 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 800, fill: info.isNextPin ? '#fff' : 'var(--text)', class: 'mono' });
+        } else {
+          addText(svg, lx, ly + 3, fmt12(ts, false), { 'text-anchor': 'middle', 'font-size': 8.5, 'font-weight': 700, fill: 'var(--muted)', class: 'mono' });
+        }
+      });
+
+      // 12 o'clock AM/PM handoff notch
+      svg.appendChild(svgEl('rect', { x: cx - 32, y: 12, width: 64, height: 19, rx: 9.5, fill: isPM ? 'rgba(99,102,241,0.22)' : 'rgba(251,191,36,0.22)', stroke: isPM ? '#818cf8' : '#fbbf24' }));
+      addText(svg, cx, 25, isPM ? 'দুপুর→রাত PM' : 'রাত→দুপুর AM', { 'text-anchor': 'middle', 'font-size': 8.5, 'font-weight': 800, fill: isLight() ? 'var(--text)' : '#f8fafc' });
+
+      // Inner hour numbers
+      for (let i = 0; i < 12; i++) {
+        const [x, y] = polar(cx, cy, 110, i * 30);
+        addText(svg, x, y + 3.5, i === 0 ? '12' : String(i), { 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 700, fill: 'var(--dim)', class: 'mono' });
+      }
+
+      // Now dot on ring
+      const nowDeg = msToDeg12(nowMs);
+      const [nx, ny] = polar(cx, cy, r, nowDeg);
+      svg.appendChild(svgEl('circle', { cx: nx, cy: ny, r: 7, fill: '#fff', stroke: accent, 'stroke-width': 3 }));
+
+      // Center face
+      svg.appendChild(svgEl('circle', { cx, cy, r: 96, fill: 'var(--card)', stroke: accent, 'stroke-width': 1.6, opacity: 0.95 }));
+      addText(svg, cx, cy - 42, isPM ? 'এখন · PM অর্ধেক' : 'এখন · AM অর্ধেক', { 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 700, fill: 'var(--muted)' });
+      addText(svg, cx, cy + 28, fmt12(nowMs), { 'text-anchor': 'middle', 'font-size': 19, 'font-weight': 800, fill: 'var(--text)', class: 'mono' });
+      addText(svg, cx, cy + 45, `${NAMES[cur.status]}`, { 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 800, fill: accent });
+      addText(svg, cx, cy + 61, `বাকি ${fmtDur(cur.end - nowMs)} → ${fmt12(cur.end, false)}`, { 'text-anchor': 'middle', 'font-size': 9.5, fill: '#38bdf8', class: 'mono', 'font-weight': 700 });
+      drawClockHands(svg, cx, cy, nowMs, '12h', accent, 52, 74, r - 20);
+    }
+
+    function render12hB(nowMs) {
+      const svg = document.getElementById('svg-12h-b');
+      svg.innerHTML = '';
+      svg.appendChild(makeSharedDefs('b12'));
+      const cx = 230, cy = 188, rOut = 138, swOut = 22, rIn = 108, swIn = 12;
+      const { isPM, a, b, oa, ob } = getHalfBounds(nowMs);
+      const { cur, next, after } = getCurNext(nowMs);
+      const accent = COLORS[cur.status];
+
+      svg.appendChild(svgEl('circle', { cx, cy, r: 168, fill: 'var(--dial-face)', stroke: 'var(--border-strong)', 'stroke-width': 1.2 }));
+      svg.appendChild(svgEl('circle', { cx, cy, r: rOut, fill: 'none', stroke: 'var(--dial-track)', 'stroke-width': swOut }));
+      svg.appendChild(svgEl('circle', { cx, cy, r: rIn, fill: 'none', stroke: 'var(--dial-track)', 'stroke-width': swIn }));
+
+      // Outer = CURRENT half
+      SEGS_FULL.filter(s => s.end > a && s.start < b).forEach(s => {
+        const cs = Math.max(a, s.start), ce = Math.min(b, s.end);
+        let sd = msToDeg12(cs), ed = msToDeg12(ce);
+        if (ed <= sd) ed += 360;
+        const gap = Math.min(1.2, (ed - sd) * 0.14);
+        const isPast = ce <= nowMs;
+        const isActive = nowMs >= cs && nowMs < ce;
+        const p = svgEl('path', { d: arcD(cx, cy, rOut, sd + gap, ed - gap), fill: 'none', stroke: segFill(s, 'b12'), 'stroke-width': isActive ? swOut + 4 : swOut, opacity: isPast ? 0.25 : (isActive ? 1 : (s.status === 'neutral' ? 0.35 : 0.88)) });
+        bindTT(p, s); svg.appendChild(p);
+      });
+
+      // Inner = OPPOSITE half
+      SEGS_FULL.filter(s => s.end > oa && s.start < ob).forEach(s => {
+        const cs = Math.max(oa, s.start), ce = Math.min(ob, s.end);
+        let sd = msToDeg12(cs), ed = msToDeg12(ce);
+        if (ed <= sd) ed += 360;
+        const gap = Math.min(1.0, (ed - sd) * 0.12);
+        const p = svgEl('path', { d: arcD(cx, cy, rIn, sd + gap, ed - gap), fill: 'none', stroke: segFill(s, 'b12'), 'stroke-width': swIn, opacity: s.status === 'neutral' ? 0.25 : 0.65 });
+        bindTT(p, s); svg.appendChild(p);
+      });
+
+      // Explicit Ring Legend badges on LEFT & RIGHT margins
+      const drawBadge = (x, y, txt, col) => {
+        svg.appendChild(svgEl('rect', { x: x - 52, y: y - 10, width: 104, height: 20, rx: 10, fill: 'var(--card-elev)', stroke: col, 'stroke-width': 1.2 }));
+        addText(svg, x, y + 3.5, txt, { 'text-anchor': 'middle', 'font-size': 9, 'font-weight': 800, fill: 'var(--text)' });
+      };
+      drawBadge(62, 30, isPM ? 'বাইরে: এখন (PM)' : 'বাইরে: এখন (AM)', accent);
+      drawBadge(398, 30, isPM ? 'ভেতরে: পরের AM' : 'ভেতরে: পরের PM', '#818cf8');
+
+      // Hour numbers on rim
+      for (let i = 0; i < 12; i++) {
+        const [x, y] = polar(cx, cy, 159, i * 30);
+        addText(svg, x, y + 3.5, i === 0 ? '12' : String(i), { 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 700, fill: 'var(--muted)', class: 'mono' });
+      }
+
+      // Now & Next marker dots
+      const [nx, ny] = polar(cx, cy, rOut, msToDeg12(nowMs));
+      svg.appendChild(svgEl('circle', { cx: nx, cy: ny, r: 6.5, fill: '#fff', stroke: accent, 'stroke-width': 2.8 }));
+      if (next && next.start >= a && next.start <= b) {
+        const nd = msToDeg12(next.start);
+        const [qx1, qy1] = polar(cx, cy, rOut - 13, nd);
+        const [qx2, qy2] = polar(cx, cy, rOut + 15, nd);
+        svg.appendChild(svgEl('line', { x1: qx1, y1: qy1, x2: qx2, y2: qy2, stroke: '#38bdf8', 'stroke-width': 2.2 }));
+      }
+
+      svg.appendChild(svgEl('circle', { cx, cy, r: 88, fill: 'var(--card)', stroke: 'var(--border)' }));
+      addText(svg, cx, cy + 30, fmt12(nowMs), { 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 800, fill: 'var(--text)', class: 'mono' });
+      addText(svg, cx, cy + 47, `পরবর্তী: ${next ? fmt12(next.start, false) : '--'}`, { 'text-anchor': 'middle', 'font-size': 9.5, fill: '#38bdf8', 'font-weight': 700, class: 'mono' });
+      drawClockHands(svg, cx, cy, nowMs, '12h', accent, 48, 68);
+
+      // Now -> Next flow strip below
+      const flow = document.getElementById('flow-12h-b');
+      flow.innerHTML = `
+        <div class="flow-pill" style="border-color:${accent};">
+          <div class="flow-pill-lbl">● এখন চলছে (${fmtDur(cur.end - nowMs)} বাকি)</div>
+          <div class="flow-pill-name"><span class="swatch" style="background:${COLORS[cur.status]}"></span>${NAMES[cur.status]}</div>
+          <div class="flow-pill-time">${fmt12(cur.start, false)} → ${fmt12(cur.end, false)}</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-pill">
+          <div class="flow-pill-lbl">পরবর্তী ধাপ${after ? ` • তারপর ${NAMES[after.status]}` : ''}</div>
+          <div class="flow-pill-name"><span class="swatch" style="background:${next ? COLORS[next.status] : '#334155'}"></span>${next ? NAMES[next.status] : '--'}</div>
+          <div class="flow-pill-time">${next ? `${fmt12(next.start, false)} → ${fmt12(next.end, false)} (${fmtDur(next.end - next.start)})` : '--'}</div>
+        </div>
+      `;
+    }
+
+    function render12hC(nowMs) {
+      const svg = document.getElementById('svg-12h-c');
+      svg.innerHTML = '';
+      svg.appendChild(makeSharedDefs('c12'));
+      const { cur, next } = getCurNext(nowMs);
+      const accent = COLORS[cur.status];
+
+      // Top: Clean minimal 12H analog watch + live summary side-by-side
+      const cx = 112, cy = 96, r = 68;
+      svg.appendChild(svgEl('circle', { cx, cy, r: 80, fill: 'var(--dial-face)', stroke: 'var(--border-strong)' }));
+      SEGS_FULL.filter(s => {
+        const hb = getHalfBounds(nowMs);
+        return s.end > hb.a && s.start < hb.b;
+      }).forEach(s => {
+        const hb = getHalfBounds(nowMs);
+        const sd = msToDeg12(Math.max(hb.a, s.start)), ed = msToDeg12(Math.min(hb.b, s.end));
+        const swp = ed <= sd ? ed + 360 : ed;
+        svg.appendChild(svgEl('path', { d: arcD(cx, cy, r, sd, swp), fill: 'none', stroke: segFill(s, 'c12'), 'stroke-width': 9, opacity: s.status === 'neutral' ? 0.25 : 0.85 }));
+      });
+      svg.appendChild(svgEl('circle', { cx, cy, r: 54, fill: 'var(--card)', stroke: accent, 'stroke-width': 1.2 }));
+      drawClockHands(svg, cx, cy, nowMs, '12h', accent, 30, 42);
+
+      // Right of mini dial: Big readable current & next readout
+      addText(svg, 215, 42, 'বর্তমান সময় ও চলমান যোগ', { 'font-size': 10.5, fill: 'var(--muted)', 'font-weight': 700 });
+      addText(svg, 215, 72, `${fmt12(nowMs)} · ${NAMES[cur.status]}`, { 'font-size': 19, fill: accent, 'font-weight': 800, class: 'mono' });
+      addText(svg, 215, 96, `শুরু: ${fmt12(cur.start)}   |   শেষ: ${fmt12(cur.end)}   |   বাকি: ${fmtDur(cur.end - nowMs)}`, { 'font-size': 11, fill: 'var(--text)', class: 'mono' });
+      if (next) {
+        svg.appendChild(svgEl('rect', { x: 215, y: 112, width: 262, height: 42, rx: 10, fill: 'var(--card-elev)', stroke: 'var(--border)' }));
+        svg.appendChild(svgEl('circle', { cx: 232, cy: 133, r: 6, fill: COLORS[next.status] }));
+        addText(svg, 246, 129, `পরবর্তী: ${NAMES[next.status]}${next.clash ? ' (সংঘর্ষ!)' : ''}`, { 'font-size': 12, fill: 'var(--text)', 'font-weight': 800 });
+        addText(svg, 246, 145, `${fmt12(next.start)} → ${fmt12(next.end)} (${fmtDur(next.end - next.start)})`, { 'font-size': 10, fill: '#38bdf8', class: 'mono', 'font-weight': 700 });
+      }
+
+      // Bottom: ZOOMED ±3 HOUR HORIZONTAL RULER (Now - 2h to Now + 4h)
+      const x0 = 24, w = 452, barY = 218, barH = 44;
+      const winStart = nowMs - 2 * 3600000;
+      const winEnd = nowMs + 4 * 3600000;
+      const span = winEnd - winStart;
+      const xOf = ms => x0 + ((ms - winStart) / span) * w;
+
+      addText(svg, x0, 198, 'জুমড টাইম রুলার (গত ২ ঘণ্টা  ◄  এখন  ►  পরের ৪ ঘণ্টা)', { 'font-size': 11, 'font-weight': 800, fill: 'var(--text)' });
+
+      // Track bg
+      svg.appendChild(svgEl('rect', { x: x0, y: barY, width: w, height: barH, rx: 10, fill: 'var(--dial-track)', stroke: 'var(--border)' }));
+
+      SEGS_FULL.forEach(s => {
+        if (s.end <= winStart || s.start >= winEnd) return;
+        const cs = Math.max(winStart, s.start), ce = Math.min(winEnd, s.end);
+        const sx = xOf(cs), swp = Math.max(2, xOf(ce) - sx);
+        const isPast = ce <= nowMs;
+        const rNode = svgEl('rect', { x: sx + 1, y: barY + 2, width: Math.max(1, swp - 2), height: barH - 4, rx: 6, fill: segFill(s, 'c12'), opacity: isPast ? 0.3 : (s.status === 'neutral' ? 0.42 : 0.95) });
+        bindTT(rNode, s); svg.appendChild(rNode);
+
+        if (swp > 52) {
+          addText(svg, sx + swp / 2, barY + 20, NAMES[s.status].slice(0, 7), { 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 800, fill: '#fff' });
+          addText(svg, sx + swp / 2, barY + 34, `${fmt12(s.start, false)}-${fmt12(s.end, false)}`, { 'text-anchor': 'middle', 'font-size': 8, fill: 'rgba(255,255,255,0.88)', class: 'mono' });
+        }
+        // Boundary divider tick & exact start label
+        if (s.start > winStart + 300000 && s.start < winEnd - 300000) {
+          const bx = xOf(s.start);
+          svg.appendChild(svgEl('line', { x1: bx, y1: barY - 6, x2: bx, y2: barY + barH + 8, stroke: 'var(--text)', 'stroke-width': 1.2, 'stroke-dasharray': '2,2', opacity: 0.7 }));
+          addText(svg, bx, barY + barH + 21, fmt12(s.start, false), { 'text-anchor': 'middle', 'font-size': 8.5, fill: 'var(--muted)', class: 'mono', 'font-weight': 700 });
+        }
+      });
+
+      // Hour ticks on top
+      const firstH = Math.ceil(winStart / 3600000) * 3600000;
+      for (let t = firstH; t <= winEnd; t += 3600000) {
+        const tx = xOf(t);
+        svg.appendChild(svgEl('line', { x1: tx, y1: barY - 5, x2: tx, y2: barY, stroke: 'var(--dim)' }));
+        addText(svg, tx, barY - 8, fmt12(t, true).replace(':00 ', ''), { 'text-anchor': 'middle', 'font-size': 8.5, fill: 'var(--dim)', class: 'mono' });
+      }
+
+      // Playhead "NOW"
+      const nowX = xOf(nowMs);
+      svg.appendChild(svgEl('line', { x1: nowX, y1: barY - 12, x2: nowX, y2: barY + barH + 12, stroke: '#fff', 'stroke-width': 2.6 }));
+      svg.appendChild(svgEl('rect', { x: nowX - 20, y: barY - 22, width: 40, height: 15, rx: 5, fill: accent }));
+      addText(svg, nowX, barY - 11.5, 'এখন', { 'text-anchor': 'middle', 'font-size': 8.5, 'font-weight': 800, fill: '#fff' });
+
+      // Mini 24H context bar at bottom
+      const my = 326;
+      addText(svg, x0, my - 8, 'পুরো ২৪ ঘণ্টার মধ্যে জুম করা অংশের অবস্থান (রাত ১২ → রাত ১২)', { 'font-size': 9.5, fill: 'var(--dim)', 'font-weight': 700 });
+      svg.appendChild(svgEl('rect', { x: x0, y: my, width: w, height: 18, rx: 6, fill: 'var(--dial-track)' }));
+      SEGS_FULL.filter(s => s.end > DAY_START_MS && s.start < DAY_END_MS).forEach(s => {
+        const a1 = Math.max(DAY_START_MS, s.start), b1 = Math.min(DAY_END_MS, s.end);
+        const sx = x0 + ((a1 - DAY_START_MS) / 86400000) * w;
+        const swp = Math.max(1, ((b1 - a1) / 86400000) * w);
+        svg.appendChild(svgEl('rect', { x: sx, y: my + 2, width: swp, height: 14, fill: segFill(s, 'c12'), opacity: s.status === 'neutral' ? 0.35 : 0.85 }));
+      });
+      const zx1 = x0 + Math.max(0, (winStart - DAY_START_MS) / 86400000) * w;
+      const zx2 = x0 + Math.min(1, (winEnd - DAY_START_MS) / 86400000) * w;
+      svg.appendChild(svgEl('rect', { x: zx1, y: my - 2, width: Math.max(6, zx2 - zx1), height: 22, rx: 4, fill: 'none', stroke: '#fff', 'stroke-width': 2 }));
+      ['12AM','6AM','12PM','6PM','12AM'].forEach((lb, i) => {
+        addText(svg, x0 + (i / 4) * w, my + 32, lb, { 'text-anchor': i === 0 ? 'start' : (i === 4 ? 'end' : 'middle'), 'font-size': 8.5, fill: 'var(--dim)', class: 'mono' });
+      });
+    }
+
+    /***********************************************************************
+     * 2. 24H SOLAR WATCH RENDERERS (A & B)
+     ***********************************************************************/
+    function render24hA(nowMs) {
+      const svg = document.getElementById('svg-24h-a');
+      svg.innerHTML = '';
+      svg.appendChild(makeSharedDefs('s24a'));
+      const cx = 230, cy = 200, r = 142, sw = 24;
+      const sr = parseBST(RAW_JAN1.sunrise), ss = parseBST(RAW_JAN1.sunset), nsr = parseBST(RAW_JAN1.nextSunrise);
+      const { cur } = getCurNext(nowMs);
+      const accent = COLORS[cur.status];
+
+      // Sky horizon tint inside face
+      svg.appendChild(svgEl('circle', { cx, cy, r: 174, fill: 'var(--dial-face)', stroke: 'var(--border-strong)', 'stroke-width': 1.3 }));
+      const srD = msToDeg24NoonTop(sr), ssD = msToDeg24NoonTop(ss);
+      // Day semi-zone (warm tint) & Night semi-zone (indigo tint)
+      const [sx, sy] = polar(cx, cy, 126, srD);
+      const [ex, ey] = polar(cx, cy, 126, ssD);
+      svg.appendChild(svgEl('path', { d: `M ${sx} ${sy} A 126 126 0 0 1 ${ex} ${ey} Z`, fill: 'rgba(251,191,36,0.08)' }));
+      svg.appendChild(svgEl('path', { d: `M ${ex} ${ey} A 126 126 0 1 1 ${sx} ${sy} Z`, fill: 'rgba(49,46,129,0.22)' }));
+      svg.appendChild(svgEl('line', { x1: sx, y1: sy, x2: ex, y2: ey, stroke: 'rgba(251,191,36,0.4)', 'stroke-dasharray': '4,4', 'stroke-width': 1.2 }));
+
+      // 1/8th Day and 1/8th Night division ticks (explaining Bela / Kalratri!)
+      for (let i = 1; i < 8; i++) {
+        const td = sr + (ss - sr) * (i / 8);
+        const tn = ss + (nsr - ss) * (i / 8);
+        [td, tn].forEach(ms => {
+          const d = msToDeg24NoonTop(ms);
+          const [x1, y1] = polar(cx, cy, r - sw/2 - 8, d);
+          const [x2, y2] = polar(cx, cy, r + sw/2 + 7, d);
+          svg.appendChild(svgEl('line', { x1, y1, x2, y2, stroke: 'var(--text)', 'stroke-width': 1, opacity: 0.42, 'stroke-dasharray': '2,2' }));
+        });
+      }
+
+      // Main 24H Yoga arcs
+      SEGS_24H_SOLAR.forEach(s => {
+        let sd = msToDeg24NoonTop(s.start), ed = msToDeg24NoonTop(s.end);
+        if (ed <= sd) ed += 360;
+        const p = svgEl('path', { d: arcD(cx, cy, r, sd + 0.5, ed - 0.5), fill: 'none', stroke: segFill(s, 's24a'), 'stroke-width': sw, opacity: s.status === 'neutral' ? 0.34 : 0.94 });
+        bindTT(p, s); svg.appendChild(p);
+      });
+
+      // Horizon labels
+      const [slx, sly] = polar(cx, cy, 178, srD);
+      const [elx, ely] = polar(cx, cy, 178, ssD);
+      addText(svg, slx - 6, sly - 6, `☀ ${fmt12(sr, false)}`, { 'text-anchor': 'end', 'font-size': 9.5, 'font-weight': 800, fill: '#FBBF24', class: 'mono' });
+      addText(svg, elx + 6, ely - 6, `☾ ${fmt12(ss, false)}`, { 'text-anchor': 'start', 'font-size': 9.5, 'font-weight': 800, fill: '#93C5FD', class: 'mono' });
+      addText(svg, cx, 18, 'মধ্যাহ্ন · 12 PM', { 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 700, fill: 'var(--muted)' });
+      addText(svg, cx, 390, 'মধ্যরাত্রি · 12 AM', { 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 700, fill: 'var(--muted)' });
+
+      // Inner day/night captions
+      addText(svg, cx, cy - 102, 'দিন (৮ ভাগ · ১ঘ ১৯মি প্রতি)', { 'text-anchor': 'middle', 'font-size': 8.5, fill: '#FBBF24', opacity: 0.85, 'font-weight': 700 });
+      addText(svg, cx, cy + 112, 'রাত (৮ ভাগ · ১ঘ ৪০মি প্রতি)', { 'text-anchor': 'middle', 'font-size': 8.5, fill: '#A5B4FC', opacity: 0.85, 'font-weight': 700 });
+
+      // Current hand
+      const nd = msToDeg24NoonTop(nowMs);
+      const [nx, ny] = polar(cx, cy, r, nd);
+      svg.appendChild(svgEl('circle', { cx: nx, cy: ny, r: 7, fill: '#fff', stroke: accent, 'stroke-width': 3 }));
+
+      svg.appendChild(svgEl('circle', { cx, cy, r: 84, fill: 'var(--card)', stroke: 'var(--border)' }));
+      addText(svg, cx, cy - 22, 'সৌর ২৪ ঘণ্টা', { 'text-anchor': 'middle', 'font-size': 9.5, fill: 'var(--muted)', 'font-weight': 700 });
+      addText(svg, cx, cy + 18, fmt12(nowMs), { 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 800, fill: 'var(--text)', class: 'mono' });
+      addText(svg, cx, cy + 36, NAMES[cur.status], { 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': 800, fill: accent });
+      drawClockHands(svg, cx, cy, nowMs, '24h', accent, 52, 0, r - 20);
+    }
+
+    function render24hB(nowMs) {
+      const svg = document.getElementById('svg-24h-b');
+      svg.innerHTML = '';
+      svg.appendChild(makeSharedDefs('s24b'));
+      const cx = 230, cy = 200;
+      const { cur } = getCurNext(nowMs);
+      const accent = COLORS[cur.status];
+
+      svg.appendChild(svgEl('circle', { cx, cy, r: 174, fill: 'var(--dial-face)', stroke: 'var(--border-strong)' }));
+
+      // Band 1 (outer): Yogas
+      SEGS_24H_SOLAR.forEach(s => {
+        let sd = msToDeg24NoonTop(s.start), ed = msToDeg24NoonTop(s.end);
+        if (ed <= sd) ed += 360;
+        const p = svgEl('path', { d: arcD(cx, cy, 150, sd + 0.4, ed - 0.4), fill: 'none', stroke: segFill(s, 's24b'), 'stroke-width': 18, opacity: s.status === 'neutral' ? 0.3 : 0.94 });
+        bindTT(p, s); svg.appendChild(p);
+      });
+
+      // Band 2 (middle): Tithi split (Navami -> Dashami at 17:20:14)
+      const splitMs = parseBST('2027-01-01T17:20:14');
+      const dSr = msToDeg24NoonTop(parseBST(RAW_JAN1.sunrise));
+      const dSp = msToDeg24NoonTop(splitMs);
+      const dNsr = msToDeg24NoonTop(parseBST(RAW_JAN1.nextSunrise));
+      svg.appendChild(svgEl('path', { d: arcD(cx, cy, 126, dSr, dSp < dSr ? dSp + 360 : dSp), fill: 'none', stroke: '#818CF8', 'stroke-width': 12, opacity: 0.85 }));
+      svg.appendChild(svgEl('path', { d: arcD(cx, cy, 126, dSp, dNsr < dSp ? dNsr + 360 : dNsr), fill: 'none', stroke: '#6366F1', 'stroke-width': 12, opacity: 0.45 }));
+      const [tpx, tpy] = polar(cx, cy, 126, dSp);
+      svg.appendChild(svgEl('circle', { cx: tpx, cy: tpy, r: 4.5, fill: '#FBBF24', stroke: '#000', 'stroke-width': 1 }));
+      addText(svg, tpx + 20, tpy + 3, 'নবমী→দশমী', { 'font-size': 8.5, fill: '#FBBF24', 'font-weight': 800 });
+
+      // Band 3 (inner): Brahma & Abhijit Muhurta
+      svg.appendChild(svgEl('circle', { cx, cy, r: 106, fill: 'none', stroke: 'var(--dial-track)', 'stroke-width': 10 }));
+      const drawSpecial = (a, b, col) => {
+        let sd = msToDeg24NoonTop(a), ed = msToDeg24NoonTop(b);
+        if (ed <= sd) ed += 360;
+        svg.appendChild(svgEl('path', { d: arcD(cx, cy, 106, sd, ed), fill: 'none', stroke: col, 'stroke-width': 11, style: `filter:drop-shadow(0 0 5px ${col})` }));
+      };
+      drawSpecial(SOLAR.brahmaStartMs, SOLAR.brahmaEndMs, '#A78BFA');
+      drawSpecial(SOLAR.abhijitStartMs, SOLAR.abhijitEndMs, '#34D399');
+
+      // Labels for 3 bands
+      addText(svg, cx, 18, '১ম: যোগ  ·  ২য়: তিথি  ·  ৩য়: ব্রহ্ম/অভিজিৎ', { 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 800, fill: 'var(--muted)' });
+      addText(svg, cx, 390, 'মধ্যাহ্ন উপরে · মধ্যরাত নিচে', { 'text-anchor': 'middle', 'font-size': 9.5, fill: 'var(--dim)' });
+
+      // Now needle crossing ALL 3 bands
+      const nd = msToDeg24NoonTop(nowMs);
+      const [x1, y1] = polar(cx, cy, 96, nd);
+      const [x2, y2] = polar(cx, cy, 162, nd);
+      svg.appendChild(svgEl('line', { x1, y1, x2, y2, stroke: '#fff', 'stroke-width': 2.6, 'stroke-linecap': 'round' }));
+
+      svg.appendChild(svgEl('circle', { cx, cy, r: 84, fill: 'var(--card)', stroke: 'var(--border)' }));
+      addText(svg, cx, cy - 22, 'সমন্বিত ২৪ ঘণ্টা', { 'text-anchor': 'middle', 'font-size': 9.5, fill: 'var(--muted)', 'font-weight': 700 });
+      addText(svg, cx, cy + 10, fmt12(nowMs), { 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 800, fill: 'var(--text)', class: 'mono' });
+      addText(svg, cx, cy + 29, `✦ ব্রহ্ম ৪:৫৪ · অভিজিৎ ১১:৪০`, { 'text-anchor': 'middle', 'font-size': 9, fill: '#A78BFA', class: 'mono', 'font-weight': 700 });
+      addText(svg, cx, cy + 44, `${getTithiAt(nowMs).name} (${nowMs < splitMs ? '→ দশমী ৫:২০' : 'চলমান'})`, { 'text-anchor': 'middle', 'font-size': 9.5, fill: '#FBBF24', 'font-weight': 700 });
+    }
+
+    /***********************************************************************
+     * 3. CHANDRA / TITHI RENDERERS (A, B, C)
+     ***********************************************************************/
+    function drawMoonDisc(svg, mcx, mcy, mr, frac, idPrefix) {
+      svg.appendChild(svgEl('circle', { cx: mcx, cy: mcy, r: mr + 6, fill: '#FDE68A', opacity: 0.1 }));
+      svg.appendChild(svgEl('circle', { cx: mcx, cy: mcy, r: mr, fill: '#1a2234', stroke: 'rgba(253,230,138,0.45)', 'stroke-width': 1 }));
+      const cosA = Math.cos(frac * 2 * Math.PI);
+      const rx = Math.abs(cosA) * mr;
+      const lit = `M ${mcx} ${mcy - mr} A ${mr} ${mr} 0 0 0 ${mcx} ${mcy + mr} A ${rx.toFixed(2)} ${mr} 0 0 ${cosA > 0 ? 1 : 0} ${mcx} ${mcy - mr} Z`;
+      svg.appendChild(svgEl('path', { d: lit, fill: `url(#${idPrefix}-moon)` }));
+    }
+
+    function renderTithiA(nowMs) {
+      const svg = document.getElementById('svg-tithi-a');
+      svg.innerHTML = '';
+      svg.appendChild(makeSharedDefs('ta'));
+      const cx = 220, cy = 205, rClock = 152, rCycle = 112;
+      const tCur = getTithiAt(nowMs);
+      const splitMs = parseBST('2027-01-01T17:20:14');
+
+      svg.appendChild(svgEl('circle', { cx, cy, r: 185, fill: 'var(--dial-face)', stroke: 'var(--border-strong)' }));
+
+      // OUTER RING = TODAY'S 24-HOUR CLOCK (Noon Top, Midnight Bottom)
+      // Shows exactly WHEN Navami ends and Dashami starts on the clock!
+      const dNavEnd = msToDeg24NoonTop(splitMs);
+      svg.appendChild(svgEl('path', { d: arcD(cx, cy, rClock, 180, dNavEnd < 180 ? dNavEnd + 360 : dNavEnd), fill: 'none', stroke: '#818CF8', 'stroke-width': 22, opacity: 0.92 }));
+      svg.appendChild(svgEl('path', { d: arcD(cx, cy, rClock, dNavEnd, dNavEnd + (180 - dNavEnd + 360) % 360), fill: 'none', stroke: '#38BDF8', 'stroke-width': 22, opacity: 0.85 }));
+
+      // Moon visibility arc on outer rim (00:00 -> 12:34 PM visible)
+      const dSet = msToDeg24NoonTop(SOLAR.moonSetMs);
+      svg.appendChild(svgEl('path', { d: arcD(cx, cy, rClock + 15, 180, dSet < 180 ? dSet + 360 : dSet), fill: 'none', stroke: '#FDE047', 'stroke-width': 3.5, opacity: 0.85 }));
+
+      // Split marker pin (5:20 PM Navami -> Dashami)
+      const [spx1, spy1] = polar(cx, cy, rClock - 15, dNavEnd);
+      const [spx2, spy2] = polar(cx, cy, rClock + 22, dNavEnd);
+      svg.appendChild(svgEl('line', { x1: spx1, y1: spy1, x2: spx2, y2: spy2, stroke: '#fff', 'stroke-width': 2.5 }));
+      const [slx, sly] = polar(cx, cy, rClock + 32, dNavEnd);
+      addText(svg, slx + 6, sly + 3, '৫:২০ PM', { 'text-anchor': 'start', 'font-size': 9, 'font-weight': 800, fill: '#FBBF24', class: 'mono' });
+      addText(svg, slx + 6, sly + 14, 'নবমী→দশমী', { 'text-anchor': 'start', 'font-size': 8, 'font-weight': 700, fill: 'var(--text)' });
+
+      // Clock labels
+      [{d:0,t:'12 PM'},{d:90,t:'6 PM'},{d:180,t:'12 AM'},{d:270,t:'6 AM'}].forEach(l => {
+        const [x,y] = polar(cx, cy, 183, l.d);
+        addText(svg, x, y + 3, l.t, { 'text-anchor':'middle', 'font-size':8.5, 'font-weight':700, fill:'var(--muted)', class:'mono' });
+      });
+
+      // INNER RING = 30-Tithi Lunar Month Context (smaller, organized)
+      for (let n = 1; n <= 30; n++) {
+        const sd = (180 + (n - 1) * 12) % 360 + 0.9;
+        const isShukla = n <= 15;
+        const isCur = n === tCur.num;
+        let col = isShukla ? '#FBBF24' : '#818CF8';
+        if (n === 11 || n === 26) col = '#14B8A6';
+        svg.appendChild(svgEl('path', {
+          d: arcD(cx, cy, rCycle, sd, sd + 10.2),
+          fill: 'none', stroke: col, 'stroke-width': isCur ? 14 : 9, opacity: isCur ? 1 : 0.25
+        }));
+      }
+
+      // Now dot on OUTER 24H CLOCK
+      const nd = msToDeg24NoonTop(nowMs);
+      const [nx, ny] = polar(cx, cy, rClock, nd);
+      svg.appendChild(svgEl('circle', { cx: nx, cy: ny, r: 7.5, fill: '#fff', stroke: '#818CF8', 'stroke-width': 3 }));
+
+      // Center Moon & text
+      svg.appendChild(svgEl('circle', { cx, cy, r: 88, fill: 'var(--card)', stroke: 'var(--border)' }));
+      drawMoonDisc(svg, cx, cy - 30, 26, 0.779, 'ta');
+      addText(svg, cx, cy + 12, 'কৃষ্ণপক্ষ · ৪১% আলো', { 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 700, fill: '#818CF8' });
+      addText(svg, cx, cy + 33, tCur.name, { 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 800, fill: 'var(--text)' });
+      const rem = Math.max(0, tCur.endMs - nowMs);
+      addText(svg, cx, cy + 51, `শেষ: ${fmt12(tCur.endMs)}`, { 'text-anchor': 'middle', 'font-size': 10, fill: 'var(--muted)', class: 'mono' });
+      addText(svg, cx, cy + 67, `বাকি ${fmtDur(rem)}`, { 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': 800, fill: '#10B981', class: 'mono' });
+
+      // Legend tags top corners
+      addText(svg, 14, 18, 'বাইরে: আজকের ২৪ঘ ঘড়ি', { 'font-size': 9, 'font-weight': 800, fill: '#38bdf8' });
+      addText(svg, 14, 31, 'হলুদ দাগ: চাঁদ আকাশে (১২:৩৪ PM অস্ত)', { 'font-size': 8.2, fill: '#FDE047' });
+      addText(svg, 426, 18, 'ভেতরে: ৩০ তিথি চক্র', { 'text-anchor': 'end', 'font-size': 9, 'font-weight': 800, fill: '#818CF8' });
+    }
+
+    function renderTithiB(nowMs) {
+      const svg = document.getElementById('svg-tithi-b');
+      svg.innerHTML = '';
+      svg.appendChild(makeSharedDefs('tb'));
+      const x0 = 20, w = 420;
+
+      // Top section: 7-Day continuous Tithi ribbon (Dec 30 -> Jan 7)
+      const wStart = parseBST('2026-12-30T12:00:00'), wEnd = parseBST('2027-01-08T01:10:14');
+      const xW = ms => x0 + ((ms - wStart) / (wEnd - wStart)) * w;
+      addText(svg, x0, 26, '১) আগামী ৭ দিনের ধারাবাহিক তিথি (কৃষ্ণপক্ষ → অমাবস্যা)', { 'font-size': 11, 'font-weight': 800, fill: 'var(--text)' });
+
+      TITHIS.forEach(t => {
+        if (t.endMs <= wStart || t.startMs >= wEnd) return;
+        const a = Math.max(wStart, t.startMs), b = Math.min(wEnd, t.endMs);
+        const sx = xW(a), swp = Math.max(2, xW(b) - sx);
+        const isCur = nowMs >= t.startMs && nowMs < t.endMs;
+        let col = t.ama ? '#6366F1' : (t.eka ? '#14B8A6' : '#4f46e5');
+        svg.appendChild(svgEl('rect', { x: sx + 1, y: 42, width: Math.max(1, swp - 2), height: 42, rx: 6, fill: col, opacity: isCur ? 1 : (t.ama || t.eka ? 0.72 : 0.35), stroke: isCur ? '#FBBF24' : 'none', 'stroke-width': 2 }));
+        if (swp > 38) {
+          addText(svg, sx + swp/2, 60, t.name.slice(0, 6), { 'text-anchor':'middle', 'font-size': 8.5, 'font-weight': 800, fill:'#fff' });
+          const dStr = `${getBST(t.endMs).d} জানু`;
+          addText(svg, sx + swp/2, 74, t.endMs < parseBST('2027-01-01T00:00:00') ? '৩১ ডিসে' : dStr, { 'text-anchor':'middle', 'font-size': 7.5, fill:'rgba(255,255,255,0.85)', class:'mono' });
+        }
+      });
+
+      // Highlight bracket for Today (Jan 1 00:00 -> 24:00)
+      const tx1 = xW(DAY_START_MS), tx2 = xW(DAY_END_MS);
+      svg.appendChild(svgEl('rect', { x: tx1, y: 38, width: tx2 - tx1, height: 50, rx: 5, fill: 'none', stroke: '#FBBF24', 'stroke-width': 2 }));
+      // Connector trapezoid down to Zoomed Today Bar!
+      svg.appendChild(svgEl('path', { d: `M ${tx1} 88 L ${x0} 142 L ${x0+w} 142 L ${tx2} 88 Z`, fill: 'rgba(251,191,36,0.08)', stroke: 'rgba(251,191,36,0.35)', 'stroke-dasharray': '3,3' }));
+
+      // Middle: Zoomed TODAY 24H CLOCK ALIGNED TITHI BAR
+      addText(svg, x0, 134, '২) আজ ১ জানুয়ারি — ২৪ ঘণ্টার ঘড়ির সাথে তিথি মেলানো (জুম ভিউ)', { 'font-size': 11, 'font-weight': 800, fill: '#FBBF24' });
+      const xD = ms => x0 + ((ms - DAY_START_MS) / 86400000) * w;
+      const splitMs = parseBST('2027-01-01T17:20:14');
+
+      // Navami block & Dashami block
+      svg.appendChild(svgEl('rect', { x: x0, y: 146, width: xD(splitMs) - x0 - 1, height: 48, rx: 8, fill: '#6366F1', opacity: 0.9 }));
+      svg.appendChild(svgEl('rect', { x: xD(splitMs) + 1, y: 146, width: (x0 + w) - xD(splitMs) - 1, height: 48, rx: 8, fill: '#0284c7', opacity: 0.85 }));
+      addText(svg, (x0 + xD(splitMs)) / 2, 168, 'কৃষ্ণ নবমী (সকাল থেকে বিকাল ৫:২০ পর্যন্ত)', { 'text-anchor':'middle', 'font-size': 10.5, 'font-weight': 800, fill:'#fff' });
+      addText(svg, (x0 + xD(splitMs)) / 2, 184, 'চলমান তিথি · শুরু ৩১ ডিসে ৫:৪০ PM', { 'text-anchor':'middle', 'font-size': 8.5, fill:'rgba(255,255,255,0.85)', class:'mono' });
+      addText(svg, (xD(splitMs) + x0 + w) / 2, 168, 'দশমী শুরু', { 'text-anchor':'middle', 'font-size': 10.5, 'font-weight': 800, fill:'#fff' });
+      addText(svg, (xD(splitMs) + x0 + w) / 2, 184, '৫:২০ PM → কাল', { 'text-anchor':'middle', 'font-size': 8.5, fill:'rgba(255,255,255,0.85)', class:'mono' });
+
+      // Moon visibility bar aligned underneath
+      addText(svg, x0, 218, '৩) আকাশে চাঁদ থাকা-না থাকার সময় (একই ঘড়ি স্কেলে)', { 'font-size': 10, 'font-weight': 700, fill: 'var(--muted)' });
+      svg.appendChild(svgEl('rect', { x: x0, y: 226, width: w, height: 22, rx: 6, fill: 'var(--dial-track)' }));
+      svg.appendChild(svgEl('rect', { x: x0, y: 228, width: xD(SOLAR.moonSetMs) - x0, height: 18, rx: 5, fill: 'rgba(253,224,71,0.55)' }));
+      addText(svg, x0 + 8, 240, '☽ চাঁদ দৃশ্যমান (রাত ১২ → দুপুর ১২:৩৪ PM অস্ত)', { 'font-size': 8.5, 'font-weight': 700, fill: isLight() ? '#0f172a' : '#fef9c3' });
+
+      // Yoga overlay bar aligned underneath
+      addText(svg, x0, 270, '৪) আজকের শুভ/অশুভ যোগ (একই ঘড়ি স্কেলে তুলনা)', { 'font-size': 10, 'font-weight': 700, fill: 'var(--muted)' });
+      svg.appendChild(svgEl('rect', { x: x0, y: 278, width: w, height: 22, rx: 6, fill: 'var(--dial-track)' }));
+      SEGS_FULL.filter(s => s.end > DAY_START_MS && s.start < DAY_END_MS).forEach(s => {
+        const sx = xD(Math.max(DAY_START_MS, s.start)), swp = Math.max(1, xD(Math.min(DAY_END_MS, s.end)) - sx);
+        svg.appendChild(svgEl('rect', { x: sx, y: 280, width: swp, height: 18, fill: segFill(s, 'tb'), opacity: s.status === 'neutral' ? 0.35 : 0.9 }));
+      });
+
+      // Vertical hour gridlines + NOW line across tracks 2,3,4
+      [0, 6, 12, 18, 24].forEach(hr => {
+        const gx = x0 + (hr / 24) * w;
+        svg.appendChild(svgEl('line', { x1: gx, y1: 146, x2: gx, y2: 306, stroke: 'var(--border-strong)', 'stroke-dasharray': '2,2', opacity: 0.45 }));
+        const lb = hr === 0 || hr === 24 ? '12AM' : (hr === 12 ? '12PM' : (hr < 12 ? `${hr}AM` : `${hr-12}PM`));
+        addText(svg, gx, 320, lb, { 'text-anchor': hr === 0 ? 'start' : (hr === 24 ? 'end' : 'middle'), 'font-size': 9, fill: 'var(--dim)', class: 'mono', 'font-weight': 700 });
+      });
+
+      const nowX = xD(nowMs);
+      svg.appendChild(svgEl('line', { x1: nowX, y1: 140, x2: nowX, y2: 308, stroke: '#fff', 'stroke-width': 2.5 }));
+      svg.appendChild(svgEl('rect', { x: nowX - 24, y: 332, width: 48, height: 19, rx: 6, fill: '#FBBF24' }));
+      addText(svg, nowX, 345, fmt12(nowMs, false), { 'text-anchor': 'middle', 'font-size': 9, 'font-weight': 800, fill: '#0f172a', class: 'mono' });
+
+      // Footer moon summary
+      addText(svg, x0, 376, 'পরবর্তী বিশেষ দিন: একাদশী (৩ জানু)  •  অমাবস্যা (৬–৭ জানু)  •  পূর্ণিমা (২২ জানু)', { 'font-size': 9.5, fill: 'var(--muted)', 'font-weight': 700 });
+    }
+
+    function renderTithiC(nowMs) {
+      const wrap = document.getElementById('tithi-matrix-c');
+      const tCur = getTithiAt(nowMs);
+      const shukla = ['প্রতিপদ','দ্বিতীয়া','তৃতীয়া','চতুর্থী','পঞ্চমী','ষষ্ঠী','সপ্তমী','অষ্টমী','নবমী','দশমী','একাদশী','দ্বাদশী','ত্রয়োদশী','চতুর্দশী','পূর্ণিমা'];
+      const krishna = ['প্রতিপদ','দ্বিতীয়া','তৃতীয়া','চতুর্থী','পঞ্চমী','ষষ্ঠী','সপ্তমী','অষ্টমী','নবমী','দশমী','একাদশী','দ্বাদশী','ত্রয়োদশী','চতুর্দশী','অমাবস্যা'];
+
+      const prog = Math.round(((nowMs - tCur.startMs) / (tCur.endMs - tCur.startMs)) * 100);
+      const buildCells = (names, offset, cls) => names.map((nm, i) => {
+        const num = offset + i + 1;
+        const isAct = num === tCur.num;
+        const isNxt = num === (tCur.num % 30) + 1;
+        const isPast = (offset === 0) || (num < tCur.num);
+        const isPur = num === 15, isAma = num === 30, isEka = num === 11 || num === 26;
+        const glyph = isPur ? '○' : (isAma ? '●' : (isEka ? '◈' : (offset === 0 ? '◑' : '◐')));
+        return `<div class="t-cell ${isAct ? 'active' : ''} ${isNxt ? 'next' : ''} ${isPast && !isAct ? 'past' : ''} ${isPur ? 'purnima' : ''} ${isAma ? 'amavasya' : ''} ${isEka ? 'special' : ''}">
+          <div class="t-num">${bn(num)} ${glyph}</div>
+          <div class="t-nm">${nm}</div>
+          <div class="t-dt">${isAct ? `শেষ ${fmt12(tCur.endMs, false)}` : (isNxt ? 'পরবর্তী' : (isEka ? 'ব্রত' : (isPur ? 'পূর্ণ' : (isAma ? 'নতুন' : ''))))}</div>
+          ${isAct ? `<div class="t-cell-bar" style="width:${Math.max(4, Math.min(100, prog))}%"></div>` : ''}
+        </div>`;
+      }).join('');
+
+      wrap.innerHTML = `
+        <div class="paksha-label" style="color:var(--tithi);"><span>○ শুক্লপক্ষ (সম্পন্ন)</span><span class="mono" style="font-size:9.5px;color:var(--dim);">১–১৫</span></div>
+        <div class="tithi-grid">${buildCells(shukla, 0)}</div>
+        <div class="paksha-label" style="color:var(--krishna);margin-top:4px;"><span>● কৃষ্ণপক্ষ (চলমান: ${tCur.name})</span><span class="mono" style="font-size:9.5px;color:var(--dim);">১৬–৩০</span></div>
+        <div class="tithi-grid">${buildCells(krishna, 15)}</div>
+      `;
+
+      // Mini 24H Moon Altitude Arc
+      const svg = document.getElementById('svg-tithi-c-arc');
+      svg.innerHTML = '';
+      const x0 = 28, w = 384, hy = 86;
+      addText(svg, x0, 18, 'আজ চাঁদের আকাশ-উচ্চতা (দিগন্তের উপরে = দৃশ্যমান)', { 'font-size': 10, 'font-weight': 800, fill: 'var(--text)' });
+      svg.appendChild(svgEl('rect', { x: x0, y: 28, width: w, height: hy - 28, fill: 'rgba(129,140,248,0.10)' }));
+      svg.appendChild(svgEl('line', { x1: x0, y1: hy, x2: x0 + w, y2: hy, stroke: 'var(--border-strong)', 'stroke-width': 1.5 }));
+      addText(svg, x0 + w - 4, hy - 5, 'দিগন্ত ↑', { 'text-anchor': 'end', 'font-size': 8.5, fill: '#FDE047', 'font-weight': 700 });
+
+      // Build moon curve (peak ~06:40 AM, set 12:34 PM, lowest ~18:40 PM, rises ~01:56 AM next)
+      let pathD = '';
+      for (let m = 0; m <= 1440; m += 20) {
+        const hrs = m / 60;
+        const alt = Math.cos(((hrs - 6.6) / 24.8) * 2 * Math.PI);
+        const px = x0 + (m / 1440) * w;
+        const py = hy - alt * 44;
+        pathD += (m === 0 ? `M ${px.toFixed(1)} ${py.toFixed(1)}` : ` L ${px.toFixed(1)} ${py.toFixed(1)}`);
+      }
+      svg.appendChild(svgEl('path', { d: pathD, fill: 'none', stroke: '#FDE047', 'stroke-width': 2.4 }));
+      const nowH = (nowMs - DAY_START_MS) / 3600000;
+      const nx = x0 + (nowH / 24) * w;
+      const ny = hy - Math.cos(((nowH - 6.6) / 24.8) * 2 * Math.PI) * 44;
+      svg.appendChild(svgEl('line', { x1: nx, y1: 28, x2: nx, y2: 126, stroke: 'var(--text)', 'stroke-dasharray': '2,2', opacity: 0.6 }));
+      svg.appendChild(svgEl('circle', { cx: nx, cy: ny, r: 5.5, fill: '#FDE047', stroke: '#0f172a', 'stroke-width': 2 }));
+      ['12AM','6AM','12PM','6PM','12AM'].forEach((lb, i) => {
+        addText(svg, x0 + (i / 4) * w, 140, lb, { 'text-anchor': i===0?'start':(i===4?'end':'middle'), 'font-size': 8.5, fill: 'var(--dim)', class: 'mono' });
+      });
+    }
+
+    /***********************************************************************
+     * 4. BRAHMA MUHURTA RENDERERS (A, B, C)
+     ***********************************************************************/
+    function getBrahmaState(nowMs) {
+      const active = nowMs >= SOLAR.brahmaStartMs && nowMs < SOLAR.brahmaEndMs;
+      const done = nowMs >= SOLAR.brahmaEndMs;
+      const rem = active ? SOLAR.brahmaEndMs - nowMs : (done ? (SOLAR.brahmaStartMs + 86400000) - nowMs : SOLAR.brahmaStartMs - nowMs);
+      return { active, done, rem };
+    }
+
+    function renderBrahmaA(nowMs) {
+      const svg = document.getElementById('svg-brahma-a');
+      svg.innerHTML = '';
+      const defs = svgEl('defs');
+      const g = svgEl('linearGradient', { id: 'dawnGrad', x1: '0%', y1: '100%', x2: '100%', y2: '100%' });
+      g.appendChild(svgEl('stop', { offset: '0%', 'stop-color': '#1e1b4b' }));
+      g.appendChild(svgEl('stop', { offset: '38%', 'stop-color': '#6d28d9' }));
+      g.appendChild(svgEl('stop', { offset: '62%', 'stop-color': '#f59e0b' }));
+      g.appendChild(svgEl('stop', { offset: '78%', 'stop-color': '#fde047' }));
+      g.appendChild(svgEl('stop', { offset: '100%', 'stop-color': '#38bdf8' }));
+      defs.appendChild(g);
+      svg.appendChild(defs);
+
+      const cx = 220, cy = 248, r = 160;
+      const wS = parseBST('2027-01-01T03:00:00'), wE = parseBST('2027-01-01T08:00:00');
+      const msToArchDeg = ms => -90 + Math.max(0, Math.min(1, (ms - wS) / (wE - wS))) * 180;
+
+      // Background horizon glow dome
+      svg.appendChild(svgEl('path', { d: `M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy} Z`, fill: 'url(#dawnGrad)', opacity: 0.14 }));
+      svg.appendChild(svgEl('line', { x1: 26, y1: cy, x2: 414, y2: cy, stroke: 'var(--border-strong)', 'stroke-width': 1.8 }));
+
+      // Base track semi-circle
+      svg.appendChild(svgEl('path', { d: arcD(cx, cy, r, -90, 90), fill: 'none', stroke: 'var(--dial-track)', 'stroke-width': 26 }));
+
+      // Colored dawn phases
+      const drawSeg = (a, b, col, sw, op = 0.95, glow = false) => {
+        svg.appendChild(svgEl('path', { d: arcD(cx, cy, r, msToArchDeg(a), msToArchDeg(b)), fill: 'none', stroke: col, 'stroke-width': sw, opacity: op, style: glow ? `filter:drop-shadow(0 0 9px ${col})` : '' }));
+      };
+      drawSeg(wS, SOLAR.brahmaStartMs, '#312e81', 26, 0.72);
+      drawSeg(SOLAR.brahmaStartMs, SOLAR.brahmaEndMs, '#A78BFA', 32, 1, true);
+      drawSeg(SOLAR.brahmaEndMs, SOLAR.sunriseMs, '#F59E0B', 26, 0.88);
+      drawSeg(SOLAR.sunriseMs, wE, '#FDE047', 24, 0.65);
+
+      // Hourly tick marks
+      [3, 4, 5, 6, 7, 8].forEach(h => {
+        const d = msToArchDeg(parseBST(`2027-01-01T0${h}:00:00`));
+        const [x1, y1] = polar(cx, cy, r + 14, d);
+        const [x2, y2] = polar(cx, cy, r + 24, d);
+        const [lx, ly] = polar(cx, cy, r + 37, d);
+        svg.appendChild(svgEl('line', { x1, y1, x2, y2, stroke: 'var(--dim)', 'stroke-width': 1.2 }));
+        addText(svg, lx, ly + 4, `${h} AM`, { 'text-anchor': 'middle', 'font-size': 9, 'font-weight': 700, fill: 'var(--muted)', class: 'mono' });
+      });
+
+      // Key milestone pin labels inside/along arc
+      const pin = (ms, label, col, rOff) => {
+        const d = msToArchDeg(ms);
+        const [x1, y1] = polar(cx, cy, r - 18, d);
+        const [x2, y2] = polar(cx, cy, r - rOff, d);
+        svg.appendChild(svgEl('line', { x1, y1, x2, y2, stroke: col, 'stroke-width': 1.5 }));
+        svg.appendChild(svgEl('circle', { cx: x1, cy: y1, r: 3.5, fill: col }));
+        addText(svg, x2, y2 + (d < 0 ? 12 : 12), label, { 'text-anchor': 'middle', 'font-size': 8.5, 'font-weight': 800, fill: col });
+      };
+      pin(SOLAR.brahmaStartMs, 'ব্রহ্ম শুরু ৪:৫৪', '#A78BFA', 34);
+      pin(SOLAR.sunriseMs, '☀ সূর্যোদয় ৬:৪১', '#FBBF24', 34);
+
+      // Current marker (clamped if outside 3-8 AM)
+      const clamped = nowMs >= wS && nowMs <= wE;
+      if (clamped) {
+        const nd = msToArchDeg(nowMs);
+        const [nx, ny] = polar(cx, cy, r, nd);
+        svg.appendChild(svgEl('circle', { cx: nx, cy: ny, r: 8, fill: '#fff', stroke: '#A78BFA', 'stroke-width': 3 }));
+      }
+
+      // Center huge readout
+      const st = getBrahmaState(nowMs);
+      addText(svg, cx, cy - 58, '✦ ব্রহ্ম মুহূর্ত (ঢাকা · ১৪তম মুহূর্ত)', { 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': 800, fill: '#A78BFA' });
+      addText(svg, cx, cy - 28, '৪:৫৪ AM – ৫:৪৭ AM', { 'text-anchor': 'middle', 'font-size': 21, 'font-weight': 800, fill: 'var(--text)', class: 'mono' });
+      addText(svg, cx, cy - 8, st.active ? `এখন চলছে · শেষ হতে বাকি ${fmtDur(st.rem)}` : (st.done ? `আজ শেষ · কাল শুরু হতে ${fmtDur(st.rem)}` : `শুরু হতে বাকি ${fmtDur(st.rem)}`), { 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: st.active ? '#10B981' : '#38bdf8' });
+
+      // Below horizon strip
+      addText(svg, cx, cy + 32, clamped ? 'বর্তমান সময় ভোর ৩টা–৮টার জুম উইন্ডোর ভেতরে আছে ✓' : 'টাইম স্লাইডারে "ভোর ৫:১০" বাটনে ক্লিক করে সূর্যের গতি দেখুন ↑', { 'text-anchor': 'middle', 'font-size': 10, fill: 'var(--muted)' });
+      addText(svg, cx, cy + 56, `মোট সময়: ৫৩ মিনিট   ·   প্রাতঃসন্ধ্যা: ৫:৫৩ – ৭:০৫ AM`, { 'text-anchor': 'middle', 'font-size': 9.5, fill: 'var(--dim)', class: 'mono', 'font-weight': 700 });
+    }
+
+    function renderBrahmaB(nowMs) {
+      const svg = document.getElementById('svg-brahma-b');
+      svg.innerHTML = '';
+      const x0 = 24, w = 392;
+      const nightMs = SOLAR.sunriseMs - SOLAR.prevSunsetMs;
+      const mDur = nightMs / 15;
+
+      addText(svg, x0, 26, 'রাত্রিকে সমান ১৫ মুহূর্তে ভাগ (১৩ঘ ১৯মি ÷ ১৫ = ৫৩.৩ মিনিট/মুহূর্ত)', { 'font-size': 10.5, 'font-weight': 800, fill: 'var(--text)' });
+
+      // 15 equal Muhurta blocks
+      const bY = 54, bH = 54, gap = 2;
+      const bw = (w - gap * 14) / 15;
+      for (let i = 0; i < 15; i++) {
+        const bx = x0 + i * (bw + gap);
+        const num = i + 1;
+        const isBM = num === 14;
+        const is15 = num === 15;
+        const is13 = num === 13;
+        const col = isBM ? '#A78BFA' : (is15 ? '#F59E0B' : (is13 ? '#6366F1' : '#1e293b'));
+        svg.appendChild(svgEl('rect', { x: bx, y: isBM ? bY - 8 : bY, width: bw, height: isBM ? bH + 16 : bH, rx: 4, fill: col, stroke: isBM ? '#fff' : 'none', 'stroke-width': 1.5 }));
+        addText(svg, bx + bw/2, bY + bH/2 + 4, String(num), { 'text-anchor': 'middle', 'font-size': isBM ? 10.5 : 8.5, 'font-weight': 800, fill: isBM || is15 ? '#0f172a' : 'rgba(255,255,255,0.6)', class: 'mono' });
+      }
+      addText(svg, x0, bY + bH + 22, 'সন্ধ্যা ৫:২২ PM (সূর্যাস্ত)', { 'font-size': 8.5, fill: 'var(--muted)', class: 'mono' });
+      addText(svg, x0 + w, bY + bH + 22, 'সকাল ৬:৪১ AM (সূর্যোদয়)', { 'text-anchor': 'end', 'font-size': 8.5, fill: '#FBBF24', class: 'mono', 'font-weight': 700 });
+
+      // Callout highlighting #14
+      const bmX = x0 + 13 * (bw + gap) + bw / 2;
+      svg.appendChild(svgEl('line', { x1: bmX, y1: bY - 12, x2: bmX - 30, y2: 38, stroke: '#A78BFA', 'stroke-width': 1.4 }));
+      addText(svg, bmX - 34, 41, '১৪তম মুহূর্ত = ব্রহ্ম মুহূর্ত ✦', { 'text-anchor': 'end', 'font-size': 9, 'font-weight': 800, fill: '#A78BFA' });
+
+      // Comparison bar: Drik 15-Muhurta vs Fixed 96m–48m rule
+      addText(svg, x0, 166, 'হিসাবের তুলনা: দৃক (১৫ মুহূর্ত) বনাম সূর্যসিদ্ধান্ত (ফিক্সড ৯৬–৪৮মি)', { 'font-size': 10.5, 'font-weight': 800, fill: 'var(--text)' });
+      const cStart = parseBST('2027-01-01T04:30:00'), cEnd = parseBST('2027-01-01T06:50:00');
+      const xC = ms => x0 + ((ms - cStart) / (cEnd - cStart)) * w;
+
+      // Row 1: Drik
+      addText(svg, x0, 192, 'দৃকপঞ্চাঙ্গ (আজ): ৪:৫৪ – ৫:৪৭ AM (৫৩মি)', { 'font-size': 9.5, fill: '#A78BFA', 'font-weight': 700 });
+      svg.appendChild(svgEl('rect', { x: x0, y: 199, width: w, height: 18, rx: 6, fill: 'var(--dial-track)' }));
+      svg.appendChild(svgEl('rect', { x: xC(SOLAR.brahmaStartMs), y: 199, width: xC(SOLAR.brahmaEndMs) - xC(SOLAR.brahmaStartMs), height: 18, rx: 6, fill: '#A78BFA' }));
+
+      // Row 2: Fixed 96-48
+      addText(svg, x0, 238, 'ফিক্সড নিয়ম (৯৬–৪৮মি আগে): ৫:০৫ – ৫:৫৩ AM (৪৮মি)', { 'font-size': 9.5, fill: '#38bdf8', 'font-weight': 700 });
+      svg.appendChild(svgEl('rect', { x: x0, y: 245, width: w, height: 18, rx: 6, fill: 'var(--dial-track)' }));
+      svg.appendChild(svgEl('rect', { x: xC(SOLAR.bmFixedStartMs), y: 245, width: xC(SOLAR.bmFixedEndMs) - xC(SOLAR.bmFixedStartMs), height: 18, rx: 6, fill: '#38bdf8' }));
+
+      // Sunrise line
+      const srX = xC(SOLAR.sunriseMs);
+      svg.appendChild(svgEl('line', { x1: srX, y1: 188, x2: srX, y2: 274, stroke: '#FBBF24', 'stroke-width': 2 }));
+      addText(svg, srX, 286, '☀ ৬:৪১', { 'text-anchor': 'middle', 'font-size': 8.5, fill: '#FBBF24', class: 'mono', 'font-weight': 700 });
+
+      ['4:30','5:00','5:30','6:00','6:30'].forEach((t, i) => {
+        const ms = parseBST(`2027-01-01T0${t}:00`);
+        addText(svg, xC(ms), 302, t, { 'text-anchor':'middle', 'font-size':8.5, fill:'var(--dim)', class:'mono' });
+      });
+
+      const st = getBrahmaState(nowMs);
+      svg.appendChild(svgEl('rect', { x: x0, y: 312, width: w, height: 22, rx: 7, fill: 'var(--card-elev)', stroke: 'var(--border)' }));
+      addText(svg, x0 + w/2, 326, st.active ? '● এখন ১৪তম মুহূর্ত (ব্রহ্ম মুহূর্ত) চলছে!' : `পার্থক্য মাত্র ১০ মিনিট — শীতে রাত বড় বলে মুহূর্তও বড় (৫৩মি)`, { 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 700, fill: st.active ? '#10B981' : 'var(--muted)' });
+    }
+
+    function renderBrahmaC(nowMs) {
+      const svg = document.getElementById('svg-brahma-c');
+      svg.innerHTML = '';
+      const cx = 220, cy = 175, r = 122;
+      const st = getBrahmaState(nowMs);
+
+      // Sleek speedometer-style focus gauge (240° sweep)
+      svg.appendChild(svgEl('path', { d: arcD(cx, cy, r, -110, 110), fill: 'none', stroke: 'var(--dial-track)', 'stroke-width': 20, 'stroke-linecap': 'round' }));
+      const pct = st.active
+        ? Math.max(0, Math.min(1, (nowMs - SOLAR.brahmaStartMs) / (SOLAR.brahmaEndMs - SOLAR.brahmaStartMs)))
+        : Math.max(0, Math.min(1, 1 - st.rem / 86400000));
+      const endDeg = -110 + pct * 220;
+      svg.appendChild(svgEl('path', { d: arcD(cx, cy, r, -110, Math.max(-108, endDeg)), fill: 'none', stroke: st.active ? '#10B981' : '#A78BFA', 'stroke-width': 20, 'stroke-linecap': 'round', style: `filter:drop-shadow(0 0 8px ${st.active ? '#10B981' : '#A78BFA'})` }));
+
+      addText(svg, cx, cy - 48, st.active ? '● ব্রহ্ম মুহূর্ত চলছে' : 'পরবর্তী ব্রহ্ম মুহূর্ত', { 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 800, fill: st.active ? '#10B981' : '#A78BFA' });
+      addText(svg, cx, cy - 10, fmtDur(st.rem), { 'text-anchor': 'middle', 'font-size': 32, 'font-weight': 800, fill: 'var(--text)', class: 'mono' });
+      addText(svg, cx, cy + 16, st.active ? 'শেষ হতে বাকি' : 'শুরু হতে বাকি', { 'text-anchor': 'middle', 'font-size': 10.5, fill: 'var(--muted)' });
+      addText(svg, cx, cy + 44, '✦ ৪:৫৪ AM – ৫:৪৭ AM  |  ☀ ৬:৪১ AM', { 'text-anchor': 'middle', 'font-size': 10, fill: '#FBBF24', class: 'mono', 'font-weight': 700 });
+
+      // Actionable routine strip
+      const rWrap = document.getElementById('brahma-routine-c');
+      const items = [
+        { t: '৪:৪০ AM', n: 'ঘুম থেকে ওঠা', a: nowMs >= parseBST('2027-01-01T04:40:00') && nowMs < SOLAR.brahmaStartMs },
+        { t: '৪:৫৪–৫:৪৭', n: 'ব্রহ্ম: ধ্যান/পড়া', a: st.active },
+        { t: '৫:৫৩–৬:৪১', n: 'প্রাতঃসন্ধ্যা', a: nowMs >= SOLAR.pratahStartMs && nowMs < SOLAR.sunriseMs },
+        { t: '১১:৪০–১২:২৩', n: 'অভিজিৎ মুহূর্ত', a: nowMs >= SOLAR.abhijitStartMs && nowMs < SOLAR.abhijitEndMs }
+      ];
+      rWrap.innerHTML = items.map(x => `<div class="r-chip ${x.a ? 'now' : ''}"><div class="rt">${x.t}</div><div class="rn">${x.a ? '● ' : ''}${x.n}</div></div>`).join('');
+    }
+
+    /***********************************************************************
+     * 5. BONUS DATA-VIZ IDEAS (Astrolabe, Waterfall, Heatmap, Wave, Yearly)
+     ***********************************************************************/
+    function renderAstrolabe(nowMs) {
+      const svg = document.getElementById('svg-bonus-astrolabe');
+      svg.innerHTML = '';
+      svg.appendChild(makeSharedDefs('ast'));
+      const cx = 220, cy = 195;
+
+      svg.appendChild(svgEl('circle', { cx, cy, r: 174, fill: 'var(--dial-face)', stroke: 'var(--border-strong)' }));
+      // Layer 1: Yogas
+      SEGS_24H_SOLAR.forEach(s => {
+        let sd = msToDeg24NoonTop(s.start), ed = msToDeg24NoonTop(s.end);
+        if (ed <= sd) ed += 360;
+        const p = svgEl('path', { d: arcD(cx, cy, 156, sd + 0.3, ed - 0.3), fill: 'none', stroke: segFill(s, 'ast'), 'stroke-width': 13, opacity: s.status === 'neutral' ? 0.28 : 0.94 });
+        bindTT(p, s); svg.appendChild(p);
+      });
+      // Layer 2: 8-part Bela ticks
+      const sr = parseBST(RAW_JAN1.sunrise), ss = parseBST(RAW_JAN1.sunset), nsr = parseBST(RAW_JAN1.nextSunrise);
+      for (let i = 0; i < 8; i++) {
+        [sr + (ss - sr) * i/8, ss + (nsr - ss) * i/8].forEach(ms => {
+          const d = msToDeg24NoonTop(ms);
+          const [x1, y1] = polar(cx, cy, 134, d);
+          const [x2, y2] = polar(cx, cy, 145, d);
+          svg.appendChild(svgEl('line', { x1, y1, x2, y2, stroke: 'var(--muted)', 'stroke-width': 1 }));
+        });
+      }
+      // Layer 3: Tithi ring
+      const sp = msToDeg24NoonTop(parseBST('2027-01-01T17:20:14'));
+      svg.appendChild(svgEl('path', { d: arcD(cx, cy, 122, 180, sp < 180 ? sp + 360 : sp), fill: 'none', stroke: '#818CF8', 'stroke-width': 9, opacity: 0.85 }));
+      svg.appendChild(svgEl('path', { d: arcD(cx, cy, 122, sp, sp + (180 - sp + 360) % 360), fill: 'none', stroke: '#38BDF8', 'stroke-width': 9, opacity: 0.8 }));
+      // Layer 4: Moon visible + Brahma/Abhijit
+      const dMSet = msToDeg24NoonTop(SOLAR.moonSetMs);
+      svg.appendChild(svgEl('path', { d: arcD(cx, cy, 102, 180, dMSet < 180 ? dMSet + 360 : dMSet), fill: 'none', stroke: '#FDE047', 'stroke-width': 5, opacity: 0.78 }));
+      const bmSd = msToDeg24NoonTop(SOLAR.brahmaStartMs), bmEd = msToDeg24NoonTop(SOLAR.brahmaEndMs);
+      svg.appendChild(svgEl('path', { d: arcD(cx, cy, 102, bmSd, bmEd < bmSd ? bmEd + 360 : bmEd), fill: 'none', stroke: '#A78BFA', 'stroke-width': 9 }));
+      const abSd = msToDeg24NoonTop(SOLAR.abhijitStartMs), abEd = msToDeg24NoonTop(SOLAR.abhijitEndMs);
+      svg.appendChild(svgEl('path', { d: arcD(cx, cy, 102, abSd, abEd < abSd ? abEd + 360 : abEd), fill: 'none', stroke: '#10B981', 'stroke-width': 9 }));
+
+      // Crosshair needle
+      const nd = msToDeg24NoonTop(nowMs);
+      const [x1, y1] = polar(cx, cy, 86, nd);
+      const [x2, y2] = polar(cx, cy, 166, nd);
+      svg.appendChild(svgEl('line', { x1, y1, x2, y2, stroke: '#fff', 'stroke-width': 2.5 }));
+      svg.appendChild(svgEl('circle', { cx, cy, r: 80, fill: 'var(--card)', stroke: 'var(--border)' }));
+      addText(svg, cx, cy - 22, 'অ্যাস্ট্রোল্যাব · ৪ স্তর', { 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 800, fill: '#c4b5fd' });
+      addText(svg, cx, cy + 8, fmt12(nowMs), { 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 800, fill: 'var(--text)', class: 'mono' });
+      addText(svg, cx, cy + 28, `${NAMES[getCurNext(nowMs).cur.status]} · ${getTithiAt(nowMs).name}`, { 'text-anchor': 'middle', 'font-size': 9.5, fill: '#FBBF24', 'font-weight': 700 });
+      addText(svg, cx, cy + 44, 'সব তথ্য এক চক্রে', { 'text-anchor': 'middle', 'font-size': 8.5, fill: 'var(--dim)' });
+
+      addText(svg, cx, 382, '১ যোগ  ·  ২ বেলা (৮ ভাগ)  ·  ৩ তিথি  ·  ৪ চাঁদ / ব্রহ্ম / অভিজিৎ', { 'text-anchor': 'middle', 'font-size': 9.5, fill: 'var(--muted)', 'font-weight': 700 });
+    }
+
+    function renderWaterfall(nowMs) {
+      const svg = document.getElementById('svg-bonus-waterfall');
+      svg.innerHTML = '';
+      svg.appendChild(makeSharedDefs('wf'));
+      const x0 = 96, w = 384;
+      const xD = ms => x0 + ((ms - DAY_START_MS) / 86400000) * w;
+
+      const rows = [
+        { lbl: '১. অমৃতযোগ', key: 'amritayoga', col: '#10B981' },
+        { lbl: '২. কুলিক', key: 'kulik', col: '#F59E0B', list: [...RAW_JAN1.kulikbela, ...RAW_JAN1.kulikratri] },
+        { lbl: '৩. বারবেলা', key: 'barbela', col: '#F97316' },
+        { lbl: '৪. কালবেলা', key: 'kalbela', col: '#EF4444' },
+        { lbl: '৫. কালরাত্রি', key: 'kalratri', col: '#BE123C' }
+      ];
+
+      rows.forEach((r, idx) => {
+        const y = 26 + idx * 42;
+        addText(svg, 12, y + 17, r.lbl, { 'font-size': 10.5, 'font-weight': 700, fill: 'var(--text)' });
+        svg.appendChild(svgEl('rect', { x: x0, y, width: w, height: 24, rx: 5, fill: 'var(--dial-track)' }));
+        (r.list || RAW_JAN1[r.key] || []).forEach(([a, b]) => {
+          const sa = Math.max(DAY_START_MS, parseBST(a)), sb = Math.min(DAY_END_MS, parseBST(b));
+          if (sb <= sa) return;
+          svg.appendChild(svgEl('rect', { x: xD(sa), y: y + 2, width: Math.max(2, xD(sb) - xD(sa)), height: 20, rx: 4, fill: r.col }));
+        });
+      });
+
+      // Divider
+      svg.appendChild(svgEl('line', { x1: 12, y1: 238, x2: 484, y2: 238, stroke: 'var(--border-strong)', 'stroke-dasharray': '4,3' }));
+      addText(svg, 12, 266, 'ফাইনাল ফল ↓', { 'font-size': 11, 'font-weight': 800, fill: '#38bdf8' });
+      svg.appendChild(svgEl('rect', { x: x0, y: 248, width: w, height: 32, rx: 7, fill: 'var(--dial-track)', stroke: '#38bdf8', 'stroke-width': 1.2 }));
+      SEGS_FULL.filter(s => s.end > DAY_START_MS && s.start < DAY_END_MS).forEach(s => {
+        const sa = Math.max(DAY_START_MS, s.start), sb = Math.min(DAY_END_MS, s.end);
+        const node = svgEl('rect', { x: xD(sa), y: 250, width: Math.max(1.5, xD(sb) - xD(sa)), height: 28, fill: segFill(s, 'wf'), opacity: s.status === 'neutral' ? 0.35 : 0.96 });
+        bindTT(node, s); svg.appendChild(node);
+      });
+
+      // Time ticks + NOW line
+      [0, 6, 12, 18, 24].forEach(h => {
+        const tx = x0 + (h / 24) * w;
+        svg.appendChild(svgEl('line', { x1: tx, y1: 20, x2: tx, y2: 284, stroke: 'var(--border-strong)', opacity: 0.25 }));
+        const lb = h === 0 || h === 24 ? '12AM' : (h === 12 ? '12PM' : (h < 12 ? `${h}AM` : `${h-12}PM`));
+        addText(svg, tx, 300, lb, { 'text-anchor': h===0?'start':(h===24?'end':'middle'), 'font-size': 9, fill: 'var(--dim)', class: 'mono' });
+      });
+      const nx = xD(nowMs);
+      svg.appendChild(svgEl('line', { x1: nx, y1: 18, x2: nx, y2: 286, stroke: '#fff', 'stroke-width': 2.2 }));
+      addText(svg, x0 + w, 15, '↑ অগ্রাধিকার: কালরাত্রি/কালবেলা > বারবেলা > কুলিক > অমৃতযোগ', { 'text-anchor': 'end', 'font-size': 8.5, fill: 'var(--muted)' });
+    }
+
+    function renderHeatmap(nowMs) {
+      const svg = document.getElementById('svg-bonus-heatmap');
+      svg.innerHTML = '';
+      svg.appendChild(makeSharedDefs('hm'));
+      const x0 = 132, w = 824, rowH = 29, gap = 5, topY = 26;
+
+      // Hour headers
+      for (let h = 0; h <= 24; h += 2) {
+        const hx = x0 + (h / 24) * w;
+        const lb = h === 0 || h === 24 ? '12AM' : (h === 12 ? '12PM' : (h < 12 ? `${h}AM` : `${h-12}PM`));
+        addText(svg, hx, 16, lb, { 'text-anchor': h===0?'start':(h===24?'end':'middle'), 'font-size': 9.5, 'font-weight': 700, fill: 'var(--muted)', class: 'mono' });
+      }
+
+      WEEK_DATA.forEach((d, idx) => {
+        const y = topY + idx * (rowH + gap);
+        const day0 = parseBST(`${d.k}T00:00:00`), day1 = parseBST(`${d.k}T24:00:00`);
+        // Note: sunrise-based raw windows; for early morning hours before sunrise use previous day's tail!
+        const prev = WEEK_DATA[idx - 1];
+        const merged = {
+          kalratri: [...(prev ? prev.kr : []), ...d.kr],
+          kalbela: [...(prev ? prev.kb : []), ...d.kb],
+          barbela: [...(prev ? prev.bb : []), ...d.bb],
+          kulikbela: [...(prev ? prev.ku : []), ...d.ku],
+          kulikratri: [...(prev ? prev.kur : []), ...d.kur],
+          mahendrayoga: [...(prev ? prev.ma : []), ...d.ma],
+          amritayoga: [...(prev ? prev.am : []), ...d.am]
+        };
+        const segs = resolveDaySegments(merged, day0, day1);
+        addText(svg, 10, y + 19, d.lbl, { 'font-size': 11, 'font-weight': d.today ? 800 : 600, fill: d.today ? '#FBBF24' : 'var(--text)' });
+        svg.appendChild(svgEl('rect', { x: x0, y, width: w, height: rowH, rx: 6, fill: 'var(--dial-track)', stroke: d.today ? '#FBBF24' : 'none', 'stroke-width': 1.6 }));
+        segs.forEach(s => {
+          const sx = x0 + ((s.start - day0) / 86400000) * w;
+          const swp = Math.max(1.5, ((s.end - s.start) / 86400000) * w);
+          const node = svgEl('rect', { x: sx, y: y + 2, width: swp, height: rowH - 4, rx: 3, fill: segFill(s, 'hm'), opacity: s.status === 'neutral' ? 0.25 : 0.92 });
+          bindTT(node, s); svg.appendChild(node);
+        });
+        if (d.today) {
+          const nx = x0 + ((nowMs - DAY_START_MS) / 86400000) * w;
+          svg.appendChild(svgEl('line', { x1: nx, y1: y - 3, x2: nx, y2: y + rowH + 3, stroke: '#fff', 'stroke-width': 2.5 }));
+        }
+      });
+
+      addText(svg, x0, 274, '★ ১ জানু হলুদ বর্ডার · সবুজ ব্লক = নির্ভেজাল শুভ সময় (সপ্তাহের সেরা দিন খুঁজে নিতে দারুণ কার্যকর!)', { 'font-size': 10, fill: 'var(--muted)', 'font-weight': 700 });
+    }
+
+    function renderWave(nowMs) {
+      const svg = document.getElementById('svg-bonus-wave');
+      svg.innerHTML = '';
+      svg.appendChild(makeSharedDefs('wv'));
+      const x0 = 36, w = 442, hy = 122;
+
+      // Sky & night tint
+      svg.appendChild(svgEl('rect', { x: x0, y: 24, width: w, height: hy - 24, fill: 'rgba(251,191,36,0.06)' }));
+      svg.appendChild(svgEl('rect', { x: x0, y: hy, width: w, height: 74, fill: 'rgba(49,46,129,0.16)' }));
+      svg.appendChild(svgEl('line', { x1: x0, y1: hy, x2: x0 + w, y2: hy, stroke: 'var(--border-strong)', 'stroke-width': 1.4 }));
+      addText(svg, 30, hy + 3, 'দিগন্ত', { 'text-anchor': 'end', 'font-size': 8.5, fill: 'var(--muted)' });
+
+      // Brahma Muhurta shaded vertical band
+      const xH = hr => x0 + (hr / 24) * w;
+      svg.appendChild(svgEl('rect', { x: xH(4.91), y: 24, width: xH(5.79) - xH(4.91), height: 172, fill: 'rgba(167,139,250,0.22)' }));
+      addText(svg, xH(5.35), 38, 'ব্রহ্ম', { 'text-anchor': 'middle', 'font-size': 8.5, 'font-weight': 800, fill: '#A78BFA' });
+
+      let sunD = '', moonD = '';
+      for (let h = 0; h <= 24; h += 0.25) {
+        const sAlt = Math.cos(((h - 12.02) / 24) * 2 * Math.PI) * 1.15 - 0.14;
+        const mAlt = Math.cos(((h - 6.6) / 24.8) * 2 * Math.PI);
+        const px = xH(h);
+        const spy = hy - sAlt * 68;
+        const mpy = hy - mAlt * 52;
+        sunD += (h === 0 ? `M ${px} ${spy}` : ` L ${px.toFixed(1)} ${spy.toFixed(1)}`);
+        moonD += (h === 0 ? `M ${px} ${mpy}` : ` L ${px.toFixed(1)} ${mpy.toFixed(1)}`);
+      }
+      svg.appendChild(svgEl('path', { d: sunD, fill: 'none', stroke: '#FBBF24', 'stroke-width': 2.6 }));
+      svg.appendChild(svgEl('path', { d: moonD, fill: 'none', stroke: '#93C5FD', 'stroke-width': 2, 'stroke-dasharray': '5,3' }));
+
+      // Yoga strip under curve
+      SEGS_FULL.filter(s => s.end > DAY_START_MS && s.start < DAY_END_MS).forEach(s => {
+        const sx = xH((Math.max(DAY_START_MS, s.start) - DAY_START_MS) / 3600000);
+        const swp = Math.max(1.5, xH((Math.min(DAY_END_MS, s.end) - DAY_START_MS) / 3600000) - sx);
+        svg.appendChild(svgEl('rect', { x: sx, y: 204, width: swp, height: 18, fill: segFill(s, 'wv'), opacity: s.status === 'neutral' ? 0.3 : 0.92 }));
+      });
+
+      const nowH = (nowMs - DAY_START_MS) / 3600000;
+      const nx = xH(nowH);
+      svg.appendChild(svgEl('line', { x1: nx, y1: 24, x2: nx, y2: 226, stroke: '#fff', 'stroke-width': 2 }));
+      const sNowY = hy - (Math.cos(((nowH - 12.02) / 24) * 2 * Math.PI) * 1.15 - 0.14) * 68;
+      svg.appendChild(svgEl('circle', { cx: nx, cy: sNowY, r: 5.5, fill: '#FBBF24', stroke: '#0f172a', 'stroke-width': 2 }));
+
+      [0, 6, 12, 18, 24].forEach(h => {
+        addText(svg, xH(h), 240, h===0||h===24?'12AM':(h===12?'12PM':(h<12?`${h}AM`:`${h-12}PM`)), { 'text-anchor': h===0?'start':(h===24?'end':'middle'), 'font-size': 8.5, fill: 'var(--dim)', class: 'mono' });
+      });
+      addText(svg, x0, 16, '— সূর্য পথ (হলুদ)   - - চন্দ্র পথ (নীল)', { 'font-size': 9.5, 'font-weight': 700, fill: 'var(--muted)' });
+    }
+
+    function renderYearly() {
+      const svg = document.getElementById('svg-bonus-yearly');
+      svg.innerHTML = '';
+      const x0 = 42, w = 434, y0 = 26, h = 198;
+      const yOf = hr => y0 + ((20 - hr) / 17) * h; // 3 AM at bottom, 20:00 (8PM) at top
+      const xOf = i => x0 + (i / 11) * w;
+
+      // Grid lines
+      [4, 6, 12, 18].forEach(hr => {
+        const y = yOf(hr);
+        svg.appendChild(svgEl('line', { x1: x0, y1: y, x2: x0 + w, y2: y, stroke: 'var(--border)', 'stroke-dasharray': '2,3' }));
+        addText(svg, 36, y + 3, hr === 12 ? '12P' : (hr > 12 ? `${hr-12}P` : `${hr}A`), { 'text-anchor': 'end', 'font-size': 8.5, fill: 'var(--dim)', class: 'mono' });
+      });
+
+      // Shaded daylight region (sunset to sunrise)
+      const ssPts = YEAR_DATA.map((d, i) => `${xOf(i).toFixed(1)},${yOf(d.ss).toFixed(1)}`).join(' L ');
+      const srPtsRev = [...YEAR_DATA].reverse().map((d, i) => `${xOf(11 - i).toFixed(1)},${yOf(d.sr).toFixed(1)}`).join(' L ');
+      svg.appendChild(svgEl('path', { d: `M ${ssPts} L ${srPtsRev} Z`, fill: 'rgba(251,191,36,0.16)' }));
+
+      // Shaded Brahma Muhurta band!
+      const bmEPts = YEAR_DATA.map((d, i) => `${xOf(i).toFixed(1)},${yOf(d.bmE).toFixed(1)}`).join(' L ');
+      const bmSPtsRev = [...YEAR_DATA].reverse().map((d, i) => `${xOf(11 - i).toFixed(1)},${yOf(d.bmS).toFixed(1)}`).join(' L ');
+      svg.appendChild(svgEl('path', { d: `M ${bmEPts} L ${bmSPtsRev} Z`, fill: 'rgba(167,139,250,0.58)' }));
+
+      svg.appendChild(svgEl('path', { d: `M ${ssPts}`, fill: 'none', stroke: '#93C5FD', 'stroke-width': 2.2 }));
+      svg.appendChild(svgEl('path', { d: `M ${YEAR_DATA.map((d, i) => `${xOf(i).toFixed(1)},${yOf(d.sr).toFixed(1)}`).join(' L ')}`, fill: 'none', stroke: '#FBBF24', 'stroke-width': 2.2 }));
+
+      YEAR_DATA.forEach((d, i) => {
+        addText(svg, xOf(i), 240, d.mn, { 'text-anchor': 'middle', 'font-size': 8.5, fill: i === 0 ? '#FBBF24' : 'var(--dim)', 'font-weight': i === 0 ? 800 : 600 });
+      });
+
+      // Highlight Jan & June peaks
+      svg.appendChild(svgEl('circle', { cx: xOf(0), cy: yOf(YEAR_DATA[0].bmS), r: 4.5, fill: '#A78BFA', stroke: '#fff', 'stroke-width': 1.5 }));
+      svg.appendChild(svgEl('circle', { cx: xOf(5), cy: yOf(YEAR_DATA[5].bmS), r: 4.5, fill: '#A78BFA', stroke: '#fff', 'stroke-width': 1.5 }));
+      addText(svg, xOf(0) + 6, yOf(YEAR_DATA[0].bmS) + 12, 'জানু ৪:৫৭', { 'font-size': 8, fill: '#A78BFA', 'font-weight': 800 });
+      addText(svg, xOf(5), yOf(YEAR_DATA[5].bmS) + 14, 'জুন ৩:৪৭', { 'text-anchor': 'middle', 'font-size': 8, fill: '#A78BFA', 'font-weight': 800 });
+
+      addText(svg, x0, 16, 'সূর্যাস্ত (নীল) · সূর্যোদয় (হলুদ) · ব্রহ্ম মুহূর্ত (বেগুনি ব্যান্ড) — ঢাকা ২০২৭', { 'font-size': 9.5, 'font-weight': 700, fill: 'var(--muted)' });
+    }
+
+    /***********************************************************************
+     * ORCHESTRATOR, INTERACTIONS, SCRUBBER & FAVORITES PICKER
+     ***********************************************************************/
+    const picks = new Set();
+
+    function togglePick(btn) {
+      const card = btn.closest('.card');
+      const label = card.getAttribute('data-pick');
+      if (picks.has(label)) {
+        picks.delete(label);
+        card.classList.remove('picked');
+        btn.textContent = '☆ পছন্দ';
+      } else {
+        picks.add(label);
+        card.classList.add('picked');
+        btn.textContent = '★ সিলেক্টেড';
+      }
+      renderPickTray();
+    }
+
+    function renderPickTray() {
+      const list = document.getElementById('pick-list');
+      if (!picks.size) {
+        list.innerHTML = '<span><b>পছন্দ করা অপশন:</b> এখনও কিছু সিলেক্ট করেননি — প্রতিটি কার্ডের <b>"☆ পছন্দ"</b> বাটনে ক্লিক করুন।</span>';
+      } else {
+        list.innerHTML = `<b>পছন্দ (${bn(picks.size)}):</b> ` + Array.from(picks).map(p => `<span class="pick-chip">${p.split(':')[0]}</span>`).join('');
+      }
+    }
+
+    function renderAll(mins) {
+      const nowMs = DAY_START_MS + mins * 60000;
+      document.getElementById('clock-readout').textContent = fmt12(nowMs);
+      const { cur } = getCurNext(nowMs);
+      const pill = document.getElementById('cur-status-pill');
+      pill.textContent = `${NAMES[cur.status]}${cur.clash ? ' !' : ''}`;
+      pill.style.background = `${COLORS[cur.status]}33`;
+      pill.style.color = cur.status === 'neutral' ? 'var(--text)' : COLORS[cur.status];
+
+      render12hOld(nowMs);
+      render12hA(nowMs);
+      render12hB(nowMs);
+      render12hC(nowMs);
+      render24hA(nowMs);
+      render24hB(nowMs);
+      renderTithiA(nowMs);
+      renderTithiB(nowMs);
+      renderTithiC(nowMs);
+      renderBrahmaA(nowMs);
+      renderBrahmaB(nowMs);
+      renderBrahmaC(nowMs);
+      renderAstrolabe(nowMs);
+      renderWaterfall(nowMs);
+      renderHeatmap(nowMs);
+      renderWave(nowMs);
+      renderYearly();
+    }
+
+    // Bind controls
+    const slider = document.getElementById('time-slider');
+    slider.addEventListener('input', () => renderAll(Number(slider.value)));
+
+    document.querySelectorAll('.preset-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        slider.value = b.dataset.min;
+        renderAll(Number(b.dataset.min));
+      });
+    });
+
+    // Auto play
+    let playTimer = null;
+    const playBtn = document.getElementById('btn-play');
+    playBtn.addEventListener('click', () => {
+      if (playTimer) {
+        clearInterval(playTimer);
+        playTimer = null;
+        playBtn.textContent = '▶ অটো প্লে';
+        playBtn.classList.remove('active');
+      } else {
+        playBtn.textContent = '⏸ পজ করুন';
+        playBtn.classList.add('active');
+        playTimer = setInterval(() => {
+          let next = (Number(slider.value) + 4) % 1440;
+          slider.value = next;
+          renderAll(next);
+        }, 90);
+      }
+    });
+
+    // Theme toggle
+    const themeBtn = document.getElementById('btn-theme');
+    themeBtn.addEventListener('click', () => {
+      const next = isLight() ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      themeBtn.textContent = next === 'light' ? '🌙 ডার্ক থিম' : '☀️ পেপার থিম';
+      renderAll(Number(slider.value));
+    });
+
+    // Section tabs
+    document.querySelectorAll('#section-tabs .tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#section-tabs .tab-btn').forEach(x => x.classList.remove('active'));
+        btn.classList.add('active');
+        const target = btn.dataset.sec;
+        document.querySelectorAll('.draft-section').forEach(sec => {
+          sec.classList.toggle('hidden', target !== 'all' && sec.id !== target);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    // Copy & Clear picks
+    document.getElementById('btn-copy-picks').addEventListener('click', () => {
+      if (!picks.size) { alert('আগে কমপক্ষে ১টি অপশনে "☆ পছন্দ" ক্লিক করুন!'); return; }
+      const text = 'লালপঞ্জিকা — আমার পছন্দের ডিজাইন অপশন:\n' + Array.from(picks).map(p => `- ${p}`).join('\n');
+      navigator.clipboard?.writeText(text).then(() => {
+        const b = document.getElementById('btn-copy-picks');
+        b.textContent = '✓ কপি হয়েছে!';
+        setTimeout(() => b.textContent = '📋 পছন্দ কপি করুন', 1800);
+      }).catch(() => prompt('এখান থেকে কপি করুন:', text));
+    });
+    document.getElementById('btn-clear-picks').addEventListener('click', () => {
+      picks.clear();
+      document.querySelectorAll('.card.picked').forEach(c => {
+        c.classList.remove('picked');
+        c.querySelector('.pick-btn').textContent = '☆ পছন্দ';
+      });
+      renderPickTray();
+    });
+
+    // Initial render at 1:38 PM (818 min)
+    renderAll(818);
+  </script>
+</body>
+</html>

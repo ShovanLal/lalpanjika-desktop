@@ -1,5 +1,5 @@
 /* Lalpanjika Web / PWA Service Worker (Offline Cache + Mobile Notifications) */
-const CACHE_NAME = 'lalpanjika-web-v1.4.0';
+const CACHE_NAME = 'lalpanjika-web-v1.5.0';
 
 const PRECACHE_ASSETS = [
   './',

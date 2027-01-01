@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>লালপঞ্জিকা — ফাইনাল উইজেট ডিজাইন প্রিভিউ (A, E, F ও নতুন G ক্যালেন্ডার)</title>
+  <style>
+    :root {
+      --bg: #070a10;
+      --surface: #0f141e;
+      --card: #131720;
+      --card-elev: #191f2b;
+      --border: #283244;
+      --border-soft: rgba(255,255,255,0.09);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --dim: #6b7280;
+      --dial-face: #0d111a;
+      --dial-track: #1e2738;
+      --amrita: #10B981;
+      --mahendra: #14B8A6;
+      --kulik: #F59E0B;
+      --barbela: #F97316;
+      --kalbela: #EF4444;
+      --kalratri: #BE123C;
+      --sun: #FB923C;
+      --tithi: #FBBF24;
+      --shadow: 0 22px 48px -18px rgba(0,0,0,0.85);
+      --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Noto Sans Bengali", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    html[data-theme="light"] {
+      --bg: #edf1f6;
+      --surface: #ffffff;
+      --card: #fbfbfa;
+      --card-elev: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: rgba(15,23,42,0.1);
+      --text: #0f172a;
+      --muted: #475569;
+      --dim: #64748b;
+      --dial-face: #f8fafc;
+      --dial-track: #e2e8f0;
+      --sun: #EA580C;
+      --tithi: #B45309;
+      --shadow: 0 18px 36px -14px rgba(15,23,42,0.22);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      color: var(--text);
+      min-height: 100vh;
+      background:
+        radial-gradient(900px 500px at 15% -10%, rgba(16,185,129,0.16), transparent 60%),
+        radial-gradient(700px 500px at 90% 10%, rgba(251,146,60,0.12), transparent 55%),
+        radial-gradient(900px 700px at 50% 110%, rgba(239,68,68,0.10), transparent 60%),
+        var(--bg);
+      padding-bottom: 56px;
+    }
+    body.wp-minimal { background: var(--bg); }
+    html[data-theme="light"] body:not(.wp-minimal) {
+      background:
+        radial-gradient(circle at 75% 20%, rgba(14,165,233,0.18), transparent 40%),
+        radial-gradient(circle at 20% 80%, rgba(16,185,129,0.16), transparent 42%),
+        linear-gradient(160deg, #e2e8f0 0%, #f1f5f9 55%, #dbeafe 100%);
+    }
+
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+    /* Top Sticky Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      background: rgba(11, 15, 24, 0.88);
+      border-bottom: 1px solid rgba(255,255,255,0.09);
+      padding: 12px 18px;
+    }
+    html[data-theme="light"] .topbar {
+      background: rgba(255,255,255,0.9);
+      border-bottom-color: rgba(15,23,42,0.1);
+    }
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .title-grp h1 { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
+    .title-grp p { font-size: 11.5px; color: var(--muted); }
+    .ctrl-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .pill-btn {
+      background: var(--card-elev);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 5px 11px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+    .pill-btn:hover { border-color: var(--amrita); }
+    .pill-btn.active {
+      background: var(--amrita);
+      border-color: var(--amrita);
+      color: #fff;
+    }
+    .scrubber-wrap { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 240px; }
+    .scrubber-wrap input[type="range"] { flex: 1; accent-color: var(--amrita); cursor: pointer; }
+    .time-readout {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--card-elev);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 9px;
+      min-width: 88px;
+      text-align: center;
+    }
+    .sun-state-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: rgba(251,146,60,0.14);
+      border: 1px solid rgba(251,146,60,0.4);
+      color: var(--sun);
+    }
+
+    /* Legend */
+    .legend-bar {
+      max-width: 1180px;
+      margin: 14px auto 0;
+      padding: 0 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 16px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .leg { display: inline-flex; align-items: center; gap: 5px; }
+    .sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+    /* Grid */
+    .grid {
+      max-width: 1180px;
+      margin: 18px auto 0;
+      padding: 0 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(390px, 1fr));
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 460px) {
+      .grid { grid-template-columns: 1fr; padding: 0 10px; }
+    }
+
+    .opt-card { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+    .opt-meta {
+      width: 100%; max-width: 404px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 0 4px;
+    }
+    .opt-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; }
+    .opt-letter {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 23px; height: 23px; border-radius: 7px;
+      background: var(--amrita); color: #fff; font-size: 12px; font-weight: 800;
+    }
+    .opt-letter.new { background: #F59E0B; color: #0b0d12; }
+    .opt-size {
+      font-family: var(--mono); font-size: 10.5px; color: var(--muted);
+      background: var(--card-elev); border: 1px solid var(--border);
+      padding: 2px 8px; border-radius: 99px; font-weight: 700;
+    }
+    .opt-desc {
+      width: 100%; max-width: 404px;
+      font-size: 11.5px; color: var(--muted); line-height: 1.48; padding: 0 4px;
+    }
+    .tag-pill {
+      font-size: 9.5px; font-weight: 800; padding: 2px 7px; border-radius: 99px;
+      background: rgba(16,185,129,0.16); color: var(--amrita);
+      border: 1px solid rgba(16,185,129,0.42);
+    }
+    .tag-pill.new {
+      background: rgba(245,158,11,0.18); color: #F59E0B;
+      border-color: rgba(245,158,11,0.45);
+    }
+
+    /* Android Widget Shell */
+    .widget-shell {
+      width: 100%; max-width: 400px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    .widget-shell.h-4x2 { min-height: 188px; }
+    .widget-shell.h-4x1 {
+      min-height: 88px;
+      padding: 10px 13px;
+      border-radius: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .widget-shell.glass {
+      background: rgba(17, 22, 33, 0.84);
+      backdrop-filter: blur(18px);
+      border-color: rgba(255,255,255,0.14);
+    }
+    html[data-theme="light"] .widget-shell.glass {
+      background: rgba(255, 255, 255, 0.88);
+      border-color: rgba(15,23,42,0.14);
+    }
+    .widget-shell.compact-2x2 {
+      width: 188px; height: 188px;
+      padding: 10px; border-radius: 28px;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+    }
+
+    /* Shared atoms */
+    .status-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 2.5px 9px; border-radius: 99px;
+      font-size: 11px; font-weight: 800;
+      border: 1px solid transparent;
+      max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .tiny-lbl {
+      font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--dim); font-weight: 700;
+    }
+    .next-pill {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--card-elev); border: 1px solid var(--border-soft);
+      border-radius: 11px; padding: 6px 9px; font-size: 11px;
+    }
+    .sun-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-weight: 700; color: var(--sun);
+      white-space: nowrap;
+    }
+
+    /* Option A */
+    .optA-wrap { display: grid; grid-template-columns: 148px 1fr; gap: 13px; align-items: center; }
+    .optA-right { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .optA-top { display: flex; align-items: center; justify-content: space-between; font-size: 10.5px; color: var(--muted); }
+    .optA-cd { font-size: 21px; font-weight: 800; line-height: 1.06; letter-spacing: -0.02em; }
+
+    /* Option E */
+    .optE-top { display: grid; grid-template-columns: 94px 1fr; gap: 13px; align-items: center; }
+    .optE-big { font-size: 23px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+    .optE-foot {
+      margin-top: 7px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 6px; font-size: 10.5px; color: var(--muted);
+    }
+
+    /* Option E2 Slim 4x1 */
+    .optE2-wrap {
+      display: grid;
+      grid-template-columns: 64px 1fr auto;
+      gap: 11px;
+      align-items: center;
+    }
+    .optE2-mid {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+    .optE2-mid-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .optE2-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+      padding-left: 10px;
+      border-left: 1px solid var(--border-soft);
+      font-size: 10px;
+      white-space: nowrap;
+    }
+
+    /* Option F */
+    .dual-2x2 { display: flex; gap: 14px; align-items: center; justify-content: center; flex-wrap: wrap; }
+
+    /* Option G Refined (Bigger Hero Watch w/ Time Inside + Compact Calendar) */
+    .optG-wrap {
+      display: grid;
+      grid-template-columns: 158px 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+    .optG-left {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .optG-right {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+      height: 100%;
+      justify-content: center;
+    }
+    .cal-box {
+      background: var(--card-elev);
+      border: 1px solid var(--border-soft);
+      border-radius: 13px;
+      padding: 6px 8px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .cal-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 9.8px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 1px;
+      text-align: center;
+      font-family: var(--mono);
+    }
+    .cal-dow {
+      font-size: 7.5px;
+      font-weight: 700;
+      color: var(--dim);
+      padding-bottom: 1px;
+    }
+    .cal-dow.wknd { color: #F87171; }
+    .cal-day {
+      font-size: 8.8px;
+      font-weight: 600;
+      color: var(--text);
+      height: 14.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4.5px;
+      position: relative;
+    }
+    .cal-day.dim { opacity: 0.25; }
+    .cal-day.wknd { color: #FCA5A5; }
+    html[data-theme="light"] .cal-day.wknd { color: #DC2626; }
+    .cal-day.today {
+      background: #D6242C;
+      color: #fff !important;
+      font-weight: 800;
+      box-shadow: 0 1px 6px rgba(214,36,44,0.45);
+    }
+    .cal-day .ev-dot {
+      position: absolute;
+      bottom: 1px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 2.5px; height: 2.5px;
+      border-radius: 50%;
+    }
+    .optG-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      font-size: 9.6px;
+    }
+    .optG-next-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      font-size: 9.6px;
+      color: var(--muted);
+      background: var(--card-elev);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 3.5px 7px;
+    }
+
+    /* Timeline labels */
+    .tl-box { position: relative; width: 100%; }
+    .tl-labels {
+      display: flex; justify-content: space-between;
+      font-family: var(--mono); font-size: 9.2px; color: var(--dim); margin-top: 3px;
+    }
+
+    /* Note card */
+    .info-box { max-width: 1180px; margin: 26px auto 0; padding: 0 18px; }
+    .info-inner {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 15px 19px;
+      font-size: 12.5px; line-height: 1.6; color: var(--muted);
+    }
+    .info-inner strong { color: var(--text); }
+  </style>
+</head>
+<body>
+
+  <!-- Top Controls -->
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="top-row">
+        <div class="title-grp">
+          <h1>লালপঞ্জিকা — আপডেটেড উইজেট প্রিভিউ (A, E, F + নতুন G ইংরেজি ক্যালেন্ডার)</h1>
+          <p>ব্রহ্ম মুহূর্তের টেক্সট বাদ দিয়ে এখন <strong>দিনে সূর্যাস্ত</strong> ও <strong>সন্ধ্যার পর পরবর্তী সূর্যোদয়</strong> দেখানো হচ্ছে — স্লাইডার সরিয়ে লাইভ চেক করুন!</p>
+        </div>
+        <div class="ctrl-row">
+          <button class="pill-btn active" id="btn-theme">☀️ পেপার</button>
+          <button class="pill-btn" id="btn-lang">EN</button>
+          <button class="pill-btn" id="btn-wp">🌌 ওয়ালপেপার</button>
+        </div>
+      </div>
+
+      <div class="ctrl-row">
+        <div class="scrubber-wrap">
+          <span class="time-readout" id="time-out">12:25 PM</span>
+          <input id="time-slider" type="range" min="0" max="1439" value="745" />
+          <span class="sun-state-pill" id="sun-state-pill">☀ দিন চলছে → সূর্যাস্ত 05:27 PM</span>
+        </div>
+        <button class="pill-btn" data-preset="340">০৫:৪০ AM (ভোর)</button>
+        <button class="pill-btn" data-preset="682">১১:২২ AM কালবেলা</button>
+        <button class="pill-btn active" data-preset="775">১২:৫৫ PM অমৃতযোগ</button>
+        <button class="pill-btn" data-preset="1120">০৬:৪০ PM (সন্ধ্যা)</button>
+        <button class="pill-btn" data-preset="1290">০৯:৩০ PM সংঘর্ষ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Color Legend -->
+  <div class="legend-bar">
+    <span class="leg"><i class="sw" style="background:#10B981"></i>অমৃতযোগ (শুভ)</span>
+    <span class="leg"><i class="sw" style="background:#F59E0B"></i>কুলিক</span>
+    <span class="leg"><i class="sw" style="background:#F97316"></i>বারবেলা</span>
+    <span class="leg"><i class="sw" style="background:#EF4444"></i>কালবেলা</span>
+    <span class="leg"><i class="sw" style="background:#BE123C"></i>কালরাত্রি</span>
+    <span class="leg"><i class="sw" style="background:repeating-linear-gradient(45deg,#BE123C,#BE123C 3px,#10B981 3px,#10B981 6px)"></i>সংঘর্ষ / কাটছাঁট</span>
+  </div>
+
+  <!-- Finalist Showcase Grid -->
+  <main class="grid" id="gallery"></main>
+
+  <div class="info-box">
+    <div class="info-inner">
+      <strong>যে পরিবর্তনগুলো এখানে করা হয়েছে:</strong><br>
+      ১. প্রতিটি উইজেট থেকে <strong>ব্রহ্ম মুহূর্তের টেক্সট বাদ দেওয়া হয়েছে</strong>।<br>
+      ২. তার বদলে <strong>কন্ডিশনাল সূর্যাস্ত / সূর্যোদয়</strong>:
+         দিন শুরু হলে (সূর্যোদয় `06:51 AM` – সূর্যাস্ত `05:27 PM`) দেখাবে <strong>🌅 সূর্যাস্ত ০৫:২৭ PM</strong>;
+         আর সূর্যাস্তের পর থেকে ভোর পর্যন্ত দেখাবে <strong>☀ সূর্যোদয় ০৬:৫২ AM</strong>। *(প্রিসেট `০৬:৪০ PM` বা `০৫:৪০ AM` চেপে পরিবর্তনটা দেখুন!)*<br>
+      ৩. নতুন <strong>অপশন G (ঘড়ি + সাধারণ সময় + ইংরেজি ক্যালেন্ডার)</strong> যোগ করা হয়েছে — বামে 12H ক্রনোগ্রাফ ঘড়ি ও স্ট্যাটাস, ডানে জানুয়ারি ২০২৭-এর পরিষ্কার ইংরেজি ক্যালেন্ডার (আজকের তারিখ লাল রঙে হাইলাইট করা, পূর্ণিমা/অমাবস্যা/একাদশীর ছোট ডটসহ) ও নিচে তিথি/সূর্যাস্ত-সূর্যোদয়।<br>
+      <strong>অ্যান্ড্রয়েড অ্যাপে চাইলে আমরা এই সবগুলো (`A`, `E`, `F`, এবং `G`) আলাদা উইজেট হিসেবেও দিতে পারি</strong> — তখন ফোনের Widgets মেনু থেকে যেটা খুশি বেছে বসাতে পারবেন! কেমন লাগছে বলুন, কোনো পরিবর্তন লাগলে করে ফাইনাল করব।
+    </div>
+  </div>
+
+<script>
+// Real Jan 1, 2027 Panjika data (Mymensingh)
+const DAY = {
+  dateLabelBn: '১৭ পৌষ · শুক্র',
+  dateLabelEn: '1 Jan · Fri',
+  locBn: 'ময়মনসিংহ',
+  locEn: 'Mymensingh',
+  sunriseMin: 6 * 60 + 51,       // Today sunrise 06:51 AM
+  sunsetMin: 17 * 60 + 27,       // Today sunset  05:27 PM
+  nextSunriseMin: 6 * 60 + 52,   // Tomorrow sunrise 06:52 AM
+  windows: [
+    { type: 'amritayoga', s: 0,           e: 4*60 + 14 },
+    { type: 'amritayoga', s: 5*60 + 7,    e: 6*60 + 52 },
+    { type: 'amritayoga', s: 6*60 + 52,   e: 7*60 + 36 },
+    { type: 'amritayoga', s: 8*60 + 20,   e: 10*60 + 26 },
+    { type: 'kulikbela',  s: 8*60 + 59,   e: 9*60 + 41 },
+    { type: 'barbela',    s: 9*60 + 31,   e: 10*60 + 53 },
+    { type: 'kalbela',    s: 10*60 + 53,  e: 12*60 + 13 },
+    { type: 'amritayoga', s: 12*60 + 36,  e: 15*60 + 24 },
+    { type: 'amritayoga', s: 16*60 + 7,   e: 17*60 + 19 },
+    { type: 'amritayoga', s: 18*60 + 30,  e: 22*60 + 0 },
+    { type: 'kulikratri', s: 19*60 + 15,  e: 20*60 + 8 },
+    { type: 'kalratri',   s: 20*60 + 49,  e: 22*60 + 29 }
+  ],
+  tithis: [
+    { s: 0, e: 17*60 + 20, nameBn: 'নবমী', nameEn: 'Navami', pakshaBn: 'কৃষ্ণপক্ষ', pakshaEn: 'Krishna' },
+    { s: 17*60 + 20, e: 1440, nameBn: 'দশমী', nameEn: 'Dashami', pakshaBn: 'কৃষ্ণপক্ষ', pakshaEn: 'Krishna' }
+  ]
+};
+
+// January 2027 special marker dates (Ekadashi / Amavasya / Purnima)
+const JAN_DOTS = {
+  3:  '#14B8A6', // Ekadashi
+  7:  '#6366F1', // Amavasya
+  18: '#14B8A6', // Ekadashi
+  22: '#FBBF24'  // Purnima
+};
+
+const COLORS = {
+  amritayoga: '#10B981',
+  mahendrayoga: '#14B8A6',
+  kulikbela: '#F59E0B',
+  kulikratri: '#F59E0B',
+  barbela: '#F97316',
+  kalbela: '#EF4444',
+  kalratri: '#BE123C',
+  neutral: '#64748B'
+};
+const PRIO = { kalratri: 6, kalbela: 5, barbela: 4, kulikbela: 3, kulikratri: 3, amritayoga: 2, mahendrayoga: 1 };
+const BAD = new Set(['kalratri','kalbela','barbela','kulikbela','kulikratri']);
+const GOOD = new Set(['amritayoga','mahendrayoga']);
+const BN_NUM = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+
+let state = { min: 775, theme: 'dark', lang: 'bn', wp: 'night' };
+
+const locN = (s) => state.lang === 'bn' ? String(s).replace(/\d/g, d => BN_NUM[d]) : String(s);
+const p2 = (n) => String(Math.floor(n)).padStart(2, '0');
+const fmtMin = (m) => {
+  const mm = ((Math.round(m) % 1440) + 1440) % 1440;
+  const h24 = Math.floor(mm / 60), mi = mm % 60;
+  const ap = h24 >= 12 ? 'PM' : 'AM';
+  const h12 = h24 % 12 || 12;
+  return `${locN(p2(h12))}:${locN(p2(mi))} ${ap}`;
+};
+const fmtShort = (m) => {
+  const mm = ((Math.round(m) % 1440) + 1440) % 1440;
+  const h24 = Math.floor(mm / 60), mi = mm % 60;
+  const h12 = h24 % 12 || 12;
+  return `${locN(p2(h12))}:${locN(p2(mi))}`;
+};
+const fmtDur = (m) => {
+  const r = Math.max(0, Math.round(m));
+  const h = Math.floor(r / 60), mi = r % 60;
+  if (state.lang === 'bn') return h > 0 ? (mi > 0 ? `${locN(h)}ঘ ${locN(mi)}মি` : `${locN(h)}ঘ`) : `${locN(mi)} মি`;
+  return h > 0 ? (mi > 0 ? `${h}h ${mi}m` : `${h}h`) : `${mi}m`;
+};
+const typeName = (t) => {
+  const bn = { amritayoga:'অমৃতযোগ', mahendrayoga:'মাহেন্দ্রযোগ', kulikbela:'কুলিক', kulikratri:'কুলিক', barbela:'বারবেলা', kalbela:'কালবেলা', kalratri:'কালরাত্রি', neutral:'সাধারণ সময়' };
+  const en = { amritayoga:'Amritayoga', mahendrayoga:'Mahendrayoga', kulikbela:'Kulik', kulikratri:'Kulik', barbela:'Barbela', kalbela:'Kalbela', kalratri:'Kalratri', neutral:'Neutral Time' };
+  return (state.lang === 'bn' ? bn : en)[t] || t;
+};
+
+function resolveSegments() {
+  const pts = new Set([0, 1440]);
+  DAY.windows.forEach(w => { pts.add(w.s); pts.add(w.e); });
+  const sorted = Array.from(pts).sort((a,b) => a - b);
+  const segs = [];
+  for (let i = 0; i < sorted.length - 1; i++) {
+    const s = sorted[i], e = sorted[i+1];
+    if (e <= s) continue;
+    const mid = (s + e) / 2;
+    const active = DAY.windows.filter(w => mid >= w.s && mid <= w.e);
+    const bads = active.filter(w => BAD.has(w.type)).sort((a,b) => PRIO[b.type] - PRIO[a.type]);
+    const goods = active.filter(w => GOOD.has(w.type)).sort((a,b) => PRIO[b.type] - PRIO[a.type]);
+    const topB = bads[0] || null, topG = goods[0] || null;
+    const status = topB ? topB.type : (topG ? topG.type : 'neutral');
+    const isClash = Boolean(topB && topG);
+    const prev = segs[segs.length - 1];
+    if (prev && prev.e === s && prev.status === status && prev.isClash === isClash) prev.e = e;
+    else segs.push({ s, e, status, topB, topG, isClash });
+  }
+  return segs;
+}
+const SEGS = resolveSegments();
+
+function segTitle(seg, short = false) {
+  if (!seg) return '--';
+  if (seg.isClash) {
+    return short ? `${typeName(seg.topB.type)} ×` : `${typeName(seg.topB.type)} × ${typeName(seg.topG.type)}`;
+  }
+  if (short) return typeName(seg.status);
+  if (GOOD.has(seg.status)) return state.lang === 'bn' ? `${typeName(seg.status)} · শুভ` : `${typeName(seg.status)} · Pure`;
+  if (BAD.has(seg.status)) return state.lang === 'bn' ? `${typeName(seg.status)} · বর্জনীয়` : `${typeName(seg.status)} · Avoid`;
+  return typeName('neutral');
+}
+
+// Conditional Sunset / Next Sunrise logic requested by user!
+function getSunEvent(now) {
+  const bn = state.lang === 'bn';
+  if (now >= DAY.sunriseMin && now < DAY.sunsetMin) {
+    // Daytime started -> show today's Sunset!
+    return {
+      isDay: true,
+      icon: '🌇',
+      label: bn ? 'সূর্যাস্ত' : 'Sunset',
+      time: fmtMin(DAY.sunsetMin),
+      shortTime: fmtShort(DAY.sunsetMin),
+      full: `${bn ? 'সূর্যাস্ত' : 'Sunset'} ${fmtMin(DAY.sunsetMin)}`
+    };
+  }
+  // Before sunrise (early morning) OR after sunset (evening/night) -> show next Sunrise!
+  const target = now < DAY.sunriseMin ? DAY.sunriseMin : DAY.nextSunriseMin;
+  const label = now < DAY.sunriseMin
+    ? (bn ? 'সূর্যোদয়' : 'Sunrise')
+    : (bn ? 'সূর্যোদয়' : 'Next Sunrise');
+  return {
+    isDay: false,
+    icon: '🌅',
+    label,
+    time: fmtMin(target),
+    shortTime: fmtShort(target),
+    full: `${label} ${fmtMin(target)}`
+  };
+}
+
+function getInfo(now) {
+  const idx = SEGS.findIndex(x => now >= x.s && now < x.e);
+  const cur = SEGS[idx >= 0 ? idx : 0];
+  const next = SEGS[idx + 1] || SEGS[0];
+  const tithi = DAY.tithis.find(t => now >= t.s && now < t.e) || DAY.tithis[0];
+  const rem = Math.max(0, cur.e - now);
+  const prog = Math.max(0, Math.min(1, (now - cur.s) / Math.max(1, cur.e - cur.s)));
+  const acc = cur.status === 'neutral' ? '#64748B' : COLORS[cur.status];
+  const sun = getSunEvent(now);
+  return { cur, next, tithi, rem, prog, acc, sun };
+}
+
+function polar(cx, cy, r, deg) {
+  const a = (deg - 90) * Math.PI / 180;
+  return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+}
+function arcPath(cx, cy, r, d0, d1) {
+  const span = d1 - d0;
+  if (span <= 0.2) return '';
+  const large = span > 180 ? 1 : 0;
+  const [x1, y1] = polar(cx, cy, r, d0);
+  const [x2, y2] = polar(cx, cy, r, Math.min(d1, d0 + 359.9));
+  return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+}
+function segStroke(seg, patPrefix) {
+  if (seg.isClash) return `url(#${patPrefix}-clash-${seg.topB.type})`;
+  return seg.status === 'neutral' ? (state.theme === 'light' ? '#CBD5E1' : '#263145') : COLORS[seg.status];
+}
+function patternDefs(id) {
+  const cols = { kalratri:'#BE123C', kalbela:'#EF4444', barbela:'#F97316', kulikbela:'#F59E0B', kulikratri:'#F59E0B' };
+  return `<defs>` + Object.entries(cols).map(([k,c]) =>
+    `<pattern id="${id}-clash-${k}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="7" height="7" fill="${c}"/>
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#10B981" stroke-width="2.2" stroke-dasharray="2.5,2"/>
+    </pattern>`
+  ).join('') + `</defs>`;
+}
+
+function renderDialSVG(now, mode, size, idPrefix, showCenterTime = true) {
+  const light = state.theme === 'light';
+  const fg = light ? '#0f172a' : '#f3f4f6';
+  const mut = light ? '#64748b' : '#94a3b8';
+  const face = light ? '#f8fafc' : '#0d111a';
+  const track = light ? '#e2e8f0' : '#1d2638';
+  const cx = 100, cy = 100, R = 82;
+  const info = getInfo(now);
+
+  const isPM = now >= 720;
+  const s0 = mode === '24h' ? 0 : (isPM ? 720 : 0);
+  const e0 = mode === '24h' ? 1440 : (isPM ? 1440 : 720);
+  const toDeg = (m) => ((m - s0) / (e0 - s0)) * 360;
+
+  let arcs = '';
+  SEGS.forEach(seg => {
+    if (seg.e <= s0 || seg.s >= e0) return;
+    const a = Math.max(s0, seg.s), b = Math.min(e0, seg.e);
+    if (seg.status === 'neutral') return;
+    arcs += `<path d="${arcPath(cx, cy, R, toDeg(a), toDeg(b))}" fill="none" stroke="${segStroke(seg, idPrefix)}" stroke-width="14" stroke-linecap="butt"/>`;
+  });
+
+  // Subtle sunrise / sunset dot right on the ring when inside current view!
+  let sunMark = '';
+  if (DAY.sunriseMin >= s0 && DAY.sunriseMin < e0) {
+    const [sx, sy] = polar(cx, cy, R + 9.5, toDeg(DAY.sunriseMin));
+    sunMark += `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="3.6" fill="#FBBF24"/>`;
+  }
+  if (DAY.sunsetMin >= s0 && DAY.sunsetMin < e0) {
+    const [ex, ey] = polar(cx, cy, R + 9.5, toDeg(DAY.sunsetMin));
+    sunMark += `<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="3.6" fill="#FB923C"/>`;
+  }
+
+  let ticks = '';
+  const tickCount = mode === '24h' ? 24 : 12;
+  for (let i = 0; i < tickCount; i++) {
+    const deg = (i / tickCount) * 360;
+    const major = mode === '24h' ? (i % 6 === 0) : (i % 3 === 0);
+    const [x1, y1] = polar(cx, cy, R - 10, deg);
+    const [x2, y2] = polar(cx, cy, R - (major ? 17 : 13), deg);
+    ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${major ? fg : mut}" stroke-width="${major ? 2 : 1}" opacity="${major ? 0.85 : 0.45}"/>`;
+  }
+
+  const lbls = mode === '24h'
+    ? [['12A', 0], ['6A', 90], ['12P', 180], ['6P', 270]]
+    : [['12', 0], ['3', 90], ['6', 180], ['9', 270]];
+  let lText = '';
+  lbls.forEach(([t, d]) => {
+    const [lx, ly] = polar(cx, cy, R - 26, d);
+    lText += `<text x="${lx.toFixed(1)}" y="${(ly + 3.5).toFixed(1)}" text-anchor="middle" font-size="${mode==='24h'?'8.5':'10'}" font-weight="700" font-family="monospace" fill="${mut}">${t}</text>`;
+  });
+
+  const hDeg = mode === '24h' ? toDeg(now) : (((now % 720) / 720) * 360);
+  const mDeg = ((now % 60) / 60) * 360;
+  const [hx, hy] = polar(cx, cy, 34, hDeg);
+  const [mx, my] = polar(cx, cy, 50, mDeg);
+  const [nx1, ny1] = polar(cx, cy, R - 8, toDeg(now));
+  const [nx2, ny2] = polar(cx, cy, R + 9, toDeg(now));
+
+  const center = showCenterTime ? `
+    <text x="100" y="130" text-anchor="middle" font-size="14" font-weight="800" font-family="monospace" fill="${fg}">${fmtShort(now)}</text>
+    <text x="100" y="142" text-anchor="middle" font-size="8.5" font-weight="700" font-family="monospace" fill="${info.acc}">${isPM ? 'PM' : 'AM'}${mode==='24h'?' · 24H':''}</text>
+  ` : '';
+
+  return `<svg viewBox="0 0 200 200" width="${size}" height="${size}" style="display:block;flex-shrink:0;">
+    ${patternDefs(idPrefix)}
+    <circle cx="100" cy="100" r="95" fill="${face}" stroke="${light?'#cbd5e1':'#2c384e'}" stroke-width="1.5"/>
+    <circle cx="100" cy="100" r="${R}" fill="none" stroke="${track}" stroke-width="14"/>
+    ${arcs}
+    ${sunMark}
+    <circle cx="100" cy="100" r="${R-9.5}" fill="none" stroke="${light?'rgba(15,23,42,0.08)':'rgba(255,255,255,0.06)'}" stroke-width="1"/>
+    ${ticks}
+    ${lText}
+    ${center}
+    <line x1="100" y1="100" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="${fg}" stroke-width="4" stroke-linecap="round"/>
+    ${mode === '12h' ? `<line x1="100" y1="100" x2="${mx.toFixed(1)}" y2="${my.toFixed(1)}" stroke="${fg}" stroke-width="2.4" stroke-linecap="round" opacity="0.9"/>` : ''}
+    <line x1="${nx1.toFixed(1)}" y1="${ny1.toFixed(1)}" x2="${nx2.toFixed(1)}" y2="${ny2.toFixed(1)}" stroke="${light?'#0f172a':'#ffffff'}" stroke-width="2.8" stroke-linecap="round"/>
+    <circle cx="100" cy="100" r="4.5" fill="${info.acc}"/>
+    <circle cx="100" cy="100" r="1.8" fill="${face}"/>
+  </svg>`;
+}
+
+function renderTimelineSVG(now, spanBeforeMin, spanAfterMin, height = 18, idPrefix = 'tl') {
+  const s0 = now - spanBeforeMin;
+  const e0 = now + spanAfterMin;
+  const W = 340;
+  const toX = (m) => ((m - s0) / (e0 - s0)) * W;
+
+  let rects = '';
+  SEGS.forEach(seg => {
+    const a = Math.max(s0, seg.s), b = Math.min(e0, seg.e);
+    if (b <= a) return;
+    const x = toX(a), w = Math.max(1, toX(b) - x);
+    rects += `<rect x="${x.toFixed(1)}" y="3" width="${w.toFixed(1)}" height="${height - 6}" fill="${segStroke(seg, idPrefix)}"/>`;
+  });
+
+  const nowX = toX(now);
+  const needleCol = state.theme === 'light' ? '#0f172a' : '#ffffff';
+  const lbls = [s0, s0 + (e0-s0)*0.25, now, s0 + (e0-s0)*0.75, e0];
+  return `<div class="tl-box">
+    <svg viewBox="0 0 ${W} ${height}" width="100%" height="${height}" style="display:block;border-radius:7px;overflow:hidden;">
+      ${patternDefs(idPrefix)}
+      <clipPath id="${idPrefix}-clip"><rect x="0" y="3" width="${W}" height="${height-6}" rx="6"/></clipPath>
+      <g clip-path="url(#${idPrefix}-clip)">${rects}</g>
+      <line x1="${nowX.toFixed(1)}" y1="0" x2="${nowX.toFixed(1)}" y2="${height}" stroke="${needleCol}" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="${nowX.toFixed(1)}" cy="${height/2}" r="3.4" fill="${getInfo(now).acc}" stroke="${needleCol}" stroke-width="1.3"/>
+    </svg>
+    <div class="tl-labels">
+      <span>${fmtShort(lbls[0])}</span>
+      <span>${fmtShort(lbls[1])}</span>
+      <span style="color:var(--amrita);font-weight:800;">${state.lang==='bn'?'এখন':'NOW'}</span>
+      <span>${fmtShort(lbls[3])}</span>
+      <span>${fmtShort(lbls[4])}</span>
+    </div>
+  </div>`;
+}
+
+function renderDonutSVG(info, size = 90, compact = false) {
+  const light = state.theme === 'light';
+  const r = 38, c = 2 * Math.PI * r;
+  const off = c * (1 - info.prog);
+  const valTxt = compact ? fmtDur(info.rem).replace(' মি','মি').replace(' ','') : fmtDur(info.rem);
+  return `<svg viewBox="0 0 92 92" width="${size}" height="${size}" style="display:block;flex-shrink:0;">
+    <circle cx="46" cy="46" r="${r}" fill="none" stroke="${light?'#e2e8f0':'#202a3d'}" stroke-width="${compact?9:8}"/>
+    <circle cx="46" cy="46" r="${r}" fill="none" stroke="${info.acc}" stroke-width="${compact?9:8}" stroke-linecap="round"
+      stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 46 46)"/>
+    <text x="46" y="${compact?48:43}" text-anchor="middle" font-size="${compact?17:14}" font-weight="800" font-family="monospace" fill="${light?'#0f172a':'#f3f4f6'}">${valTxt}</text>
+    ${compact ? '' : `<text x="46" y="56" text-anchor="middle" font-size="8.5" font-weight="700" fill="${light?'#64748b':'#9ca3af'}">${state.lang==='bn'?'বাকি':'LEFT'}</text>`}
+  </svg>`;
+}
+
+function renderSlimTimelineSVG(now, spanBeforeMin, spanAfterMin, height = 10, idPrefix = 'stl') {
+  const s0 = now - spanBeforeMin;
+  const e0 = now + spanAfterMin;
+  const W = 200;
+  const toX = (m) => ((m - s0) / (e0 - s0)) * W;
+  let rects = '';
+  SEGS.forEach(seg => {
+    const a = Math.max(s0, seg.s), b = Math.min(e0, seg.e);
+    if (b <= a) return;
+    rects += `<rect x="${toX(a).toFixed(1)}" y="1" width="${Math.max(1, toX(b)-toX(a)).toFixed(1)}" height="${height-2}" fill="${segStroke(seg, idPrefix)}"/>`;
+  });
+  const nowX = toX(now);
+  const needleCol = state.theme === 'light' ? '#0f172a' : '#ffffff';
+  return `<svg viewBox="0 0 ${W} ${height}" width="100%" height="${height}" style="display:block;border-radius:99px;overflow:hidden;">
+    ${patternDefs(idPrefix)}
+    <clipPath id="${idPrefix}-clip"><rect x="0" y="1" width="${W}" height="${height-2}" rx="4"/></clipPath>
+    <g clip-path="url(#${idPrefix}-clip)">${rects}</g>
+    <line x1="${nowX.toFixed(1)}" y1="0" x2="${nowX.toFixed(1)}" y2="${height}" stroke="${needleCol}" stroke-width="2.4" stroke-linecap="round"/>
+  </svg>`;
+}
+
+// English Calendar Grid — January 2027 (Jan 1, 2027 is Friday -> 5 leading blanks!)
+function renderEnglishCalendar(todayDate = 1) {
+  const dows = ['S','M','T','W','T','F','S'];
+  // Dec 2026 ends on Thu 31 -> 27, 28, 29, 30, 31
+  const lead = [27, 28, 29, 30, 31];
+  let cells = dows.map((d, i) => `<div class="cal-dow ${i===0||i===6?'wknd':''}">${d}</div>`).join('');
+  lead.forEach(d => { cells += `<div class="cal-day dim">${d}</div>`; });
+  for (let d = 1; d <= 31; d++) {
+    const dow = (5 + d - 1) % 7;
+    const isToday = d === todayDate;
+    const dotCol = JAN_DOTS[d];
+    cells += `<div class="cal-day ${isToday?'today':''} ${!isToday && (dow===0||dow===6)?'wknd':''}">${d}${dotCol && !isToday ? `<i class="ev-dot" style="background:${dotCol}"></i>` : ''}</div>`;
+  }
+  return `
+    <div class="cal-box">
+      <div class="cal-hdr">
+        <span>JAN <span style="color:var(--muted);font-weight:700;">2027</span></span>
+        <span style="font-size:8.5px;color:#10B981;font-weight:800;">FRI · ${state.lang==='bn'?'১৭ পৌষ':'17 Poush'}</span>
+      </div>
+      <div class="cal-grid">${cells}</div>
+    </div>`;
+}
+
+function renderAll() {
+  const now = state.min;
+  const bn = state.lang === 'bn';
+  const info = getInfo(now);
+  const loc = bn ? DAY.locBn : DAY.locEn;
+  const statusBg = info.acc + '22';
+  const statusBrd = info.acc + '66';
+  const nextAcc = info.next.status === 'neutral' ? '#64748B' : COLORS[info.next.status];
+
+  document.getElementById('time-out').textContent = fmtMin(now);
+  document.getElementById('sun-state-pill').textContent = `${info.sun.icon} ${info.sun.isDay ? (bn?'দিন চলছে':'Daytime') : (bn?'রাত / ভোর':'Night')} → ${info.sun.full}`;
+  document.documentElement.setAttribute('data-theme', state.theme);
+  document.body.className = state.wp === 'minimal' ? 'wp-minimal' : '';
+
+  const gallery = document.getElementById('gallery');
+  gallery.innerHTML = `
+    <!-- OPTION A (Updated: Conditional Sunset / Sunrise, NO Brahma) -->
+    <section class="opt-card">
+      <div class="opt-meta">
+        <span class="opt-badge"><span class="opt-letter">A</span> ${bn?'ক্রনোগ্রাফ ক্লাসিক':'Chronograph Classic'} <span class="tag-pill">${bn?'আপডেটেড':'UPDATED'}</span></span>
+        <span class="opt-size">4 × 2</span>
+      </div>
+      <div class="widget-shell h-4x2">
+        <div class="optA-wrap">
+          ${renderDialSVG(now, '12h', 148, 'optA', true)}
+          <div class="optA-right">
+            <div class="optA-top">
+              <span style="font-weight:700;">${bn?'লালপঞ্জিকা':'Lalpanjika'}</span>
+              <span>${loc}</span>
+            </div>
+            <div class="status-chip" style="background:${statusBg};color:${info.acc};border-color:${statusBrd};align-self:flex-start;">
+              <i class="dot" style="background:${info.acc}"></i>${segTitle(info.cur)}
+            </div>
+            <div>
+              <div class="tiny-lbl">${bn?'শেষ হতে বাকি':'ENDS IN'}</div>
+              <div class="optA-cd mono">${fmtDur(info.rem)}</div>
+              <div class="mono" style="font-size:10.5px;color:var(--muted);">${fmtMin(info.cur.s)} – ${fmtMin(info.cur.e)}</div>
+            </div>
+            <div class="next-pill">
+              <span style="display:flex;align-items:center;gap:5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                <i class="dot" style="background:${nextAcc}"></i>
+                <span style="color:var(--muted);">${bn?'এরপর:':'Next:'}</span>
+                <strong>${segTitle(info.next, true)}</strong>
+              </span>
+              <span class="mono" style="font-weight:700;flex-shrink:0;">${fmtShort(info.next.s)}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;gap:6px;font-size:10px;padding-top:2px;">
+              <span style="color:var(--tithi);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${bn?info.tithi.nameBn:info.tithi.nameEn} → ${fmtShort(info.tithi.e)}</span>
+              <span class="sun-chip">${info.sun.icon} ${info.sun.label} ${info.sun.shortTime}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="opt-desc">${bn?'ব্রহ্ম মুহূর্ত সরিয়ে নিচে ডানে এখন <strong>কন্ডিশনাল সূর্যাস্ত / সূর্যোদয়</strong> — দিন চললে সূর্যাস্ত, সন্ধ্যার পর পরবর্তী সূর্যোদয়!':'Brahma Muhurta replaced with conditional Sunset (daytime) / next Sunrise (night).'}</p>
+    </section>
+
+    <!-- OPTION E (Updated: Conditional Sunset / Sunrise, NO Brahma) -->
+    <section class="opt-card">
+      <div class="opt-meta">
+        <span class="opt-badge"><span class="opt-letter">E</span> ${bn?'মিনিমাল গ্লাস রিবন':'Minimal Glass Ribbon'} <span class="tag-pill">${bn?'আপডেটেড':'UPDATED'}</span></span>
+        <span class="opt-size">4 × 2</span>
+      </div>
+      <div class="widget-shell h-4x2 glass">
+        <div class="optE-top">
+          ${renderDonutSVG(info, 94)}
+          <div style="display:flex;flex-direction:column;gap:4px;min-width:0;">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:var(--muted);">
+              <span>${loc} · ${bn?DAY.dateLabelBn:DAY.dateLabelEn}</span>
+              <span class="mono" style="font-weight:700;color:var(--text);">${fmtShort(now)}</span>
+            </div>
+            <div class="optE-big" style="color:${info.acc};">${segTitle(info.cur, true)}</div>
+            <div class="mono" style="font-size:11px;color:var(--muted);">${fmtMin(info.cur.s)} – ${fmtMin(info.cur.e)}</div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px;">
+              <span class="status-chip" style="background:rgba(16,185,129,0.14);color:var(--amrita);border-color:rgba(16,185,129,0.38);font-size:10px;padding:2px 8px;">
+                ${bn?'পরবর্তী':'Next'}: ${segTitle(info.next, true)} · ${fmtShort(info.next.s)}
+              </span>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:11px;">
+          ${renderTimelineSVG(now, 120, 360, 17, 'tlE')}
+        </div>
+        <div class="optE-foot">
+          <span style="color:var(--tithi);font-weight:700;">${bn?info.tithi.nameBn:info.tithi.nameEn} → ${fmtShort(info.tithi.e)}</span>
+          <span class="sun-chip">${info.sun.icon} ${info.sun.full}</span>
+        </div>
+      </div>
+      <p class="opt-desc">${bn?'ক্লিন গ্লাস ডিজাইন + রিং প্রগ্রেস গেজ + স্লিম টাইমলাইন + নিচে <strong>কন্ডিশনাল সূর্যাস্ত / সূর্যোদয়</strong>।':'Clean glass design with countdown ring, slim timeline bar, and conditional Sunset / Sunrise.'}</p>
+    </section>
+
+    <!-- NEW OPTION E2: Ultra-Slim 4x1 Minimal Glass Ribbon -->
+    <section class="opt-card">
+      <div class="opt-meta">
+        <span class="opt-badge"><span class="opt-letter new">E₂</span> ${bn?'স্লিম গ্লাস রিবন (আল্ট্রা-কমপ্যাক্ট)':'Slim Glass Ribbon'} <span class="tag-pill new">${bn?'নতুন 4×1':'NEW 4×1'}</span></span>
+        <span class="opt-size">4 × 1</span>
+      </div>
+      <div class="widget-shell h-4x1 glass">
+        <div class="optE2-wrap">
+          ${renderDonutSVG(info, 62, true)}
+          <div class="optE2-mid">
+            <div class="optE2-mid-top">
+              <span style="font-size:15px;font-weight:800;color:${info.acc};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${segTitle(info.cur, true)}</span>
+              <span class="mono" style="font-size:11.5px;font-weight:800;color:var(--text);flex-shrink:0;">${fmtShort(now)}</span>
+            </div>
+            ${renderSlimTimelineSVG(now, 90, 270, 9, 'stlE2')}
+            <div style="display:flex;justify-content:space-between;font-size:9.2px;color:var(--muted);">
+              <span class="mono">${fmtShort(info.cur.s)}–${fmtShort(info.cur.e)}</span>
+              <span style="color:var(--tithi);font-weight:700;">${bn?info.tithi.nameBn:info.tithi.nameEn} → ${fmtShort(info.tithi.e)}</span>
+            </div>
+          </div>
+          <div class="optE2-right">
+            <span style="color:var(--muted);font-size:8.8px;font-weight:700;">${bn?'পরবর্তী':'NEXT'}</span>
+            <strong style="color:${nextAcc};font-size:10.5px;">${segTitle(info.next, true)} ${fmtShort(info.next.s)}</strong>
+            <span class="sun-chip" style="font-size:9.5px;">${info.sun.icon} ${info.sun.shortTime}</span>
+          </div>
+        </div>
+      </div>
+      <p class="opt-desc">${bn?'মাত্র <strong>১ রো (4×1) উচ্চতার</strong> আল্ট্রা-স্লিম রিবন! হোম স্ক্রিনে খুব কম জায়গা নিয়েই রিং কাউন্টডাউন, স্ট্যাটাস, মিনি টাইমলাইন, তিথি, পরবর্তী যোগ ও সূর্যাস্ত/সূর্যোদয় দেখায়।':'Ultra-slim single-row 4×1 ribbon packing countdown donut, active status, mini color timeline, tithi, next window & Sunset/Sunrise.'}</p>
+    </section>
+
+    <!-- NEW OPTION G (Refined): Bigger Hero Watch w/ Time Inside + Compact Calendar -->
+    <section class="opt-card">
+      <div class="opt-meta">
+        <span class="opt-badge"><span class="opt-letter new">G</span> ${bn?'বড় ঘড়ি + কমপ্যাক্ট ইংরেজি ক্যালেন্ডার':'Hero Watch + Compact Calendar'} <span class="tag-pill">${bn?'কম্পোজিশন ফিক্সড':'REFINED'}</span></span>
+        <span class="opt-size">4 × 2</span>
+      </div>
+      <div class="widget-shell h-4x2">
+        <div class="optG-wrap">
+          <div class="optG-left">
+            ${renderDialSVG(now, '12h', 154, 'optG', true)}
+          </div>
+          <div class="optG-right">
+            ${renderEnglishCalendar(1)}
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:5px;">
+              <span class="status-chip" style="background:${statusBg};color:${info.acc};border-color:${statusBrd};font-size:9.8px;padding:2px 7px;">
+                <i class="dot" style="background:${info.acc}"></i>${segTitle(info.cur, true)} · ${fmtDur(info.rem)}
+              </span>
+              <span style="font-size:9.2px;color:var(--muted);white-space:nowrap;">${loc}</span>
+            </div>
+            <div class="optG-next-row">
+              <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${bn?'এরপর:':'Next:'} <strong style="color:${nextAcc}">${segTitle(info.next, true)}</strong> <span class="mono">${fmtShort(info.next.s)}</span></span>
+              <span class="sun-chip" style="font-size:9.4px;">${info.sun.icon} ${info.sun.shortTime}</span>
+            </div>
+            <div class="optG-meta-row">
+              <span style="color:var(--tithi);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${bn?info.tithi.nameBn:info.tithi.nameEn} → ${fmtShort(info.tithi.e)}</span>
+              <span style="color:var(--muted);font-size:9px;" class="mono">${fmtMin(now)}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="opt-desc">${bn?'ঘড়িটা বড় করে <strong>154px হিরো</strong> বানানো হয়েছে — আর সাধারণ সময়টা আলাদা করে উপরে না রেখে <strong>ঘড়ির ভেতরেই সুন্দরভাবে বসানো</strong> হয়েছে! ডানে ক্যালেন্ডারটা ছোট ও পরিপাটি করে স্ট্যাটাস, পরবর্তী যোগ ও সূর্যাস্ত/সূর্যোদয় সাজানো।':'Bigger 154px hero watch with normal time placed cleanly inside the dial; compact right-hand English calendar paired with active status, next window, tithi & Sunset/Sunrise.'}</p>
+    </section>
+
+    <!-- OPTION F: Compact 2x2 Watch Companion -->
+    <section class="opt-card">
+      <div class="opt-meta">
+        <span class="opt-badge"><span class="opt-letter">F</span> ${bn?'কমপ্যাক্ট ঘড়ি (বোনাস 2×2)':'Compact 2×2 Watch'}</span>
+        <span class="opt-size">2 × 2</span>
+      </div>
+      <div class="dual-2x2">
+        <div class="widget-shell compact-2x2">
+          ${renderDialSVG(now, '12h', 142, 'optF1', true)}
+          <div style="display:flex;align-items:center;gap:5px;margin-top:4px;font-size:10.5px;font-weight:800;color:${info.acc};">
+            <i class="dot" style="background:${info.acc}"></i>${segTitle(info.cur, true)} · ${fmtDur(info.rem)}
+          </div>
+        </div>
+        <div class="widget-shell compact-2x2">
+          ${renderDialSVG(now, '24h', 142, 'optF2', true)}
+          <div style="display:flex;align-items:center;gap:5px;margin-top:4px;font-size:10.5px;font-weight:800;color:var(--muted);">
+            <span style="color:${info.acc};">● ${segTitle(info.cur, true)}</span> · <span style="color:var(--sun);">${info.sun.icon}${info.sun.shortTime}</span>
+          </div>
+        </div>
+      </div>
+      <p class="opt-desc">${bn?'হোম স্ক্রিনে অ্যাপ আইকনগুলোর পাশে বসানোর মতো ছোট <strong>2×2 ঘড়ি উইজেট</strong> — 24H-এ নিচে কন্ডিশনাল সূর্যাস্ত/সূর্যোদয় সময়!':'Compact 2×2 home-screen watch widgets (12H & 24H), with conditional Sunset/Sunrise in the 24H badge.'}</p>
+    </section>
+  `;
+}
+
+const slider = document.getElementById('time-slider');
+const presetBtns = document.querySelectorAll('[data-preset]');
+
+function setTime(min) {
+  state.min = Number(min);
+  slider.value = state.min;
+  presetBtns.forEach(b => b.classList.toggle('active', Number(b.dataset.preset) === state.min));
+  renderAll();
+}
+
+slider.addEventListener('input', e => setTime(e.target.value));
+presetBtns.forEach(b => b.onclick = () => setTime(b.dataset.preset));
+
+document.getElementById('btn-theme').onclick = (e) => {
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  e.target.textContent = state.theme === 'dark' ? '☀️ পেপার' : '🌙 ডার্ক';
+  renderAll();
+};
+document.getElementById('btn-lang').onclick = (e) => {
+  state.lang = state.lang === 'bn' ? 'en' : 'bn';
+  e.target.textContent = state.lang === 'bn' ? 'EN' : 'BN';
+  renderAll();
+};
+document.getElementById('btn-wp').onclick = (e) => {
+  state.wp = state.wp === 'night' ? 'minimal' : 'night';
+  e.target.textContent = state.wp === 'night' ? '🌌 ওয়ালপেপার' : '⬛ প্লেইন';
+  renderAll();
+};
+
+setTime(775); // 12:55 PM — shows daytime Amritayoga + Sunset!
+</script>
+</body>
+</html>
