@@ -4,10 +4,10 @@
     android:minHeight="110dp"
     android:targetCellWidth="4"
     android:targetCellHeight="2"
-    android:minResizeWidth="180dp"
-    android:minResizeHeight="90dp"
+    android:minResizeWidth="220dp"
+    android:minResizeHeight="100dp"
     android:updatePeriodMillis="1800000"
-    android:initialLayout="@layout/widget_lalpanjika"
+    android:initialLayout="@layout/widget_classic"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
-    android:description="@string/widget_description" />
+    android:description="@string/widget_classic_desc" />

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg_dark"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="8dp">
+
+    <ImageView
+        android:id="@+id/wf_dial"
+        android:layout_width="124dp"
+        android:layout_height="124dp"
+        android:scaleType="fitCenter"
+        android:contentDescription="" />
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginTop="4dp">
+
+        <ImageView
+            android:id="@+id/wf_dot"
+            android:layout_width="6.5dp"
+            android:layout_height="6.5dp"
+            android:src="@drawable/widget_dot"
+            android:layout_marginEnd="4dp"
+            android:contentDescription="" />
+
+        <TextView
+            android:id="@+id/wf_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="অমৃতযোগ"
+            android:textColor="#10B981"
+            android:textSize="10.2sp"
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    </LinearLayout>
+
+</LinearLayout>

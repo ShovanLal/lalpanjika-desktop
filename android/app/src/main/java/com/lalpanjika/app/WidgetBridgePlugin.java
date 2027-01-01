@@ -20,7 +20,7 @@ public class WidgetBridgePlugin extends Plugin {
         if (ctx != null && payload != null && !payload.isEmpty()) {
             SharedPreferences prefs = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
             prefs.edit().putString(KEY_PAYLOAD, payload).apply();
-            LalpanjikaWidgetProvider.refreshAll(ctx);
+            WidgetRenderer.refreshAllWidgets(ctx);
         }
         call.resolve();
     }

@@ -398,15 +398,35 @@ window.PanjikaMobile = (function () {
       }
     }
 
+    // Calendar special dots for current + next month (Ekadashi / Amavasya / Purnima)
+    const calDots = {};
+    const merged = E.getAllMergedDays();
+    const curYm = baseKey.slice(0, 7);
+    const nextDateKey = S.shiftDateStr(baseKey, 32);
+    const nextYm = nextDateKey.slice(0, 7);
+    E.ALL_KEYS.forEach(k => {
+      if (!k.startsWith(curYm) && !k.startsWith(nextYm)) return;
+      const md = merged[k];
+      if (!md) return;
+      if (md.isAmavasya) calDots[k] = '#6366F1';
+      else if (md.isPurnima) calDots[k] = '#FBBF24';
+      else if (md.isEkadashi) calDots[k] = '#14B8A6';
+    });
+
+    const todayObj = merged[baseKey] || E.getDayData(baseKey);
+    const bdDate = todayObj && todayObj.bdDate ? todayObj.bdDate : '';
+
     return {
-      v: 1,
+      v: 2,
       updatedAt: Date.now(),
       theme: state.theme,
       lang: state.lang,
       loc: bn ? loc.nameBn : loc.nameEn,
+      bdDate,
       segs,
       tithis,
-      solar: solarDays
+      solar: solarDays,
+      calDots
     };
   }
 

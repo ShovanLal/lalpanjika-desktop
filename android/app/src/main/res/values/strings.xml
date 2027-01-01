@@ -4,5 +4,16 @@
     <string name="title_activity_main">লালপঞ্জিকা</string>
     <string name="package_name">com.lalpanjika.app</string>
     <string name="custom_url_scheme">com.lalpanjika.app</string>
-    <string name="widget_description">লাইভ বাংলা পঞ্জিকা ঘড়ি, বর্তমান যোগ, তিথি ও ব্রহ্ম মুহূর্ত (অফলাইন)</string>
+
+    <string name="widget_classic_label">লালপঞ্জিকা • ঘড়ি ও সময়সূচি (4×2)</string>
+    <string name="widget_classic_desc">12H ক্রনোগ্রাফ ঘড়ি, কাউন্টডাউন, পরবর্তী যোগ, তিথি ও সূর্যাস্ত/সূর্যোদয়</string>
+
+    <string name="widget_ribbon_label">লালপঞ্জিকা • স্লিম গ্লাস রিবন (4×1)</string>
+    <string name="widget_ribbon_desc">আল্ট্রা-স্লিম রিং কাউন্টডাউন, মিনি টাইমলাইন বার, পরবর্তী যোগ ও সূর্যাস্ত/সূর্যোদয়</string>
+
+    <string name="widget_calendar_label">লালপঞ্জিকা • ঘড়ি ও ক্যালেন্ডার (4×2)</string>
+    <string name="widget_calendar_desc">বড় 12H ক্রনোগ্রাফ ঘড়ি, ইংরেজি মাসিক ক্যালেন্ডার, তিথি ও সূর্যাস্ত/সূর্যোদয়</string>
+
+    <string name="widget_compact_label">লালপঞ্জিকা • কমপ্যাক্ট ঘড়ি (2×2)</string>
+    <string name="widget_compact_desc">হোম স্ক্রিনের জন্য ছোট 12H ক্রনোগ্রাফ ঘড়ি ও চলমান স্ট্যাটাস</string>
 </resources>
