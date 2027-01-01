@@ -113,16 +113,23 @@ window.PanjikaMobile = (function () {
 
   async function sendNativeTestNotification(title, body, tone) {
     if (!isNative) return false;
-    const LN = plugins().LocalNotifications;
-    if (!LN) return false;
     try {
-      await ensureChannels();
       const perm = await refreshPermissionState();
       if (perm !== 'granted') {
         const asked = await requestPermissions();
         if (asked !== 'granted') return false;
       }
-      const ch = getChannelForTone(tone === 'mute' ? 'bell' : (tone || 'bell'));
+      const chosenTone = tone === 'mute' ? 'bell' : (tone || 'bell');
+      // Use native single-slot alarm receiver so even test notifications replace the previous one!
+      const WB = plugins().WidgetBridge;
+      if (isAndroid && WB && typeof WB.testAlarm === 'function') {
+        await WB.testAlarm({ title, body, tone: chosenTone });
+        return true;
+      }
+      const LN = plugins().LocalNotifications;
+      if (!LN) return false;
+      await ensureChannels();
+      const ch = getChannelForTone(chosenTone);
       const cfg = {
         id: TEST_ID,
         title,
@@ -273,28 +280,62 @@ window.PanjikaMobile = (function () {
     syncing = true;
     try {
       const LN = plugins().LocalNotifications;
-      if (!LN) return;
+      const WB = plugins().WidgetBridge;
       await ensureChannels();
       const perm = await refreshPermissionState();
       if (perm !== 'granted') return;
 
-      // Cancel previously scheduled Lalpanjika alarms (leave TEST_ID alone)
-      const pending = await LN.getPending();
-      const toCancel = (pending.notifications || [])
-        .filter(n => n.id >= MOMENT_ID_BASE && n.id !== TEST_ID)
-        .map(n => ({ id: n.id }));
-      if (toCancel.length) {
-        await LN.cancel({ notifications: toCancel });
-      }
-
       const state = window.APP_STATE;
       const bn = state.lang === 'bn';
       const defaultTone = state.alarmSound || 'bell';
+
+      // Always cancel any legacy multi-ID Capacitor scheduled alarms so upgrading users
+      // never get duplicate/stacked notifications!
+      if (LN) {
+        try {
+          const pending = await LN.getPending();
+          const toCancel = (pending.notifications || []).map(n => ({ id: n.id }));
+          if (toCancel.length) {
+            await LN.cancel({ notifications: toCancel });
+          }
+        } catch {}
+      }
+
+      const moments = collectUpcomingMomentAlarms(Date.now());
+      const customAlarms = (state.customAlarms || [])
+        .filter(al => al && al.enabled !== false && al.time)
+        .map(al => {
+          const [hh, mm] = al.time.split(':').map(Number);
+          return {
+            hh,
+            mm,
+            title: al.label || (bn ? 'দৈনিক অ্যালার্ম' : 'Daily Alarm'),
+            body: bn ? `লালপঞ্জিকা নির্ধারিত সময় (${al.time})` : `Lalpanjika scheduled time (${al.time})`,
+            tone: al.tone || defaultTone
+          };
+        })
+        .filter(al => !isNaN(al.hh) && !isNaN(al.mm));
+
+      // Preferred Android path: native single-slot AlarmManager receiver (keeps strictly ONE notification!)
+      if (isAndroid && WB && typeof WB.syncAlarms === 'function') {
+        const payload = JSON.stringify({
+          tone: defaultTone,
+          moments: moments.map(m => ({
+            at: Math.round(m.at),
+            title: m.title,
+            body: m.body,
+            tone: defaultTone
+          })),
+          customs: customAlarms
+        });
+        await WB.syncAlarms({ payload });
+        return;
+      }
+
+      // Fallback for non-Android Capacitor platforms
+      if (!LN) return;
       const defaultCh = getChannelForTone(defaultTone);
       const notifications = [];
-
-      // 1. Moment / Yoga alarms (exact one-shots for next 14 days, capped at 100)
-      const moments = collectUpcomingMomentAlarms(Date.now());
       moments.forEach((m, idx) => {
         const id = MOMENT_ID_BASE + idx;
         if (id > MOMENT_ID_MAX) return;
@@ -310,27 +351,20 @@ window.PanjikaMobile = (function () {
         if (defaultCh.sound) item.sound = defaultCh.sound;
         notifications.push(item);
       });
-
-      // 2. Custom daily clock-time alarms (repeating daily natively!)
-      const customAlarms = state.customAlarms || [];
       customAlarms.forEach((al, idx) => {
-        if (!al || al.enabled === false || !al.time) return;
-        const [hh, mm] = al.time.split(':').map(Number);
-        if (isNaN(hh) || isNaN(mm)) return;
         const ch = getChannelForTone(al.tone || defaultTone);
         const item = {
           id: CUSTOM_ID_BASE + idx,
-          title: al.label || (bn ? 'দৈনিক অ্যালার্ম' : 'Daily Alarm'),
-          body: bn ? `লালপঞ্জিকা নির্ধারিত সময় (${al.time})` : `Lalpanjika scheduled time (${al.time})`,
+          title: al.title,
+          body: al.body,
           channelId: ch.id,
           smallIcon: 'ic_stat_lalpanjika',
           iconColor: '#10B981',
-          schedule: { on: { hour: hh, minute: mm }, repeats: true, allowWhileIdle: true }
+          schedule: { on: { hour: al.hh, minute: al.mm }, repeats: true, allowWhileIdle: true }
         };
         if (ch.sound) item.sound = ch.sound;
         notifications.push(item);
       });
-
       if (notifications.length) {
         await LN.schedule({ notifications });
       }

@@ -24,4 +24,26 @@ public class WidgetBridgePlugin extends Plugin {
         }
         call.resolve();
     }
+
+    @PluginMethod
+    public void syncAlarms(PluginCall call) {
+        String payload = call.getString("payload", "");
+        Context ctx = getContext();
+        if (ctx != null) {
+            LalpanjikaAlarmReceiver.saveAndSchedule(ctx, payload);
+        }
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void testAlarm(PluginCall call) {
+        Context ctx = getContext();
+        if (ctx != null) {
+            String title = call.getString("title", "লালপঞ্জিকা অ্যালার্ম টেস্ট");
+            String body = call.getString("body", "অ্যান্ড্রয়েড ব্যাকগ্রাউন্ড অ্যালার্ম সক্রিয়!");
+            String tone = call.getString("tone", "bell");
+            LalpanjikaAlarmReceiver.scheduleTest(ctx, title, body, tone);
+        }
+        call.resolve();
+    }
 }

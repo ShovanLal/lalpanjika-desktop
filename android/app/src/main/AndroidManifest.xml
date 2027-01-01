@@ -76,6 +76,18 @@
                 android:resource="@xml/widget_compact_info" />
         </receiver>
 
+        <!-- Single-slot Alarm Receiver (auto-replaces previous notification so only 1 stays at top!) -->
+        <receiver
+            android:name=".LalpanjikaAlarmReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.lalpanjika.app.ACTION_ALARM_FIRE" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+        </receiver>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
